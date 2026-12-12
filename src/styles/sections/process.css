@@ -101,13 +101,12 @@
       --pd-sticky-top: 96px;
     }
   }
-  /* Where the left column sticks, give every step a longer stretch of
-     scroll (about a quarter of the screen between cards), so the steps hand
-     over one by one at a calm pace instead of flicking past. */
+  /* Where the left column sticks, a little more room between cards than on
+     small screens, so the steps hand over at a calm pace. */
   @media (min-width: 1024px) and (min-height: 668px),
     (min-width: 1280px) and (min-height: 620px) {
     .pd-process {
-      --pd-step-gap: clamp(56px, 16vh, 150px);
+      --pd-step-gap: 28px;
     }
   }
 

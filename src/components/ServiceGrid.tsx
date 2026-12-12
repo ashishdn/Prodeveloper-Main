@@ -26,7 +26,7 @@ export function ServiceGrid({
         {String(index + 1).padStart(2, "0")}
       </span>
       <div className="relative z-10 flex flex-1 flex-col">
-        <div className="mb-8 flex size-16 items-center justify-center rounded-2xl border border-brand-border bg-brand-surface-soft transition-[background-color,border-color,transform] duration-500 group-hover:scale-105 group-hover:border-brand-green group-hover:bg-white">
+        <div className="mb-8 flex size-16 items-center justify-center rounded-2xl border border-brand-border bg-brand-surface-soft transition-[background-color,border-color,box-shadow] duration-500 group-hover:border-brand-green group-hover:bg-white group-hover:shadow-[0_10px_24px_-14px_rgb(var(--rgb-brand-green)/0.6)]">
           {service.image && (
             <Image
               src={service.image}

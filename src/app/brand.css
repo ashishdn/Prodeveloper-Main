@@ -939,7 +939,7 @@ body {
   overflow-x: hidden;
 }
 .hero-bg,
-.pd-header-hero-bg .pd_header:not(.is-solid) .pd_container {
+html:not([data-header="sticky"]) .pd-header-hero-bg .pd_header .pd_container {
   background:
     radial-gradient(
       circle at 10% 20%,
@@ -1912,8 +1912,9 @@ html.lenis body {
     pointer-events: none;
     transition: opacity 0.5s ease;
   }
+  /* No lift: a card that moves under the pointer jumps and can flicker.
+     Border, shadow and the cursor glow carry the hover. Nothing moves. */
   .pd-project:hover {
-    transform: translateY(-6px);
     border-color: var(--card-border-hover);
     box-shadow: var(--card-shadow-hover);
   }
@@ -3463,9 +3464,13 @@ html.lenis body {
     transition: opacity 0.45s ease;
     pointer-events: none;
   }
+  /* A faint glow only: the button's own shadow stays as at rest. */
   .pd-hero__primary:hover::after,
   .pd-hero__primary:focus-visible::after {
-    opacity: 0.75;
+    opacity: 0.22;
+  }
+  .pd-hero__primary:hover {
+    box-shadow: 0 12px 26px -16px var(--btn-shadow);
   }
 
   /* Parallax: elements with --depth drift with the pointer. HeroStage

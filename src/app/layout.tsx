@@ -6,6 +6,7 @@ import SiteFooter from "@/components/Footer";
 import branding from "../data/branding.json";
 import BrowserCache from "@/components/BrowserCache";
 import SmoothScroll from "@/components/SmoothScroll";
+import { HEADER_STATE_SCRIPT } from "@/lib/header-state";
 
 const jakarta = localFont({
   src: [
@@ -58,8 +59,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${jakarta.variable} ${inter.variable} h-full antialiased`}
+      // HEADER_STATE_SCRIPT sets data-header on <html> before hydration.
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        <script dangerouslySetInnerHTML={{ __html: HEADER_STATE_SCRIPT }} />
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />

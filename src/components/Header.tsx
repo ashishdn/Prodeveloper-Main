@@ -32,8 +32,7 @@ const navigation: NavigationItem[] = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about-us/" },
   { label: "Services", href: "/services/", mega: true },
-  { label: "Project Showcase", href: "/project-showcase/" },
-  { label: "Demo Showcase", href: "/demo-showcase/" },
+  { label: "Projects", href: "/project-showcase/" },
   { label: "Blog", href: "/blog/" },
   { label: "FAQ", href: "/faq/" },
 ];
@@ -141,7 +140,6 @@ function ActiveNavigation({
 }
 
 export function SiteHeader() {
-  const [headerState, setHeaderState] = useState("is-top");
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -262,24 +260,11 @@ export function SiteHeader() {
   }, [megaOpen]);
 
   useEffect(() => {
-    // Runs on every scroll event: only touch React state when the value
-    // actually changes, so scrolling never re-renders the header (and its
-    // mega menu) frame after frame.
-    let last: string | null = null;
-    const update = () => {
-      const next =
-        window.innerWidth >= 1024
-          ? window.scrollY > 50
-            ? "pd_sticky"
-            : "is-top"
-          : "";
-      if (next === last) return;
-      last = next;
-      setHeaderState(next);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    // The compact (sticky) header look is driven by <html data-header>,
+    // which HEADER_STATE_SCRIPT (src/lib/header-state.ts, inlined by the
+    // root layout) keeps up to date from
+    // before the first paint, so a reload mid-page never flashes the
+    // at-the-top header while the page hydrates.
     const viewport = window.visualViewport;
     const positionDock = () => {
       if (viewport && dock.current)
@@ -289,8 +274,6 @@ export function SiteHeader() {
     viewport?.addEventListener("scroll", positionDock);
     positionDock();
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
       viewport?.removeEventListener("resize", positionDock);
       viewport?.removeEventListener("scroll", positionDock);
     };
@@ -342,7 +325,7 @@ export function SiteHeader() {
       <div className="pd_wrapper">
         <header
           id="pd_header"
-          className={`pd_header ${headerState} ${headerState === "pd_sticky" ? "is-solid" : ""}`}
+          className="pd_header"
         >
           <div className="pd_container">
             <div className="pd_logo">

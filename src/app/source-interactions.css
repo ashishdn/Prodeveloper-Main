@@ -32,6 +32,13 @@
 /* ---------- Floating site header and the Services mega menu ---------- */
 
 /* ---------- Floating header bar ---------- */
+/* Compact / solid look while scrolled: html[data-header="sticky"], set by
+   HEADER_STATE_SCRIPT (src/lib/header-state.ts) before the first paint.
+   On load (scroll restored after a reload) it switches without animating. */
+html[data-header-instant] .pd_header,
+html[data-header-instant] .pd_header * {
+  transition: none !important;
+}
 .pd_header {
   --pd-header-gap: 16px;
   position: absolute;
@@ -51,7 +58,7 @@
     position: fixed;
   }
 }
-.pd_header.pd_sticky {
+html[data-header="sticky"] .pd_header {
   --pd-header-gap: 10px;
 }
 
@@ -77,14 +84,14 @@
     box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1),
     padding 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.pd_header.is-solid .pd_container {
+html[data-header="sticky"] .pd_header .pd_container {
   background: rgb(var(--rgb-white) / 0.92);
   border-color: rgb(var(--rgb-slate-200) / 0.9);
   box-shadow:
     0 18px 50px -22px rgb(var(--rgb-slate-900) / 0.28),
     0 2px 6px -2px rgb(var(--rgb-slate-900) / 0.06);
 }
-.pd_header.pd_sticky .pd_container {
+html[data-header="sticky"] .pd_header .pd_container {
   padding-top: 7px;
   padding-bottom: 7px;
 }
@@ -97,7 +104,7 @@
     height 0.5s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.pd_header.pd_sticky .pd_logo img {
+html[data-header="sticky"] .pd_header .pd_logo img {
   height: 48px;
 }
 /* The light-background logo is a second copy that cross-fades in, so the
@@ -113,10 +120,10 @@
   opacity: 0;
   filter: var(--logo-on-light-filter);
 }
-.pd_header.is-solid .pd_logo img.pd_logo_alt {
+html[data-header="sticky"] .pd_header .pd_logo img.pd_logo_alt {
   opacity: 1;
 }
-.pd_header.is-solid .pd_logo img.pd_logo_main {
+html[data-header="sticky"] .pd_header .pd_logo img.pd_logo_main {
   opacity: 0;
 }
 
@@ -148,7 +155,7 @@
   transition: color 0.3s;
   position: relative;
 }
-.pd_header.is-solid .pd_nav_desktop .navigation a {
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation a {
   color: rgb(var(--rgb-slate-900));
 }
 .pd_nav_desktop a::after {
@@ -189,7 +196,7 @@
 .pd_mega_toggle svg {
   transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.pd_header.is-solid .pd_mega_toggle {
+html[data-header="sticky"] .pd_header .pd_mega_toggle {
   color: rgb(var(--rgb-slate-700));
 }
 .pd_mega_toggle:hover,
@@ -203,8 +210,8 @@
 .pd_has_mega.is-open .pd_mega_toggle {
   color: rgb(var(--rgb-brand-light));
 }
-.pd_header.is-solid .pd_has_mega.is-open > a,
-.pd_header.is-solid .pd_has_mega.is-open .pd_mega_toggle {
+html[data-header="sticky"] .pd_header .pd_has_mega.is-open > a,
+html[data-header="sticky"] .pd_header .pd_has_mega.is-open .pd_mega_toggle {
   color: rgb(var(--rgb-brand-hover));
 }
 
@@ -229,7 +236,7 @@
   transition: 0.4s;
   border-radius: 2px;
 }
-.pd_header.is-solid .pd_bar {
+html[data-header="sticky"] .pd_header .pd_bar {
   background: var(--brand-black);
 }
 
