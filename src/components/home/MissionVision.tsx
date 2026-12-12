@@ -6,7 +6,8 @@ import { CheckIcon, MissionIcon, VisionIcon, principleIcons } from "./mission/ic
 
 // Mission & Vision: sits between the dark hero and Services. A centred
 // heading, two equal statement cards (Mission on white, Vision on deep
-// brand green) and the four core values in one divided band underneath.
+// brand green) with gradient borders, numbered kickers and a large faint
+// watermark icon, and the four core values in one divided band underneath.
 // Styles: src/styles/sections/mission.css
 
 const reveal = (index: number) => ({ "--reveal-i": index }) as CSSProperties;
@@ -35,7 +36,7 @@ type Card = {
 const cards: Card[] = [
   {
     key: "mission",
-    label: "Our Mission",
+    label: "My Mission",
     sub: "Why I build",
     icon: <MissionIcon />,
     statement: (
@@ -62,7 +63,7 @@ const cards: Card[] = [
   },
   {
     key: "vision",
-    label: "Our Vision",
+    label: "My Vision",
     sub: "Where it's heading",
     icon: <VisionIcon />,
     statement: (
@@ -102,7 +103,7 @@ const values: { key: keyof typeof principleIcons; title: string; text: string }[
   {
     key: "communication",
     title: "Clear communication",
-    text: "Straight answers, regular updates and delivery on the dates we agree.",
+    text: "Straight answers, regular updates and delivery on the agreed dates.",
   },
   {
     key: "growth",
@@ -138,14 +139,18 @@ export default function MissionVision() {
                 data-reveal
                 style={reveal(index)}
               >
+                <span className="pd-mv-card__mark" aria-hidden="true">
+                  {card.icon}
+                </span>
+                <p className="pd-mv-card__kicker" aria-hidden="true">
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {card.sub}
+                </p>
                 <header className="pd-mv-card__head">
                   <span className="pd-mv-card__icon" aria-hidden="true">
                     {card.icon}
                   </span>
-                  <span className="pd-mv-card__titles">
-                    <h3 className="pd-mv-card__label">{card.label}</h3>
-                    <span className="pd-mv-card__sub">{card.sub}</span>
-                  </span>
+                  <h3 className="pd-mv-card__label">{card.label}</h3>
                 </header>
 
                 <p className="pd-mv-card__statement">{card.statement}</p>
@@ -178,8 +183,9 @@ export default function MissionVision() {
                 data-reveal="fade"
                 style={reveal(index)}
               >
-                <span className="pd-mv-value__icon" aria-hidden="true">
-                  {principleIcons[value.key]}
+                <span className="pd-mv-value__top" aria-hidden="true">
+                  <span className="pd-mv-value__icon">{principleIcons[value.key]}</span>
+                  <span className="pd-mv-value__num">{String(index + 1).padStart(2, "0")}</span>
                 </span>
                 <h3 className="pd-mv-value__title">{value.title}</h3>
                 <p className="pd-mv-value__text">{value.text}</p>

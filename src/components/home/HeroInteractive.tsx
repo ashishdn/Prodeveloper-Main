@@ -39,8 +39,32 @@ export function HeroStage({
   const target = useRef({ x: 0, y: 0 });
   const current = useRef({ x: 0, y: 0 });
   const layers = useRef<Layer[] | null>(null);
+  // The intro animations wait (paused on their first frame, via
+  // [data-hero-wait] in brand.css) until the web fonts are in, so the
+  // headline never jumps mid-animation when a font swaps. On a full page load
+  // HERO_FAILSAFE_SCRIPT (src/lib/hero-failsafe.ts) releases them before
+  // React hydrates; this covers client-side navigation to the home page.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    let raf = 0;
+    const fonts = document.fonts?.ready ?? Promise.resolve();
+    const cap = new Promise((resolve) => window.setTimeout(resolve, 1200));
+    void Promise.race([fonts, cap]).then(() => {
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(() => {
+          if (!cancelled) setReady(true);
+        });
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const getLayers = () => {
     if (!layers.current && ref.current) {
@@ -100,6 +124,8 @@ export function HeroStage({
     <div
       ref={ref}
       className={className}
+      data-hero-wait={ready ? undefined : ""}
+      suppressHydrationWarning
       onPointerMove={move}
       onPointerLeave={leave}
     >
@@ -117,19 +143,36 @@ const speedRows = [
 export function SpeedCard({ style }: { style?: CSSProperties }) {
   const [active, setActive] = useState(0);
   const touched = useRef(false);
+  const card = useRef<HTMLDivElement>(null);
 
+  // The switch flips shortly after the card has risen into view. Its intro
+  // can wait for the fonts and may already be over when this runs, so it
+  // follows the animation itself rather than a fixed delay.
   useEffect(() => {
-    const timer = window.setTimeout(
-      () => {
-        if (!touched.current) setActive(1);
-      },
-      reducedMotion() ? 0 : 3900,
-    );
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+    let timer = 0;
+    const flip = () => {
+      timer = window.setTimeout(() => {
+        if (!cancelled && !touched.current) setActive(1);
+      }, reducedMotion() ? 0 : 500);
+    };
+    const intro = card.current
+      ?.getAnimations()
+      .find((animation) => (animation as CSSAnimation).animationName === "pd-rise");
+    if (intro) intro.finished.then(flip, flip);
+    else flip();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   return (
-    <div className="pd-float pd-float--speed pd-anim pd-anim--rise" style={style}>
+    <div
+      ref={card}
+      className="pd-float pd-float--speed pd-anim pd-anim--rise"
+      style={style}
+    >
       <p className="pd-float__title">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M13 2 4 14h7l-1 8 9-12h-7z" />

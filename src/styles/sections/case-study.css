@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Project case study page (/project-showcase/[slug]).
+   Project case study page (/work/[slug]).
    Components: src/components/case-study/*. Class prefix: pd-case.
 
    Hover rule (no jitter): nothing that is itself the :hover target moves or
@@ -7,34 +7,6 @@
    children (icons, thumbnails, arrows) transform.
    ========================================================================== */
 
-/* The screenshot glides through the browser window as the page scrolls:
-   from its top to its bottom edge resting on the window's bottom edge. */
-@keyframes pd-case-shot {
-  from {
-    translate: 0 0;
-  }
-  to {
-    translate: 0 calc(-100% + var(--frame-h));
-  }
-}
-@keyframes pd-case-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes pd-case-hint {
-  0%,
-  4% {
-    opacity: 1;
-  }
-  12%,
-  100% {
-    opacity: 0;
-  }
-}
 @keyframes pd-case-skel {
   50% {
     opacity: 0.55;
@@ -353,18 +325,13 @@
     }
   }
 
-  /* ---------- Full-page preview: browser window ---------- */
+  /* ---------- Preview: hero screenshot in a browser window ----------
+     A static 16:10 frame showing the top (hero) of the screenshot. No
+     scrolling or scroll-linked motion. */
   .pd-case-preview__wrap {
-    --chrome-h: 50px;
-    --frame-cap: clamp(340px, calc(100svh - 250px), 780px);
-    container-type: inline-size;
     margin-top: 52px;
   }
-  /* cqw here is the wrap's width. The window is never taller than the
-     screenshot shown in it (wide screenshots on narrow screens). */
   .pd-case-preview__stage {
-    --frame-w: min(100cqw, var(--frame-max, 900px));
-    --frame-h: min(var(--frame-cap), calc(var(--frame-w) * var(--shot-ratio, 3)));
     position: relative;
   }
   .pd-case-browser {
@@ -466,75 +433,19 @@
     outline: 2px solid rgb(var(--rgb-brand-green));
     outline-offset: -2px;
   }
-  .pd-case-browser__progress {
-    display: none;
-    height: 3px;
-    overflow: hidden;
-    background: rgb(var(--rgb-slate-100));
-  }
-  .pd-case-browser__progress span {
-    display: block;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      rgb(var(--rgb-brand-hover)),
-      rgb(var(--rgb-brand-light))
-    );
-    transform: scaleX(0);
-    transform-origin: left;
-  }
   .pd-case-browser__viewport {
     position: relative;
-    height: var(--frame-h);
-    overflow-y: auto;
-    overscroll-behavior-y: auto;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
     background: rgb(var(--rgb-slate-100));
-    scrollbar-color: rgb(var(--rgb-brand-green) / 0.55) transparent;
-    scrollbar-width: thin;
-  }
-  .pd-case-browser__viewport:focus-visible {
-    outline: 3px solid rgb(var(--rgb-brand-green));
-    outline-offset: -3px;
   }
   .pd-case-browser__shot {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
   }
-  .pd-case-browser__hint {
-    position: absolute;
-    bottom: 18px;
-    left: 50%;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 15px 9px 12px;
-    border: 1px solid rgb(var(--rgb-white) / 0.14);
-    border-radius: 999px;
-    background: rgb(var(--rgb-brand-deepest) / 0.8);
-    box-shadow: 0 14px 30px -14px rgb(var(--rgb-black) / 0.6);
-    color: rgb(var(--rgb-white));
-    font-family: var(--font-body);
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    pointer-events: none;
-    translate: -50% 0;
-    transition: opacity 0.4s ease;
-  }
-  .pd-case-browser__hint svg {
-    width: 15px;
-    height: 15px;
-    color: rgb(var(--rgb-brand-light));
-  }
-  /* Manual-scroll window: the hint steps aside once the visitor is in it. */
-  .pd-case-browser:hover .pd-case-browser__hint,
-  .pd-case-browser:focus-within .pd-case-browser__hint {
-    opacity: 0;
-  }
-
   @media (min-width: 768px) {
     .pd-case-preview__wrap {
       margin-top: 64px;
@@ -542,8 +453,6 @@
   }
   @media (max-width: 640px) {
     .pd-case-preview__wrap {
-      --chrome-h: 44px;
-      --frame-cap: clamp(320px, calc(100svh - 280px), 620px);
       margin-top: 40px;
     }
     .pd-case-browser {
@@ -1209,60 +1118,5 @@
   }
   .pd-case-skel--dark {
     background: rgb(var(--rgb-white) / 0.08);
-  }
-}
-
-/* Scroll-linked window: where scroll-driven animations exist and motion is
-   welcome, the browser window sticks in view while the page scrolls through
-   a stage tall enough for the whole screenshot, and the screenshot (only its
-   transform) follows the scroll. Others keep the manual-scroll window. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    @layer components {
-      .pd-case-preview__stage {
-        --browser-h: calc(var(--chrome-h) + 3px + var(--frame-h));
-        --sticky-top: max(96px, calc((100svh - var(--browser-h)) / 2));
-        /* How much of the screenshot is below the window... */
-        --overflow: calc(var(--frame-w) * var(--shot-ratio) - var(--frame-h));
-        /* ...scrolled through over about half that much page scroll, within
-           limits (and no hold at all when the whole screenshot already fits). */
-        --travel: clamp(
-          min(280px, calc(var(--overflow) * 4)),
-          calc(var(--overflow) * 0.55),
-          2000px
-        );
-        min-height: calc(var(--browser-h) + var(--travel));
-        view-timeline: --pd-case-shot block;
-        view-timeline-inset: var(--sticky-top)
-          calc(100svh - var(--sticky-top) - var(--browser-h));
-      }
-      .pd-case-browser {
-        position: sticky;
-        top: var(--sticky-top);
-      }
-      .pd-case-browser__viewport {
-        overflow: hidden;
-      }
-      .pd-case-browser__shot {
-        animation: pd-case-shot linear both;
-        animation-timeline: --pd-case-shot;
-        animation-range: contain 0% contain 100%;
-      }
-      .pd-case-browser__progress {
-        display: block;
-      }
-      .pd-case-browser__progress span {
-        animation: pd-case-progress linear both;
-        animation-timeline: --pd-case-shot;
-        animation-range: contain 0% contain 100%;
-      }
-      /* The page drives this window: the hint shows until scrolling starts
-         (the animation also outranks the manual-scroll hover rule). */
-      .pd-case-browser__hint {
-        animation: pd-case-hint linear both;
-        animation-timeline: --pd-case-shot;
-        animation-range: contain 0% contain 100%;
-      }
-    }
   }
 }

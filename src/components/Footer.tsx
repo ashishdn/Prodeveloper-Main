@@ -20,13 +20,13 @@ const footerColumns: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: "Project Showcase",
+    title: "Work",
     links: [
-      { label: "Ecommerce", href: "/project-showcase/?filters=industry-type:ecommerce" },
-      { label: "Agency & Business", href: "/project-showcase/?filters=industry-type:agency" },
-      { label: "Real Estate", href: "/project-showcase/?filters=industry-type:real-state" },
-      { label: "Hotel & Restaurant", href: "/project-showcase/?filters=industry-type:hotel-%26-restaurant" },
-      { label: "Speed Optimization", href: "/project-showcase/?filters=functionality:speed-optimization" },
+      { label: "Real Estate", href: "/work/?industry=real-estate" },
+      { label: "House Rental", href: "/work/?industry=house-rental" },
+      { label: "Digital Marketing", href: "/work/?industry=digital-marketing" },
+      { label: "Ecommerce", href: "/work/?industry=ecommerce" },
+      { label: "All Work", href: "/work/" },
     ],
   },
   {
@@ -42,7 +42,7 @@ const footerColumns: { title: string; links: FooterLink[] }[] = [
   {
     title: "Company",
     links: [
-      { label: "About Us", href: "/about-us/" },
+      { label: "About Me", href: "/about-us/" },
       { label: "Client Feedback", href: "/client-feedback/" },
       { label: "Blog", href: "/blog/" },
       { label: "FAQ", href: "/faq/" },
@@ -78,7 +78,7 @@ export default function SiteFooter() {
                 eyebrow="Project Inquiries"
                 title="Let's Build"
                 accent="Excellence"
-                description="Ready to scale your digital presence? Choose your preferred way to start our professional partnership."
+                description="Ready to scale your digital presence? Choose your preferred way to start working together."
               />
               <ul className="pd-footer-cta__trust">
                 {trustPoints.map((point) => (
@@ -90,8 +90,8 @@ export default function SiteFooter() {
             </div>
 
             <div className="pd-footer-cta__actions">
-              <Link href="/project-showcase/" className="pd-btn">
-                <span>Project Showcase</span>
+              <Link href="/work/" className="pd-btn">
+                <span>View My Work</span>
                 <ButtonIcon />
               </Link>
               <Link href="/client-feedback/" className="pd-btn pd-btn--light">

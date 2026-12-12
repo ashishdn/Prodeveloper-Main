@@ -172,7 +172,7 @@ export default function TechStackExplorer() {
         <div className="pd-tech__ask">
           <p>
             <strong>Not sure which stack fits?</strong>{" "}
-            <span>Tell me about your project and we&rsquo;ll pick the right tools together.</span>
+            <span>Tell me about your project and I&rsquo;ll help you pick the right tools.</span>
           </p>
           <a href="#contact" className="pd-btn pd-btn--sm">
             <span>Let&rsquo;s talk</span>

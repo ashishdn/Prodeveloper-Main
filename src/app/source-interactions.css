@@ -193,18 +193,14 @@ html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation a {
   color: rgb(var(--rgb-white) / 0.85);
   transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.pd_mega_toggle svg {
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
+/* The chevron never rotates: flipping it on every hover in / out read as
+   the icon shaking. The open state shows through colour alone. */
 html[data-header="sticky"] .pd_header .pd_mega_toggle {
   color: rgb(var(--rgb-slate-700));
 }
 .pd_mega_toggle:hover,
 .pd_has_mega.is-open .pd_mega_toggle {
   color: rgb(var(--rgb-brand-green));
-}
-.pd_has_mega.is-open .pd_mega_toggle svg {
-  transform: rotate(-180deg);
 }
 .pd_header .pd_has_mega.is-open > a,
 .pd_has_mega.is-open .pd_mega_toggle {
@@ -213,6 +209,122 @@ html[data-header="sticky"] .pd_header .pd_mega_toggle {
 html[data-header="sticky"] .pd_header .pd_has_mega.is-open > a,
 html[data-header="sticky"] .pd_header .pd_has_mega.is-open .pd_mega_toggle {
   color: rgb(var(--rgb-brand-hover));
+}
+
+/* ---------- Pill navigation ----------
+   The links sit in one rounded pill. Hover and the open/active states only
+   tint an item's background and text: nothing moves, grows or underlines.
+   Overrides the older underline styles above (.navigation li a ...). */
+.pd_nav_desktop ul.navigation {
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid rgb(var(--rgb-white) / 0.12);
+  border-radius: 999px;
+  background: rgb(var(--rgb-white) / 0.05);
+  transition:
+    background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pd_nav_desktop .navigation > li {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  transition: background-color 0.3s ease;
+}
+.pd_nav_desktop .navigation > li > a,
+.pd_nav_desktop .pd_mega_trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgb(var(--rgb-white) / 0.82) !important;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.pd_nav_desktop .navigation > li.pd_has_mega > a {
+  padding-right: 2px;
+}
+.pd_nav_desktop .pd_has_mega > .pd_mega_toggle {
+  margin-right: 8px;
+}
+.pd_nav_desktop .pd_mega_trigger {
+  padding-right: 10px;
+}
+.pd_nav_desktop .pd_mega_trigger .pd_mega_toggle {
+  width: 20px;
+  height: 20px;
+  color: inherit;
+}
+.pd_nav_desktop .navigation a::after,
+.pd_nav_desktop .navigation li a::after {
+  content: none;
+}
+.pd_nav_desktop .navigation > li:hover,
+.pd_nav_desktop .navigation > li.is-open {
+  background: rgb(var(--rgb-white) / 0.08);
+}
+.pd_nav_desktop .navigation > li:hover > a,
+.pd_nav_desktop .navigation > li.is-open > a,
+.pd_nav_desktop .navigation > li:hover .pd_mega_trigger,
+.pd_nav_desktop .navigation > li.is-open .pd_mega_trigger,
+.pd_nav_desktop .navigation > li:hover .pd_mega_toggle,
+.pd_nav_desktop .navigation > li.is-open .pd_mega_toggle {
+  color: rgb(var(--rgb-white)) !important;
+}
+.pd_nav_desktop .navigation > li.current-menu-item {
+  background: rgb(var(--rgb-white) / 0.1);
+}
+.pd_nav_desktop .navigation > li.current-menu-item > a {
+  color: rgb(var(--rgb-brand-light)) !important;
+  font-weight: 600;
+}
+
+/* Sticky (white) header: light pill. */
+html[data-header="sticky"] .pd_header .pd_nav_desktop ul.navigation {
+  border-color: rgb(var(--rgb-slate-200));
+  background: rgb(var(--rgb-slate-50));
+}
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li > a,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .pd_mega_trigger {
+  color: rgb(var(--rgb-slate-700)) !important;
+}
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li:hover,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.is-open,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.current-menu-item {
+  background: rgb(var(--rgb-white));
+  box-shadow: 0 1px 3px rgb(var(--rgb-slate-900) / 0.08);
+}
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li:hover > a,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.is-open > a,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li:hover .pd_mega_trigger,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.is-open .pd_mega_trigger,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li:hover .pd_mega_toggle,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.is-open .pd_mega_toggle {
+  color: rgb(var(--rgb-slate-900)) !important;
+}
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.current-menu-item > a {
+  color: rgb(var(--rgb-brand-hover)) !important;
+}
+@media (max-width: 1280px) {
+  .pd_nav_desktop .navigation > li > a,
+  .pd_nav_desktop .pd_mega_trigger {
+    padding: 0 12px;
+  }
+  .pd_nav_desktop .navigation > li.pd_has_mega > a {
+    padding-right: 2px;
+  }
+  .pd_nav_desktop .pd_mega_trigger {
+    padding-right: 8px;
+  }
 }
 
 /* ---------- Mobile toggle ---------- */
@@ -306,13 +418,18 @@ html[data-header="sticky"] .pd_header .pd_bar {
   color: var(--mega-ink);
   font-family: var(--font-body);
   scrollbar-color: rgb(var(--rgb-white) / 0.2) transparent;
+  /* Opacity-only fade: the panel never slides, so nothing under the
+     pointer moves while it opens or closes. */
   opacity: 0;
   visibility: hidden;
-  transform: translateY(8px);
   transition:
-    opacity 0.28s ease,
-    transform 0.28s ease,
-    visibility 0s linear 0.28s;
+    opacity 0.24s ease,
+    visibility 0s linear 0.24s;
+}
+/* Moving from one open menu to the other (Services <-> Solutions) swaps the
+   panels at once instead of cross-fading two panels over each other. */
+.pd_header[data-mega-switch] .pd_mega {
+  transition: none !important;
 }
 .pd_mega::before {
   content: "";
@@ -331,13 +448,7 @@ html[data-header="sticky"] .pd_header .pd_bar {
 .pd_mega.is-open {
   opacity: 1;
   visibility: visible;
-  transform: none;
   transition-delay: 0s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pd_mega {
-    transform: none;
-  }
 }
 
 .pd_mega_inner {
@@ -607,6 +718,26 @@ html[data-header="sticky"] .pd_header .pd_bar {
 /* ---------- Services list in the mobile side panel ---------- */
 .pd_side_inner {
   overflow-y: auto;
+}
+/* Solutions has no page yet: the whole row is one button. */
+.pd_side_sub_label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--rgb-white));
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.pd_side_has_sub.is-open .pd_side_sub_label > span:first-child {
+  color: var(--brand-green);
 }
 .pd_side_row {
   display: flex;

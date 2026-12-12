@@ -33,7 +33,7 @@ export default function SelectedWorks({ projects }: { projects: ProjectResponse[
         )}
 
         <div className="relative z-10 mt-14 text-center md:mt-20">
-          <Link href="/project-showcase" className="pd-btn">
+          <Link href="/work" className="pd-btn">
             <span>See All Projects</span>
             <ButtonIcon />
           </Link>

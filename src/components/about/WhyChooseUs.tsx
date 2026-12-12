@@ -85,7 +85,7 @@ export default function WhyChooseUs() {
           align="left"
           tone="dark"
           eyebrow="Strategic Partnership"
-          title="Why Partners Trust Us"
+          title="Why Partners Trust Me"
           accent="With Their Vision"
           className="mb-12 md:mb-16"
         />

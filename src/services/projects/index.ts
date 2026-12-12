@@ -212,12 +212,12 @@ export const featuredProjects = async (): Promise<ProjectResponse[]> => {
     "project-categories": "134",
     per_page: "4",
     _embed: "wp:featuredmedia",
-    _fields: "id,title,link,project_data.featured_image,project_data.website_link,acf.website-link,tag_list,_links,_embedded.wp:featuredmedia.source_url,_embedded.wp:featuredmedia.media_details",
+    _fields: "id,slug,date,title,link,industry-type,functionality,project_data.featured_image,project_data.website_link,acf.website-link,tag_list,_links,_embedded.wp:featuredmedia.source_url,_embedded.wp:featuredmedia.media_details",
   });
   return wordpressJson<ProjectResponse[]>(wordpressUrl("p-showcase", params));
 };
 
-/* ---------- Case study pages (/project-showcase/[slug]) ---------- */
+/* ---------- Case study pages (/work/[slug]) ---------- */
 
 /** Keeps only what the case study pages read, so the cached catalogue stays small. */
 function compactProject(project: ProjectResponse): ProjectResponse {
@@ -344,4 +344,45 @@ export async function getProjectBySlug(slug: string): Promise<ProjectCaseStudyDa
     industries: names("industry-type", project["industry-type"]),
     functionalities: names("functionality", project.functionality),
   };
+}
+
+/* ---------- Work page (/work) ---------- */
+
+export type WorkTerm = { slug: string; label: string };
+
+export type WorkItem = {
+  project: ProjectResponse;
+  industries: WorkTerm[];
+  functionalities: string[];
+};
+
+/**
+ * Every project with its industry and functionality names, newest first, for
+ * the /work page. The catalogue is small, so the page filters and searches it
+ * in the browser: by industry, and by name, industry, features or tech used.
+ */
+export async function getWorkCatalog(): Promise<WorkItem[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("wp:showcase:projects", "wp:home:featured-projects", "wp:showcase:projects:filters");
+  const [catalog, filters] = await Promise.all([
+    getProjectCatalog(),
+    // Term names are a nicety: the page still lists projects without them.
+    getShowcaseFilters("projects").catch(() => null),
+  ]);
+  const dictionary = (taxonomy: ShowcaseFilterGroup["taxonomy"]) =>
+    new Map((filters?.groups.find(group => group.taxonomy === taxonomy)?.options ?? [])
+      .map(option => [option.id, option]));
+  const industries = dictionary("industry-type");
+  const functionalities = dictionary("functionality");
+  return catalog.map(project => ({
+    project,
+    industries: (project["industry-type"] ?? [])
+      .map(id => industries.get(id))
+      .filter((option): option is ShowcaseFilterOption => Boolean(option))
+      .map(option => ({ slug: option.slug, label: option.label })),
+    functionalities: (project.functionality ?? [])
+      .map(id => functionalities.get(id)?.label)
+      .filter((label): label is string => Boolean(label)),
+  }));
 }

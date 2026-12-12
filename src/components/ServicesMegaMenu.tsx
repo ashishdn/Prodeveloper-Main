@@ -8,13 +8,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import {
-  servicesMenuAll,
-  servicesMenuGroups,
-  servicesMenuHelp,
-  servicesMenuPromo,
-  type ServicesMenuIcon,
-} from "@/data/services-menu";
+import type { MegaMenu, ServicesMenuIcon } from "@/data/services-menu";
 
 const iconPaths: Record<ServicesMenuIcon | "chevron" | "arrow", ReactNode> = {
   globe: (
@@ -92,8 +86,10 @@ export function MenuIcon({
   );
 }
 
-/** Desktop mega menu panel, positioned under the floating header bar. */
+/** Desktop mega menu panel, positioned under the floating header bar.
+ *  Shared by the Services and Solutions menus (see src/data/*-menu.ts). */
 export function ServicesMegaPanel({
+  menu,
   id,
   open,
   panelRef,
@@ -101,6 +97,7 @@ export function ServicesMegaPanel({
   onPointerLeave,
   onNavigate,
 }: {
+  menu: MegaMenu;
   id: string;
   open: boolean;
   panelRef?: Ref<HTMLDivElement>;
@@ -122,7 +119,7 @@ export function ServicesMegaPanel({
     >
       <div className="pd_mega_inner">
         <div className="pd_mega_groups">
-          {servicesMenuGroups.map((group, index) => (
+          {menu.groups.map((group, index) => (
             <div key={group.title} className="pd_mega_group">
               <p className="pd_mega_head" id={`${headingId}-${index}`}>
                 <span className="pd_mega_icon">
@@ -132,7 +129,7 @@ export function ServicesMegaPanel({
               </p>
               <ul aria-labelledby={`${headingId}-${index}`}>
                 {group.links.map((link) => (
-                  <li key={link.href}>
+                  <li key={link.label}>
                     <Link
                       href={link.href}
                       className="pd_mega_link"
@@ -149,31 +146,31 @@ export function ServicesMegaPanel({
         </div>
 
         <Link
-          href={servicesMenuPromo.href}
+          href={menu.promo.href}
           className="pd_mega_promo"
           onClick={onNavigate}
         >
-          <span className="pd_mega_badge">{servicesMenuPromo.badge}</span>
+          <span className="pd_mega_badge">{menu.promo.badge}</span>
           <span className="pd_mega_promo_copy">
-            <strong>{servicesMenuPromo.title}</strong>
+            <strong>{menu.promo.title}</strong>
             <span className="pd_mega_promo_text">
-              {servicesMenuPromo.description}
+              {menu.promo.description}
             </span>
             <span className="pd_mega_promo_cta">
-              {servicesMenuPromo.cta} <MenuIcon name="arrow" size={15} />
+              {menu.promo.cta} <MenuIcon name="arrow" size={15} />
             </span>
           </span>
         </Link>
       </div>
 
       <div className="pd_mega_help">
-        <p>{servicesMenuHelp.text}</p>
+        <p>{menu.help.text}</p>
         <span className="pd_mega_help_links">
-          <Link href={servicesMenuHelp.href} onClick={onNavigate}>
-            {servicesMenuHelp.cta}
+          <Link href={menu.help.href} onClick={onNavigate}>
+            {menu.help.cta}
           </Link>
-          <Link href={servicesMenuAll.href} onClick={onNavigate} className="is-primary">
-            {servicesMenuAll.label} <MenuIcon name="arrow" size={14} />
+          <Link href={menu.all.href} onClick={onNavigate} className="is-primary">
+            {menu.all.label} <MenuIcon name="arrow" size={14} />
           </Link>
         </span>
       </div>
@@ -181,15 +178,18 @@ export function ServicesMegaPanel({
   );
 }
 
-/** Services entry for the mobile side panel, with an expandable list. */
+/** Mega-menu entry (Services, Solutions) for the mobile side panel, with an
+ *  expandable list. Without an href the label itself toggles the list. */
 export function MobileServicesItem({
+  menu,
   label,
   href,
   active,
   onNavigate,
 }: {
+  menu: MegaMenu;
   label: string;
-  href: string;
+  href?: string;
   active: boolean;
   onNavigate?: () => void;
 }) {
@@ -201,27 +201,44 @@ export function MobileServicesItem({
       className={`pd_side_has_sub ${active ? "current-menu-item" : ""} ${open ? "is-open" : ""}`}
     >
       <div className="pd_side_row">
-        <Link
-          href={href}
-          onClick={onNavigate}
-          aria-current={active ? "page" : undefined}
-        >
-          {label}
-        </Link>
-        <button
-          type="button"
-          className="pd_side_sub_toggle"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-label={open ? "Hide services list" : "Show services list"}
-          onClick={() => setOpen((value) => !value)}
-        >
-          <MenuIcon name="chevron" size={20} />
-        </button>
+        {href ? (
+          <>
+            <Link
+              href={href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+            >
+              {label}
+            </Link>
+            <button
+              type="button"
+              className="pd_side_sub_toggle"
+              aria-expanded={open}
+              aria-controls={listId}
+              aria-label={open ? `Hide ${menu.name} list` : `Show ${menu.name} list`}
+              onClick={() => setOpen((value) => !value)}
+            >
+              <MenuIcon name="chevron" size={20} />
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="pd_side_sub_label"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span>{label}</span>
+            <span className="pd_side_sub_toggle" aria-hidden="true">
+              <MenuIcon name="chevron" size={20} />
+            </span>
+          </button>
+        )}
       </div>
       <div id={listId} className="pd_side_sub" inert={!open}>
         <div className="pd_side_sub_inner">
-          {servicesMenuGroups.map((group) => (
+          {menu.groups.map((group) => (
             <div key={group.title} className="pd_side_group">
               <p className="pd_side_group_title">
                 <MenuIcon name={group.icon} size={15} />
@@ -229,7 +246,7 @@ export function MobileServicesItem({
               </p>
               <ul>
                 {group.links.map((link) => (
-                  <li key={link.href}>
+                  <li key={link.label}>
                     <Link href={link.href} onClick={onNavigate}>
                       {link.label}
                     </Link>

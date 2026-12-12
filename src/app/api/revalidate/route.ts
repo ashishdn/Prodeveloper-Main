@@ -28,7 +28,7 @@ const invalidation: Record<ContentType, { tags: string[]; paths: string[] }> = {
   },
   "p-showcase": {
     tags: ["wp:showcase:projects", "wp:showcase:projects:filters", "wp:home:featured-projects", "wp:home"],
-    paths: ["/", "/project-showcase", "/services/[serviceName]"],
+    paths: ["/", "/work", "/services/[serviceName]"],
   },
   "d-showcase": {
     tags: ["wp:showcase:demos", "wp:showcase:demos:filters"],
@@ -40,11 +40,11 @@ const invalidation: Record<ContentType, { tags: string[]; paths: string[] }> = {
   },
   "industry-type": {
     tags: ["wp:showcase:projects", "wp:showcase:projects:filters", "wp:showcase:demos", "wp:showcase:demos:filters"],
-    paths: ["/project-showcase", "/demo-showcase"],
+    paths: ["/work", "/demo-showcase"],
   },
   functionality: {
     tags: ["wp:showcase:projects", "wp:showcase:projects:filters", "wp:showcase:demos", "wp:showcase:demos:filters"],
-    paths: ["/project-showcase", "/demo-showcase"],
+    paths: ["/work", "/demo-showcase"],
   },
   "demo-tags": {
     tags: ["wp:showcase:demos", "wp:showcase:demos:filters"],
@@ -52,7 +52,7 @@ const invalidation: Record<ContentType, { tags: string[]; paths: string[] }> = {
   },
   "project-categories": {
     tags: ["wp:showcase:projects", "wp:showcase:projects:filters", "wp:home:featured-projects", "wp:home"],
-    paths: ["/", "/project-showcase", "/services/[serviceName]"],
+    paths: ["/", "/work", "/services/[serviceName]"],
   },
 };
 

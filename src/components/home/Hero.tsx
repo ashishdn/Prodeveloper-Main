@@ -181,11 +181,11 @@ export default function Hero() {
 
           <div className="pd-hero__actions">
             <Link
-              href="/project-showcase/"
+              href="/work/"
               className="pd-btn pd-hero__primary pd-anim pd-anim--rise"
               style={delay(T.buttons)}
             >
-              <span>Project Showcase</span>
+              <span>View My Work</span>
               <ButtonIcon />
             </Link>
             <Link

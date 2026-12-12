@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: CaseStudyProps): Promise<Meta
   const description = study.subtitle
     ? `${study.name}: ${study.subtitle}. ${study.description}`
     : `${study.name}. ${study.description}`;
-  const path = `/project-showcase/${study.slug}`;
+  const path = `/work/${study.slug}`;
   return {
     title,
     description: description.slice(0, 160),

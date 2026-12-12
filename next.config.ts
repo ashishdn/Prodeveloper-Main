@@ -30,6 +30,17 @@ const nextConfig: NextConfig = {
   },
   redirects() {
     return [
+      // The portfolio moved from /project-showcase to /work.
+      {
+        source: "/project-showcase",
+        destination: "/work",
+        permanent: true,
+      },
+      {
+        source: "/project-showcase/:slug",
+        destination: "/work/:slug",
+        permanent: true,
+      },
       {
         source: "/service/:serviceName",
         destination: "/services/:serviceName",

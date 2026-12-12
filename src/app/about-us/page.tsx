@@ -7,7 +7,7 @@ import FaqSection from "@/components/about/FaqSection";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: { absolute: "About Us – Prodeveloper_2" },
+    title: { absolute: "About Me – Prodeveloper_2" },
     description: "",
     alternates: { canonical: "/about-us/" },
 };

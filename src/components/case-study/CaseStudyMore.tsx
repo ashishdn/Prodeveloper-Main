@@ -55,7 +55,7 @@ export default function CaseStudyMore({
       <div className="relative mx-auto max-w-7xl">
         <div className="pd-case-more__head">
           <SectionHeading align="left" eyebrow="Keep exploring" title="More" accent="projects" />
-          <Link href="/project-showcase" className="pd-btn pd-btn--light pd-case-more__all">
+          <Link href="/work" className="pd-btn pd-btn--light pd-case-more__all">
             <span>All projects</span>
             <ButtonIcon />
           </Link>

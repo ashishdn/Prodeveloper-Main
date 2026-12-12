@@ -14,7 +14,7 @@ export const processSteps: ProcessStep[] = [
   {
     title: "Discovery & Strategy",
     description:
-      "We talk through your goals, audience and must-have features, then pick the right platform and agree on a clear sitemap and scope.",
+      "I learn your goals, audience and must-have features, then pick the right platform and agree a clear sitemap and scope with you.",
     deliverables: ["Goals & audience", "Platform choice", "Sitemap & scope"],
     icon: (
       <>

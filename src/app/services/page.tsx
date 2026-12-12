@@ -14,7 +14,7 @@ export default function ServicesPage() {
   return (
     <>
       <PageHero
-        badge="Our Expert Solutions"
+        badge="My Expert Solutions"
         title="High-End"
         highlight="Services"
         subtitle="Crafted for"

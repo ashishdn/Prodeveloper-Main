@@ -19,22 +19,34 @@ import {
   ServicesMegaPanel,
 } from "./ServicesMegaMenu";
 import { ButtonIcon } from "./ButtonIcon";
+import {
+  servicesMenu,
+  type MegaMenu,
+  type MegaMenuKey,
+} from "@/data/services-menu";
+import { solutionsMenu } from "@/data/solutions-menu";
 
-const MEGA_MENU_ID = "services-mega-menu";
+const MEGA_MENUS: Record<MegaMenuKey, MegaMenu> = {
+  services: servicesMenu,
+  solutions: solutionsMenu,
+};
+const MEGA_KEYS = Object.keys(MEGA_MENUS) as MegaMenuKey[];
+const megaMenuId = (key: MegaMenuKey) => `${key}-mega-menu`;
 const MEGA_CLOSE_DELAY = 180;
-// Hover intent: the pointer has to rest on Services briefly before the menu
-// opens, so sweeping across the nav does not flash it open and shut.
+// Hover intent: the pointer has to rest on a menu item briefly before its
+// panel opens, so sweeping across the nav does not flash it open and shut.
 const MEGA_OPEN_DELAY = 120;
 
-type NavigationItem = { label: string; href: string; mega?: boolean };
+// An item without an href (Solutions) has no page yet: its label opens the
+// menu instead of navigating.
+type NavigationItem = { label: string; href?: string; mega?: MegaMenuKey };
 
 const navigation: NavigationItem[] = [
-  { label: "Home", href: "/" },
-  { label: "About Us", href: "/about-us/" },
-  { label: "Services", href: "/services/", mega: true },
-  { label: "Projects", href: "/project-showcase/" },
-  { label: "Blog", href: "/blog/" },
-  { label: "FAQ", href: "/faq/" },
+  { label: "Services", href: "/services/", mega: "services" },
+  { label: "Solutions", mega: "solutions" },
+  { label: "Work", href: "/work/" },
+  { label: "Case Studies", href: "/#portfolio" },
+  { label: "Insights", href: "/blog/" },
 ];
 
 type MegaControls = {
@@ -56,18 +68,21 @@ function NavigationList({
   pathname: string;
   mobile?: boolean;
   onNavigate?: () => void;
-  mega?: MegaControls;
+  mega?: (key: MegaMenuKey) => MegaControls;
 }) {
-  const active = (href: string) =>
+  const active = (href?: string) =>
+    href !== undefined &&
+    !href.includes("#") &&
     pathname.replace(/\/$/, "") === href.replace(/\/$/, "");
 
-  return navigation.map(({ label, href, mega: hasMega }) => {
+  return navigation.map(({ label, href, mega: menuKey }) => {
     const isActive = active(href);
 
-    if (hasMega && mobile)
+    if (menuKey && mobile)
       return (
         <MobileServicesItem
-          key={href}
+          key={label}
+          menu={MEGA_MENUS[menuKey]}
           label={label}
           href={href}
           active={isActive}
@@ -75,38 +90,63 @@ function NavigationList({
         />
       );
 
-    if (hasMega && mega)
+    if (menuKey && mega) {
+      const controls = mega(menuKey);
+      const name = MEGA_MENUS[menuKey].name;
       return (
         <li
-          key={href}
-          ref={mega.itemRef}
-          className={`pd_has_mega ${isActive ? "current-menu-item" : ""} ${mega.open ? "is-open" : ""}`}
-          onPointerEnter={mega.onPointerEnter}
-          onPointerLeave={mega.onPointerLeave}
+          key={label}
+          ref={controls.itemRef}
+          className={`pd_has_mega ${isActive ? "current-menu-item" : ""} ${controls.open ? "is-open" : ""}`}
+          onPointerEnter={controls.onPointerEnter}
+          onPointerLeave={controls.onPointerLeave}
         >
-          <Link
-            href={href}
-            onClick={mega.onNavigate}
-            aria-current={isActive ? "page" : undefined}
-          >
-            {label}
-          </Link>
-          <button
-            ref={mega.toggleRef}
-            type="button"
-            className="pd_mega_toggle"
-            aria-expanded={mega.open}
-            aria-controls={MEGA_MENU_ID}
-            aria-label={mega.open ? "Hide services menu" : "Show services menu"}
-            onClick={mega.onToggle}
-          >
-            <MenuIcon name="chevron" size={16} />
-          </button>
+          {href ? (
+            <>
+              <Link
+                href={href}
+                onClick={controls.onNavigate}
+                aria-current={isActive ? "page" : undefined}
+              >
+                {label}
+              </Link>
+              <button
+                ref={controls.toggleRef}
+                type="button"
+                className="pd_mega_toggle"
+                aria-expanded={controls.open}
+                aria-controls={megaMenuId(menuKey)}
+                aria-label={
+                  controls.open ? `Hide ${name} menu` : `Show ${name} menu`
+                }
+                onClick={controls.onToggle}
+              >
+                <MenuIcon name="chevron" size={16} />
+              </button>
+            </>
+          ) : (
+            <button
+              ref={controls.toggleRef}
+              type="button"
+              className="pd_mega_trigger"
+              aria-expanded={controls.open}
+              aria-controls={megaMenuId(menuKey)}
+              onClick={controls.onToggle}
+            >
+              {label}
+              <span className="pd_mega_toggle" aria-hidden="true">
+                <MenuIcon name="chevron" size={16} />
+              </span>
+            </button>
+          )}
         </li>
       );
+    }
+
+    if (!href) return null;
 
     return (
-      <li key={href} className={isActive ? "current-menu-item" : ""}>
+      <li key={label} className={isActive ? "current-menu-item" : ""}>
         <Link
           href={href}
           onClick={mobile ? onNavigate : undefined}
@@ -126,7 +166,7 @@ function ActiveNavigation({
 }: {
   mobile?: boolean;
   onNavigate?: () => void;
-  mega?: MegaControls;
+  mega?: (key: MegaMenuKey) => MegaControls;
 }) {
   const pathname = usePathname();
   return (
@@ -141,30 +181,49 @@ function ActiveNavigation({
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
+  // Which mega menu (Services or Solutions) is open, if any.
+  const [megaOpen, setMegaOpen] = useState<MegaMenuKey | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const dock = useRef<HTMLElement>(null);
-  const megaItem = useRef<HTMLLIElement>(null);
-  const megaPanel = useRef<HTMLDivElement>(null);
-  const megaToggle = useRef<HTMLButtonElement>(null);
+  const megaItems = useRef<Partial<Record<MegaMenuKey, HTMLLIElement | null>>>({});
+  const megaPanels = useRef<Partial<Record<MegaMenuKey, HTMLDivElement | null>>>({});
+  const megaToggles = useRef<
+    Partial<Record<MegaMenuKey, HTMLButtonElement | null>>
+  >({});
   const megaTimer = useRef<number | undefined>(undefined);
   const megaPinned = useRef(false);
   const close = () => setMenuOpen(false);
 
   const cancelMegaClose = () => window.clearTimeout(megaTimer.current);
+  // Swap one open panel for the other without a cross-fade (see the
+  // [data-mega-switch] rule in source-interactions.css).
+  const switchMega = (key: MegaMenuKey) => {
+    const header = document.getElementById("pd_header");
+    header?.setAttribute("data-mega-switch", "");
+    setMegaOpen(key);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => header?.removeAttribute("data-mega-switch")),
+    );
+  };
   const closeMega = () => {
     cancelMegaClose();
-    setMegaOpen(false);
+    setMegaOpen(null);
   };
-  // Hover opens the menu for mouse users; touch and keyboard use the toggle.
+  // Hover opens a menu for mouse users; touch and keyboard use the toggle.
   // A menu opened from the toggle is "pinned" and ignores the pointer leaving.
-  const openMegaOnHover = (event: PointerEvent) => {
+  const openMegaOnHover = (key: MegaMenuKey) => (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;
     cancelMegaClose();
-    if (megaOpen) return;
+    if (megaOpen === key) return;
+    // Moving from one open menu to the other switches straight away.
+    if (megaOpen) {
+      megaPinned.current = false;
+      switchMega(key);
+      return;
+    }
     megaTimer.current = window.setTimeout(
-      () => setMegaOpen(true),
+      () => setMegaOpen(key),
       MEGA_OPEN_DELAY,
     );
   };
@@ -174,29 +233,35 @@ export function SiteHeader() {
     cancelMegaClose();
     if (!megaOpen) return;
     megaTimer.current = window.setTimeout(
-      () => setMegaOpen(false),
+      () => setMegaOpen(null),
       MEGA_CLOSE_DELAY,
     );
   };
-  const toggleMega = () => {
+  const toggleMega = (key: MegaMenuKey) => {
     cancelMegaClose();
-    // Clicking the toggle while hover has the menu open pins it open.
-    if (megaOpen && !megaPinned.current) {
-      megaPinned.current = true;
+    if (megaOpen === key) {
+      // Clicking the toggle while hover has the menu open pins it open.
+      if (!megaPinned.current) megaPinned.current = true;
+      else setMegaOpen(null);
       return;
     }
-    megaPinned.current = !megaOpen;
-    setMegaOpen(!megaOpen);
+    megaPinned.current = true;
+    if (megaOpen) switchMega(key);
+    else setMegaOpen(key);
   };
-  const mega: MegaControls = {
-    open: megaOpen,
-    itemRef: megaItem,
-    toggleRef: megaToggle,
-    onPointerEnter: openMegaOnHover,
+  const mega = (key: MegaMenuKey): MegaControls => ({
+    open: megaOpen === key,
+    itemRef: (node) => {
+      megaItems.current[key] = node;
+    },
+    toggleRef: (node) => {
+      megaToggles.current[key] = node;
+    },
+    onPointerEnter: openMegaOnHover(key),
     onPointerLeave: closeMegaOnLeave,
-    onToggle: toggleMega,
+    onToggle: () => toggleMega(key),
     onNavigate: closeMega,
-  };
+  });
 
   useEffect(() => {
     const timer = megaTimer;
@@ -208,38 +273,37 @@ export function SiteHeader() {
       megaPinned.current = false;
       return;
     }
+    const item = megaItems.current[megaOpen];
+    const megaPanel = megaPanels.current[megaOpen];
+    const toggle = megaToggles.current[megaOpen];
     const inside = (node: EventTarget | null) =>
       node instanceof Node &&
-      Boolean(
-        megaItem.current?.contains(node) || megaPanel.current?.contains(node),
-      );
+      Boolean(item?.contains(node) || megaPanel?.contains(node));
     const keyboard = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         const hadFocus = inside(document.activeElement);
-        setMegaOpen(false);
-        if (hadFocus) megaToggle.current?.focus({ preventScroll: true });
+        setMegaOpen(null);
+        if (hadFocus) toggle?.focus({ preventScroll: true });
         return;
       }
       if (event.key !== "Tab") return;
       // The panel sits after the nav in the DOM, so keep Tab order natural:
-      // toggle -> panel links -> the nav item after Services.
-      const links =
-        megaPanel.current?.querySelectorAll<HTMLElement>("a[href]");
+      // toggle -> panel links -> the nav item after this one.
+      const links = megaPanel?.querySelectorAll<HTMLElement>("a[href]");
       if (!links?.length) return;
       const first = links[0];
       const last = links[links.length - 1];
       const active = document.activeElement;
-      if (!event.shiftKey && active === megaToggle.current) {
+      if (!event.shiftKey && active === toggle) {
         event.preventDefault();
         first.focus();
       } else if (event.shiftKey && active === first) {
         event.preventDefault();
-        megaToggle.current?.focus();
+        toggle?.focus();
       } else if (!event.shiftKey && active === last) {
-        const next =
-          megaItem.current?.nextElementSibling?.querySelector<HTMLElement>(
-            "a[href], button",
-          );
+        const next = item?.nextElementSibling?.querySelector<HTMLElement>(
+          "a[href], button",
+        );
         if (next) {
           event.preventDefault();
           next.focus();
@@ -247,7 +311,7 @@ export function SiteHeader() {
       }
     };
     const outside = (event: Event) => {
-      if (!inside(event.target)) setMegaOpen(false);
+      if (!inside(event.target)) setMegaOpen(null);
     };
     document.addEventListener("keydown", keyboard);
     document.addEventListener("pointerdown", outside);
@@ -387,14 +451,20 @@ export function SiteHeader() {
               </button>
             </div>
           </div>
-          <ServicesMegaPanel
-            id={MEGA_MENU_ID}
-            open={megaOpen}
-            panelRef={megaPanel}
-            onPointerEnter={openMegaOnHover}
-            onPointerLeave={closeMegaOnLeave}
-            onNavigate={closeMega}
-          />
+          {MEGA_KEYS.map((key) => (
+            <ServicesMegaPanel
+              key={key}
+              menu={MEGA_MENUS[key]}
+              id={megaMenuId(key)}
+              open={megaOpen === key}
+              panelRef={(node) => {
+                megaPanels.current[key] = node;
+              }}
+              onPointerEnter={openMegaOnHover(key)}
+              onPointerLeave={closeMegaOnLeave}
+              onNavigate={closeMega}
+            />
+          ))}
         </header>
         <div
           ref={panel}
@@ -472,7 +542,7 @@ export function SiteHeader() {
         <div className="relative z-10 flex items-center justify-between py-5 px-4">
           {[
             ["Home", "/", "home"],
-            ["Projects", "/project-showcase/", "grid"],
+            ["Work", "/work/", "grid"],
             ["Feedback", "/client-feedback/", "message-square"],
           ].map(([label, href, icon]) => (
             <Link

@@ -28,7 +28,7 @@ export async function generateMetadata({
 
   return {
     title,
-    description: `Explore our ${title.toLowerCase()} service.`,
+    description: `Explore my ${title.toLowerCase()} service.`,
     alternates: { canonical: getServicePath(serviceName) },
   };
 }

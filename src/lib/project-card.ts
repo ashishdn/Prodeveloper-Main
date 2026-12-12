@@ -61,9 +61,9 @@ export function getProjectSlug(project: SlugSource) {
   return slugify(plainText(project.title.rendered)) || `project-${project.id}`;
 }
 
-/** Path of a project's case study page (/project-showcase/<slug>). */
+/** Path of a project's case study page (/work/<slug>). */
 export function getProjectCaseStudyHref(project: SlugSource) {
-  return `/project-showcase/${getProjectSlug(project)}`;
+  return `/work/${getProjectSlug(project)}`;
 }
 
 /** Same-protocol and protocol-relative image URLs from WordPress as https. */

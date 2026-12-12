@@ -12,6 +12,7 @@
 @import "../styles/sections/contact.css";
 @import "../styles/sections/reviews.css";
 @import "../styles/sections/case-study.css";
+@import "../styles/sections/work.css"; /* /work explorer */
 @import "../styles/sections/smooth.css";
 @import "lenis/dist/lenis.css";
 

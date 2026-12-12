@@ -37,7 +37,7 @@ export default function CaseStudyCta({ name }: { name: string }) {
               <span>Start a similar project</span>
               <ButtonIcon />
             </Link>
-            <Link href="/project-showcase" className="pd-btn pd-btn--light">
+            <Link href="/work" className="pd-btn pd-btn--light">
               <span>Browse all projects</span>
               <ButtonIcon />
             </Link>

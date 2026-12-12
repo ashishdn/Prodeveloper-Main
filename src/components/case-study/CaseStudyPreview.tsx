@@ -6,13 +6,8 @@ import type { CaseStudyModel } from "./model";
 import type { Surface } from "./CaseStudySections";
 
 /*
- * The full-page screenshot in a large browser window.
- *
- * Where CSS scroll-driven animations are supported (and motion is welcome),
- * the window sticks in view while the page scrolls past and the screenshot
- * glides through it from top to bottom, tied to the scroll position: no
- * JavaScript, only a transform on the inner image. Everywhere else the window
- * is a normal scroll box the visitor scrolls by hand (or with the keyboard).
+ * The project's hero screenshot in a large browser window: a static 16:10
+ * frame showing the top of the image. No scrolling animation.
  */
 export default function CaseStudyPreview({
   study,
@@ -25,9 +20,8 @@ export default function CaseStudyPreview({
   if (!image) return null;
 
   const vars = {
-    "--shot-ratio": (image.height / image.width).toFixed(4),
     // Upscaling a narrow screenshot more than ~2x turns it soft.
-    "--frame-max": `${Math.round(Math.min(940, Math.max(640, image.width * 2)))}px`,
+    "--frame-max": `${Math.round(Math.min(1040, Math.max(640, image.width * 2)))}px`,
   } as CSSProperties;
 
   return (
@@ -37,10 +31,10 @@ export default function CaseStudyPreview({
     >
       <div className="relative mx-auto max-w-7xl">
         <SectionHeading
-          eyebrow="Full-page preview"
-          title="Explore the"
-          accent="design"
-          description={`Scroll through the ${study.name} homepage from top to bottom, right inside the browser window.`}
+          eyebrow="Preview"
+          title="A Look at the"
+          accent="Homepage"
+          description={`The ${study.name} homepage, as visitors see it the moment the site loads.`}
         />
 
         <div className="pd-case-preview__wrap" style={vars}>
@@ -70,28 +64,16 @@ export default function CaseStudyPreview({
                   <span className="pd-case-browser__open" aria-hidden="true" />
                 )}
               </div>
-              <span className="pd-case-browser__progress" aria-hidden="true">
-                <span />
-              </span>
-              <div
-                className="pd-case-browser__viewport"
-                tabIndex={0}
-                role="region"
-                aria-label={`Full-page screenshot of ${study.name}`}
-              >
+              <div className="pd-case-browser__viewport">
                 <Image
                   src={image.src}
                   width={image.width}
                   height={image.height}
-                  sizes="(max-width: 767px) 92vw, 940px"
-                  alt={`Full-page screenshot of the ${study.name} website`}
+                  sizes="(max-width: 767px) 92vw, 1040px"
+                  alt={`Homepage of the ${study.name} website`}
                   className="pd-case-browser__shot"
                 />
               </div>
-              <span className="pd-case-browser__hint" aria-hidden="true">
-                <CaseIcon name="mouse" />
-                Scroll to explore
-              </span>
             </figure>
           </div>
         </div>

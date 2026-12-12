@@ -47,7 +47,7 @@ export default function IndustriesWeServe() {
         <SectionHeading
           tone="dark"
           eyebrow="Global Expertise"
-          title="Industries We"
+          title="Industries I"
           accent="Serve"
           description="Empowering businesses across diverse sectors with specialized digital solutions and strategic innovation."
           className="mb-12 md:mb-16"

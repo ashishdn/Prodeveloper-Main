@@ -22,7 +22,7 @@ export default function CaseStudyHero({ study }: { study: CaseStudyModel }) {
               <CaseIcon name="chevronRight" className="pd-case-crumbs__sep" />
             </li>
             <li>
-              <Link href="/project-showcase">Project Showcase</Link>
+              <Link href="/work">Work</Link>
               <CaseIcon name="chevronRight" className="pd-case-crumbs__sep" />
             </li>
             <li>

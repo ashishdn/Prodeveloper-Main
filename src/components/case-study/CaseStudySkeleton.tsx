@@ -1,4 +1,4 @@
-// Loading state for /project-showcase/[slug]: the dark hero and the browser
+// Loading state for /work/[slug]: the dark hero and the browser
 // window outline, so the page keeps its shape while the project loads.
 export default function CaseStudySkeleton() {
   return (

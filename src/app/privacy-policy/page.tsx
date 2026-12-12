@@ -21,9 +21,9 @@ const privacySections = [
       "Like many websites, this site may use cookies to store visitor preferences and improve the experience by tailoring page content to browser type or other information.",
   },
   {
-    title: "3. Information We Collect",
+    title: "3. Information I Collect",
     content:
-      "When you contact us through a project inquiry form, we may ask for information such as:",
+      "When you contact me through a project inquiry form, I may ask for information such as:",
     details: [
       "Name and email address",
       "Project requirements and business details",
@@ -33,7 +33,7 @@ const privacySections = [
   {
     title: "4. Third-Party Privacy Policies",
     content:
-      "This Privacy Policy does not apply to other advertisers or websites. We recommend reviewing the privacy policies of any third-party services or websites you visit.",
+      "This Privacy Policy does not apply to other advertisers or websites. I recommend reviewing the privacy policies of any third-party services or websites you visit.",
   },
   {
     title: "5. Consent",
@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
         variant="showcase"
         badge="Trust & Transparency"
         badgePulse
-        title="Our Commitment to"
+        title="My Commitment to"
         outline="Privacy."
         description={
           <>
@@ -74,7 +74,7 @@ export default function PrivacyPolicyPage() {
             >
               prodeveloper2.com
             </a>
-            , we respect our visitors’ privacy. This policy describes the
+            , I respect my visitors’ privacy. This policy describes the
             information that may be collected through this website and how it
             may be used.
           </>

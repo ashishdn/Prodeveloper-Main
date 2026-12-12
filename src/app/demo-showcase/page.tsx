@@ -23,7 +23,7 @@ export default function DemoShowcasePage({ searchParams }: { searchParams: Showc
         outline="Engineered for Instant Impact."
         description={
           <>
-            {"Explore our diverse library of "}
+            {"Explore my diverse library of "}
             <span className="font-bold text-brand-light">pre-built solutions</span>
             {" optimized for ultra-fast speed, modern aesthetics, and a seamless user experience."}
           </>

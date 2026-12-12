@@ -35,7 +35,7 @@ export default function FaqSection() {
             eyebrow="Support Centre"
             title="Frequently Asked"
             accent="Questions"
-            description="Everything you need to know about our process, performance, and partnership."
+            description="Everything you need to know about my process, performance, and partnership."
             className="max-w-3xl"
           />
 

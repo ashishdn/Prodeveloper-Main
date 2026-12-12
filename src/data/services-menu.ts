@@ -86,12 +86,12 @@ export const servicesMenuGroups: ServicesMenuGroup[] = [
 ];
 
 export const servicesMenuPromo = {
-  badge: "Our work",
-  title: "Project Showcase",
+  badge: "My work",
+  title: "Selected Work",
   description:
-    "Browse live websites we've designed and built for clients across industries.",
+    "Browse live websites I've designed and built for clients across industries.",
   cta: "Explore projects",
-  href: "/project-showcase/",
+  href: "/work/",
 };
 
 export const servicesMenuAll = {
@@ -100,7 +100,30 @@ export const servicesMenuAll = {
 };
 
 export const servicesMenuHelp = {
-  text: "Not sure which service fits? Our FAQ answers the most common project questions.",
+  text: "Not sure which service fits? The FAQ answers the most common project questions.",
   cta: "Read the FAQ",
   href: "/faq/",
+};
+
+// ---------- Shared shape for the header's mega menus ----------
+
+export type MegaMenuKey = "services" | "solutions";
+
+export type MegaMenu = {
+  key: MegaMenuKey;
+  /** Used in labels such as "Show services menu". */
+  name: string;
+  groups: ServicesMenuGroup[];
+  promo: typeof servicesMenuPromo;
+  all: typeof servicesMenuAll;
+  help: typeof servicesMenuHelp;
+};
+
+export const servicesMenu: MegaMenu = {
+  key: "services",
+  name: "services",
+  groups: servicesMenuGroups,
+  promo: servicesMenuPromo,
+  all: servicesMenuAll,
+  help: servicesMenuHelp,
 };

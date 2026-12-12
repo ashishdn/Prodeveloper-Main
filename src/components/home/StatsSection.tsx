@@ -43,7 +43,7 @@ export default function StatsSection() {
             <div className="relative p-8 border-l-2 border-brand-green/30 bg-white/5 backdrop-blur-sm rounded-r-3xl group hover:bg-white/10 transition-all duration-500">
               <p className="text-slate-400 text-sm leading-relaxed mb-6 italic">
                 {
-                  ' "We believe every pixel and line of code should be perfect. Our mission is to transform your digital vision into a scalable success story." '
+                  ' "I believe every pixel and line of code should be perfect. My mission is to transform your digital vision into a scalable success story." '
                 }
               </p>
 

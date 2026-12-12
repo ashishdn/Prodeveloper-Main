@@ -13,7 +13,7 @@ import {
 } from "./CaseStudySections";
 import { buildCaseStudy, buildNeighbour } from "./model";
 
-// Project case study page (/project-showcase/[slug]).
+// Project case study page (/work/[slug]).
 // Dark hero, then light sections that alternate between the soft and white
 // surfaces, and a dark closing call to action that runs into the footer.
 // Styles: src/styles/sections/case-study.css (pd-case prefix).

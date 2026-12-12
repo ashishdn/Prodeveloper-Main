@@ -13,7 +13,7 @@ export default function ClientFeedbackPage() {
   return (
     <>
       <PageHero
-        badge="Voice of Our Clients"
+        badge="Voice of My Clients"
         title="Real Impact,"
         highlight="Measured"
         subtitle="by"

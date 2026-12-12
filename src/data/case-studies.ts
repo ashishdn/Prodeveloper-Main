@@ -1,5 +1,5 @@
 /**
- * Written case study content for the project pages (/project-showcase/<slug>).
+ * Written case study content for the project pages (/work/<slug>).
  *
  * Every project already gets a full case study page built from its WordPress
  * data (name, screenshot, platform, features, industry and live link). Add an
@@ -8,7 +8,7 @@
  * can start with just an overview and add the rest later.
  *
  * The key is the project's slug: the last part of its page address, e.g.
- *   /project-showcase/olivers-travels-luxury-villas-house-rentals
+ *   /work/olivers-travels-luxury-villas-house-rentals
  *                     └──────────────── slug ──────────────────┘
  *
  * Please only write what is true for that client (real goals, real work, real

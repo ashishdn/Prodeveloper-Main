@@ -35,7 +35,7 @@ const nextSteps = [
   },
   {
     title: "Kick-off",
-    text: "Once the plan feels right, we start building, with clear updates along the way.",
+    text: "Once the plan feels right, I start building, with clear updates along the way.",
   },
 ];
 

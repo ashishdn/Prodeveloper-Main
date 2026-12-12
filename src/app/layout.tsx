@@ -7,6 +7,7 @@ import branding from "../data/branding.json";
 import BrowserCache from "@/components/BrowserCache";
 import SmoothScroll from "@/components/SmoothScroll";
 import { HEADER_STATE_SCRIPT } from "@/lib/header-state";
+import { HERO_FAILSAFE_SCRIPT } from "@/lib/hero-failsafe";
 
 const jakarta = localFont({
   src: [
@@ -18,7 +19,9 @@ const jakarta = localFont({
   ],
   variable: "--font-jakarta",
   display: "swap",
-  preload: false,
+  // The hero headline is set in Jakarta and its intro waits for the fonts:
+  // preloading them gets it moving sooner.
+  preload: true,
 });
 
 const inter = localFont({
@@ -64,6 +67,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: HEADER_STATE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HERO_FAILSAFE_SCRIPT }} />
+        <noscript>
+          <style>{"[data-hero-wait] *{animation-play-state:running!important}"}</style>
+        </noscript>
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />

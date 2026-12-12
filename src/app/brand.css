@@ -2015,10 +2015,15 @@ html.lenis body {
     overflow: hidden;
     background: var(--frame-bg);
   }
+  /* Static hero screenshot: the top of the image fills the 16:10 frame.
+     Upload landscape hero shots; taller full-page shots are cropped to their
+     top. No hover scrolling, so the card never moves. */
   .pd-project__shot img {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
   }
   .pd-project__live {
     position: absolute;
@@ -3276,21 +3281,19 @@ html.lenis body {
     transform: translateY(18px);
   }
 }
+/* Words rise and fade only: animating a blur on text re-rasterises it every
+   frame and made the headline shimmer. */
 @keyframes pd-word {
   from {
     opacity: 0;
-    filter: blur(10px);
-    transform: translateY(16px);
+    transform: translateY(0.4em);
   }
 }
+/* A plain ease to full size, with no overshoot "bounce". */
 @keyframes pd-pop {
-  0% {
+  from {
     opacity: 0;
-    transform: scale(0.6);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.06);
+    transform: scale(0.86);
   }
 }
 @keyframes pd-fade {
@@ -3385,17 +3388,24 @@ html.lenis body {
   }
 
   .pd-anim {
-    animation-duration: 0.85s;
-    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation-duration: 0.9s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     animation-delay: var(--d, 0s);
     animation-fill-mode: backwards;
+  }
+  /* Until the page is ready (fonts in), every intro animation holds on its
+     first frame (hidden), then all of them start together. */
+  [data-hero-wait] *,
+  [data-hero-wait] *::before,
+  [data-hero-wait] *::after {
+    animation-play-state: paused !important;
   }
   .pd-anim--rise {
     animation-name: pd-rise;
   }
   .pd-anim--pop {
     animation-name: pd-pop;
-    animation-duration: 0.7s;
+    animation-duration: 0.75s;
   }
   .pd-anim--fade {
     animation-name: pd-fade;
@@ -3418,7 +3428,7 @@ html.lenis body {
   .pd-hero__word {
     display: inline-block;
     padding-bottom: 0.06em;
-    animation: pd-word 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards;
+    animation: pd-word 1s cubic-bezier(0.22, 1, 0.36, 1) var(--d) backwards;
   }
   .pd-hero__subtitle {
     max-width: 620px;

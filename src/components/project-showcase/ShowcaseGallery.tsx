@@ -271,7 +271,7 @@ export default function ShowcaseGallery({
           description={
             kind === "demos"
               ? "Ready-made website demos you can explore live, then tailor to your brand."
-              : "Explore our finest digital experiences crafted with precision, innovation, and strategic execution."
+              : "Explore my finest digital experiences crafted with precision, innovation, and strategic execution."
           }
           className="mb-14 md:mb-20"
         />

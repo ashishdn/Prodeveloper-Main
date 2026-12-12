@@ -39,7 +39,7 @@ export function ShowcaseCardImage({
       src={source}
       sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 600px"
       alt={alt}
-      className="scroll-img w-full h-auto object-top transition-transform duration-[8s] ease-in-out"
+      className="pd-project__img"
       loading="lazy"
       onError={() => setFailedSource({ key: sourceKey, index: sourceIndex + 1 })}
     />
