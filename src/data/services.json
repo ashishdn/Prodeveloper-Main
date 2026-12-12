@@ -2,16 +2,14 @@
   "badge": "What I Offer",
   "heading": {
     "title": "Our",
-    "outline": "Services."
+    "outline": "Services"
   },
   "description": "Helping businesses scale with high-end development and design solutions tailored to your unique digital goals.",
   "cardLinkLabel": "Explore Service",
   "home": {
     "viewAll": {
       "href": "/services",
-      "title": "See All",
-      "outline": "Services",
-      "label": "View My All Services"
+      "label": "View All Services"
     }
   }
 }

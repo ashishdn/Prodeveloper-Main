@@ -3,7 +3,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { wordpressCachePolicy } from "@/lib/cache-policy";
 import { feedbackPageSize } from "@/lib/feedback";
-import { fetchWordPress } from "@/lib/wordpress";
+import { fetchWordPress, wordpressUrl } from "@/lib/wordpress";
 
 export type FeedbackResponse = {
   id: number;
@@ -23,9 +23,6 @@ export type FeedbackPageResult = {
 };
 
 function feedbackPageUrl(page: number, perPage: number) {
-  const baseUrl = process.env.NEXT_BASE_URL;
-  if (!baseUrl) throw new Error("NEXT_BASE_URL is not configured");
-
   const params = new URLSearchParams({
     per_page: String(perPage),
     page: String(page),
@@ -34,7 +31,7 @@ function feedbackPageUrl(page: number, perPage: number) {
     _embed: "wp:featuredmedia",
     _fields: "id,title,content,rating,_links,_embedded.wp:featuredmedia.source_url",
   });
-  return `${baseUrl}/c-feedback?${params}`;
+  return wordpressUrl("c-feedback", params);
 }
 
 async function parseFeedbackPage(

@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { ButtonIcon } from "@/components/ButtonIcon";
+import { SectionHeading } from "@/components/SectionHeading";
 import type { ProjectResponse } from "@/services/projects";
 import SelectedWorkCard from "./SelectedWorkCard";
 import { SelectedWorksGrid } from "./SelectedWorksGrid";
@@ -9,7 +11,7 @@ export default function SelectedWorks({ projects }: { projects: ProjectResponse[
   return (
     <section
       id="portfolio"
-      className="pd_reveal relative bg-brand-dark py-16 md:py-24 lg:py-40 px-6 overflow-hidden"
+      className="pd_reveal relative bg-brand-dark py-16 md:py-24 lg:py-32 px-6 overflow-hidden"
     >
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-[-10%] right-[-5%] w-125 h-125 rounded-[100px] rotate-45 blur-[80px] animate-pulse bg-transparent"></div>
@@ -41,28 +43,14 @@ export default function SelectedWorks({ projects }: { projects: ProjectResponse[
       ></div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="mb-32 text-center">
-          <span className="text-brand-green font-bold uppercase tracking-[0.6em] text-[10px] mb-8 block">
-            {"Crafted with precision"}
-          </span>
-
-          <h2 className="text-7xl md:text-9xl font-black text-white tracking-tighter leading-[0.85] md:leading-none mb-4">
-            {" Selected "}
-            <br />
-
-            <span
-              className="text-transparent"
-              style={
-                {
-                  WebkitTextStroke: "1.5px rgb(var(--rgb-brand-green) / 0.7)",
-                  fontFamily: "var(--font-outline)",
-                } as CSSProperties
-              }
-            >
-              {"Works."}
-            </span>
-          </h2>
-        </div>
+        <SectionHeading
+          eyebrow="Crafted with precision"
+          title="Selected"
+          accent="Works"
+          description="Recent websites and web apps I've designed, built and launched for clients around the world."
+          tone="dark"
+          className="mb-14 md:mb-20"
+        />
 
         {projects.length === 0 ? (
           <SelectedWorksSkeleton />
@@ -74,28 +62,10 @@ export default function SelectedWorks({ projects }: { projects: ProjectResponse[
           </SelectedWorksGrid>
         )}
 
-        <div className="mt-16 md:mt-40 text-center relative z-10">
-          <Link href="/project-showcase" className="inline-block group">
-            <h4 className="text-6xl md:text-8xl font-black text-white tracking-tighter mb-4 transition-all duration-500 group-hover:-translate-y-2">
-              {" See All "}
-              <span
-                className="text-transparent"
-                style={
-                  {
-                    WebkitTextStroke: "1.5px rgb(var(--rgb-brand-green))",
-                    fontFamily: "var(--font-outline)",
-                  } as CSSProperties
-                }
-              >
-                {"Projects"}
-              </span>
-            </h4>
-
-            <div className="relative h-1.5 w-24 bg-brand-green mx-auto transition-all duration-500 group-hover:w-full rounded-full shadow-[0_0_15px_rgb(var(--rgb-brand-green)/0.5)]"></div>
-
-            <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.5em] text-white opacity-50 group-hover:opacity-100 transition-opacity">
-              {" View My All Projects "}
-            </p>
+        <div className="relative z-10 mt-14 text-center md:mt-20">
+          <Link href="/project-showcase" className="pd-btn">
+            <span>See All Projects</span>
+            <ButtonIcon />
           </Link>
         </div>
       </div>

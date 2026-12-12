@@ -36,6 +36,7 @@ export default function PageHero({
 }: PageHeroProps) {
   const isService = variant === "service";
   const isShowcase = variant === "showcase";
+  const accent = typeof outline === "string" ? outline.replace(/\.$/, "") : outline;
 
   return (
     <section
@@ -44,28 +45,23 @@ export default function PageHero({
       <div className="absolute top-0 right-0 w-125 h-125 bg-brand-light/5 rounded-full blur-[120px] -z-10" />
       <div className="absolute bottom-0 left-0 w-75 h-75 bg-brand-light/5 rounded-full blur-[100px] -z-10" />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-16 py-10 lg:py-16 w-full text-center">
-        <div className="inline-flex items-center gap-2 bg-brand-light/10 px-4 py-2 rounded-full border border-brand-light/20 mb-8">
+      <div className="pd-heading--dark max-w-7xl mx-auto px-6 lg:px-16 py-10 lg:py-16 w-full text-center">
+        <span className="pd-eyebrow mb-7">
           <span
-            className={`w-1.5 h-1.5 bg-brand-light rounded-full${badgePulse ? " animate-pulse" : ""}`}
+            className={`pd-eyebrow__dot${badgePulse ? " animate-pulse" : ""}`}
+            aria-hidden="true"
           />
-          <span className="text-[10px] font-bold text-brand-light uppercase tracking-[0.2em]">
-            {badge}
-          </span>
-        </div>
+          {badge}
+        </span>
 
         {isService ? (
-          <div className="min-h-[1.2em] lg:min-h-[1.8em] flex items-center justify-center mb-8">
-            <h1 className="text-5xl lg:text-7xl 2xl:text-8xl font-black text-white leading-[0.9] lg:leading-none tracking-tighter italic">
+          <div className="min-h-[1.2em] flex items-center justify-center mb-6">
+            <h1 className="pd-page-title">
               {title}
             </h1>
           </div>
         ) : (
-          <h1
-            className={`text-5xl lg:text-7xl 2xl:text-8xl font-black text-white tracking-tighter mb-8 ${
-              isShowcase ? "leading-[0.9]" : "leading-[0.9] lg:leading-none"
-            }`}
-          >
+          <h1 className="pd-page-title mx-auto mb-6 max-w-4xl">
             {title}
             {highlight && (
               <>
@@ -73,29 +69,20 @@ export default function PageHero({
                 <span className="text-brand-light">{highlight}</span>
               </>
             )}
-            {titleSuffix}
-            <br />
+            {titleSuffix}{" "}
             {subtitle && <>{subtitle} </>}
-            <span
-              className="text-transparent"
-              style={{
-                WebkitTextStroke: "1.5px rgb(var(--rgb-white))",
-                fontFamily: "var(--font-outline)",
-              }}
-            >
-              {outline}
-            </span>
+            {accent && <span className="pd-accent">{accent}</span>}
           </h1>
         )}
 
         {isService ? (
-          <div className="text-base md:text-lg text-white/60 max-w-2xl mx-auto leading-relaxed md:leading-7 mb-12">
+          <div className="text-base md:text-lg text-white/65 max-w-2xl mx-auto leading-relaxed md:leading-7 mb-10">
             <p>{description}</p>
           </div>
         ) : (
           <p
-            className={`text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-12 ${
-              isShowcase ? "text-white/60" : "text-white/80 md:leading-7"
+            className={`text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-10 ${
+              isShowcase ? "text-white/65" : "text-white/75 md:leading-7"
             }`}
           >
             {description}
@@ -123,7 +110,7 @@ export default function PageHero({
                   {stat.value}
                 </h4>
                 <p
-                  className={`text-[9px] font-bold uppercase tracking-widest ${
+                  className={`mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${
                     statsVariant === "features" ? "text-white/60" : "text-white/40"
                   }`}
                 >

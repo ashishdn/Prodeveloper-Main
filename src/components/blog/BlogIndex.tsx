@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
+import { ButtonIcon } from "@/components/ButtonIcon";
 import BlogCard from "@/components/blog/BlogCard";
 import BlogSidebar, { BlogSearch } from "@/components/blog/BlogSidebar";
 import Skeleton from "@/components/Skeleton";
@@ -126,8 +127,8 @@ export default function BlogIndex({ initialData, initialCategories, recentPosts,
           </div>}
           {!loading && loadedPages < totalPages && <div className="mt-16 text-center">
             <button id="blog-load-more" type="button" disabled={loadingMore} onClick={() => void load(query, true)}
-              className="inline-flex items-center gap-3 rounded-2xl bg-slate-900 px-9 py-4 text-xs font-black uppercase tracking-widest text-white transition-colors hover:bg-brand-green disabled:cursor-wait disabled:opacity-60">
-              {loadingMore ? "Loading articles..." : "Load More Articles"}<Icon name="arrow-right" className="h-4 w-4" />
+              className="pd-btn">
+              <span>{loadingMore ? "Loading articles..." : "Load More Articles"}</span><ButtonIcon direction="down" />
             </button>
           </div>}
         </div>

@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { WhyChooseUsMotion } from "./WhyChooseUsMotion";
+import { ButtonIcon } from "../ButtonIcon";
+import { SectionHeading } from "@/components/SectionHeading";
 
 export default function WhyChooseUs() {
   return (
@@ -79,32 +81,14 @@ export default function WhyChooseUs() {
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="mb-20 text-center lg:text-left">
-          <div className="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2 rounded-full mb-6 backdrop-blur-sm">
-            <span className="w-2 h-2 bg-brand-green rounded-full animate-ping"></span>
-
-            <span className="text-brand-green text-[10px] font-black uppercase tracking-[0.4em]">
-              {"Strategic Partnership"}
-            </span>
-          </div>
-
-          <h2 className="text-5xl lg:text-8xl font-black text-white tracking-tighter leading-none">
-            {" Why Partners "}
-            <span
-              className="text-transparent"
-              style={
-                {
-                  WebkitTextStroke: "1.5px rgb(var(--rgb-brand-green))",
-                } as CSSProperties
-              }
-            >
-              {"Trust Us"}
-            </span>
-
-            <br />
-            {" With Their Vision "}
-          </h2>
-        </div>
+        <SectionHeading
+          align="left"
+          tone="dark"
+          eyebrow="Strategic Partnership"
+          title="Why Partners Trust Us"
+          accent="With Their Vision"
+          className="mb-12 md:mb-16"
+        />
 
         <div className="grid lg:grid-cols-12 gap-8 items-stretch">
           <div className="lg:col-span-5 relative group overflow-hidden rounded-[3rem] bg-white/5 border border-white/10 p-10 flex flex-col justify-between min-h-[500px] hover:border-brand-green/30 transition-all duration-500 shadow-2xl">
@@ -458,11 +442,9 @@ export default function WhyChooseUs() {
             </p>
           </div>
 
-          <Link
-            href="/services/"
-            className="px-10 py-4 bg-brand-green text-brand-dark font-black rounded-2xl hover:scale-105 transition-all shadow-[0_10px_40px_rgb(var(--rgb-brand-green)_/_0.4)]"
-          >
-            {" BUILD YOUR VISION "}
+          <Link href="/services/" className="pd-btn">
+            <span>Build Your Vision</span>
+            <ButtonIcon />
           </Link>
         </div>
       </div>

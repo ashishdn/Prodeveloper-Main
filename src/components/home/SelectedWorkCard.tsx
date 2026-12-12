@@ -1,16 +1,29 @@
 import Image from "next/image";
+import { ButtonIcon } from "@/components/ButtonIcon";
 import { plainText } from "@/lib/plain-text";
-import { getProjectWebsiteUrl } from "@/lib/project-card";
+import { getProjectCardContent, getProjectWebsiteUrl } from "@/lib/project-card";
 import type { ProjectResponse } from "@/services/projects";
 import { ShowcaseCardImage } from "./ShowcaseCardImage";
+
+const MAX_CHIPS = 4;
+
+function CodeGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+    </svg>
+  );
+}
 
 export default function SelectedWorkCard({
   project,
   variant = "home",
+  kind = "project",
   demoTagNames,
 }: {
   project: ProjectResponse;
   variant?: "home" | "showcase";
+  kind?: "project" | "demo";
   demoTagNames?: Record<number, string>;
 }) {
   const showcase = variant === "showcase";
@@ -29,104 +42,105 @@ export default function SelectedWorkCard({
     (showcase ? mappedDemoTags ?? embeddedDemoTags : undefined) ??
     [];
 
+  const card = getProjectCardContent(project.title.rendered, tags, {
+    href,
+    fallbackKicker: kind === "demo" ? "Website template" : "Client project",
+  });
+  const chips = [
+    ...card.techs.map((tech) => ({ ...tech, tech: true })),
+    ...(card.techs.length < 2
+      ? card.features.map((label) => ({ label, logo: undefined, tech: false }))
+      : []),
+  ];
+  const extra = chips.length - MAX_CHIPS;
+  const cta = kind === "demo" ? "View Live Demo" : "Visit Live Site";
+
   return (
-    <div className="portfolio-item group relative flex flex-col">
-      <div
-        className={`project-preview relative aspect-4/5 overflow-hidden rounded-[2.5rem] shadow-2xl transition-all duration-700 group-hover:-translate-y-4 ${
-          showcase
-            ? "border-2 border-gray-200"
-            : "bg-white/5 p-4 border border-white/10 group-hover:border-brand-green/30"
-        }`}
+    <div
+      className={`portfolio-item pd-project ${showcase ? "pd-project--light" : "pd-project--dark"}`}
+      data-spotlight
+    >
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="pd-project__media"
       >
-        <div className="image-box relative w-full h-full overflow-hidden rounded-[1.8rem] bg-brand-deepest">
-          <a
-            href={href}
-            target="_blank"
-            className="block w-full h-full"
-            rel="noopener noreferrer"
-          >
-            {showcase ? (
-              <ShowcaseCardImage
-                key={project.id}
-                sources={[project.project_data?.featured_image, media?.source_url]}
+        <span className="pd-project__chrome">
+          <span className="pd-project__dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          {card.domain && <span className="pd-project__url">{card.domain}</span>}
+        </span>
+        <span className="image-box pd-project__shot">
+          {showcase ? (
+            <ShowcaseCardImage
+              key={project.id}
+              sources={[project.project_data?.featured_image, media?.source_url]}
+              width={media?.media_details?.width ?? 890}
+              height={media?.media_details?.height ?? 2560}
+              alt={title}
+            />
+          ) : (
+            image && (
+              <Image
                 width={media?.media_details?.width ?? 890}
                 height={media?.media_details?.height ?? 2560}
+                src={image}
+                sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 600px"
                 alt={title}
+                className="scroll-img w-full h-auto object-top transition-transform duration-[8s] ease-in-out"
+                loading="lazy"
               />
-            ) : (
-              image && (
-                <Image
-                  width={media?.media_details?.width ?? 890}
-                  height={media?.media_details?.height ?? 2560}
-                  src={image}
-                  sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 600px"
-                  alt={title}
-                  className="scroll-img w-full h-auto object-top transition-transform duration-[8s] ease-in-out"
-                  loading="lazy"
-                />
-              )
-            )}
-          </a>
-        </div>
-      </div>
+            )
+          )}
+          <span className="pd-project__live">
+            <span className="pd-project__pulse" />
+            Live
+          </span>
+        </span>
+      </a>
 
-      <div className={`mt-10 space-y-4 px-4 ${showcase ? "text-left" : ""}`}>
-        <div className="flex justify-between items-center gap-4 group/title">
+      <div className="pd-project__body">
+        <p className="pd-project__kicker">{card.kicker}</p>
+        <h3 className="pd-project__title">{card.name}</h3>
+        <p className="pd-project__desc">{card.description}</p>
+
+        {chips.length > 0 && (
+          <ul className="pd-project__stack" aria-label={card.techs.length ? "Built with" : "Highlights"}>
+            {chips.slice(0, MAX_CHIPS).map((chip) => (
+              <li key={chip.label} className="pd-chip">
+                {chip.tech && (
+                  <span className="pd-chip__logo">
+                    {chip.logo ? (
+                      <Image src={chip.logo} alt="" width={16} height={16} sizes="16px" />
+                    ) : (
+                      <CodeGlyph />
+                    )}
+                  </span>
+                )}
+                {chip.label}
+              </li>
+            ))}
+            {extra > 0 && <li className="pd-chip pd-chip--more">+{extra}</li>}
+          </ul>
+        )}
+
+        <div className="pd-project__footer">
           <a
-            className="min-w-0 flex-1"
             href={href}
             target="_blank"
             rel="noopener noreferrer"
+            className="pd-btn pd-btn--sm"
+            aria-label={`${cta}: ${card.name} (opens in a new tab)`}
           >
-            <h3
-              className={`text-3xl md:text-4xl font-black tracking-tighter transition-all ${
-                showcase
-                  ? "text-slate-900 group-hover:text-brand-green"
-                  : "text-white group-hover:text-brand-green"
-              }`}
-            >
-              {title}
-            </h3>
+            <span>{cta}</span>
+            <ButtonIcon />
           </a>
-
-          <a
-            href={href}
-            target="_blank"
-            aria-label={`Visit ${title}`}
-            className={`w-12 h-12 shrink-0 rounded-full border flex items-center justify-center transition-all group-hover/title:bg-brand-green group-hover/title:border-brand-green ${
-              showcase ? "border-slate-200 text-slate-900 group-hover/title:text-white" : "border-white/10 text-white"
-            }`}
-            rel="noopener noreferrer"
-          >
-            <svg
-              className="w-5 h-5 -rotate-45 transition-colors"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2.5"
-                d="M14 5l7 7m0 0l-7 7m7-7H3"
-              ></path>
-            </svg>
-          </a>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {tags.slice(0, showcase ? undefined : 4).map((label) => (
-            <span
-              key={label}
-              className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border transition-all ${
-                showcase
-                  ? "bg-slate-50 text-slate-500 border-slate-100 group-hover:border-brand-green/40"
-                  : "bg-white/5 text-slate-300 border-white/10 group-hover:border-brand-green/40"
-              }`}
-            >
-              {plainText(label)}
-            </span>
-          ))}
         </div>
       </div>
     </div>

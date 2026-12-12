@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
 import {
   getFeedbackPage,
   type FeedbackPageResult,
@@ -12,6 +11,10 @@ import {
   writeBrowserDataCache,
 } from "@/lib/use-browser-data-cache";
 import FeedbackCard from "@/components/home/FeedbackCard";
+import { ButtonIcon } from "@/components/ButtonIcon";
+import { SectionHeading } from "@/components/SectionHeading";
+import { SpotlightArea } from "@/components/Spotlight";
+import RatingSummary from "@/components/home/RatingSummary";
 import FeedbackSkeleton, { FeedbackCardSkeleton } from "@/components/home/FeedbackSkeleton";
 
 type CachedFeedbackCatalog = FeedbackPageResult & { loadedPages: number };
@@ -136,59 +139,34 @@ export default function ClientFeedbackGallery({
     }
   };
 
-  const ratingSummaryStyle = {
-    WebkitTextStroke: "1px rgb(var(--rgb-brand-dark))",
-    fontFamily: "var(--font-outline)",
-  } as CSSProperties;
+  const avatars = catalog.items
+    .map((item) => item._embedded?.["wp:featuredmedia"]?.[0]?.source_url)
+    .filter((src): src is string => Boolean(src));
 
   return (
-    <section className="relative overflow-hidden bg-white px-6 py-20 md:py-28 lg:py-40">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.03]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgb(var(--rgb-brand-dark)) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--rgb-brand-dark)) 1px, transparent 1px)",
-          backgroundSize: "50px 50px",
-        }}
-      />
+    <section className="pd-reviews px-6 py-20 md:py-28 lg:py-32">
       <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="mb-16 flex flex-col items-start justify-between gap-10 lg:mb-20 lg:flex-row lg:items-end">
-          <div>
-            <span className="mb-6 block text-[10px] font-bold uppercase tracking-[0.4em] text-brand-green">
-              Testimonials
-            </span>
-            <h2 className="text-6xl font-black leading-[0.85] tracking-tighter text-slate-900 md:text-8xl md:leading-none">
-              Loved by
-              <br />
-              <span className="text-transparent" style={ratingSummaryStyle}>
-                Clients.
-              </span>
-            </h2>
-          </div>
+        <div className="mb-12 flex flex-col items-start justify-between gap-8 lg:mb-16 lg:flex-row lg:items-end">
+          <SectionHeading
+            align="left"
+            eyebrow="Testimonials"
+            title="Loved by"
+            accent="Clients"
+            description="Every review below comes from a real project, from quick fixes to full website builds."
+          />
 
-          <div className="hidden items-center gap-6 rounded-[2.5rem] border border-slate-100 bg-slate-50 p-6 shadow-sm lg:flex">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-dark text-[10px] font-bold text-brand-green">
-              4.9
-            </div>
-            <div>
-              <div className="mb-1 text-[10px] tracking-wide text-brand-green" aria-label="4.9 out of 5 stars">
-                ★★★★★
-              </div>
-              <p className="text-sm font-black leading-none tracking-tight text-slate-900">
-                Avg. Client Rating
-              </p>
-              <p className="mt-1 text-[9px] font-bold uppercase tracking-widest text-slate-400">
-                Based on {catalog.total.toLocaleString()}+ Reviews
-              </p>
-            </div>
-          </div>
+          <RatingSummary
+            average="4.9"
+            title="Average client rating"
+            meta={catalog.total ? `Based on ${catalog.total.toLocaleString()}+ reviews` : "Based on verified reviews"}
+            avatars={avatars}
+          />
         </div>
 
         {catalog.items.length === 0 ? (
           <FeedbackSkeleton count={feedbackPageSize} />
         ) : (
-          <div className="columns-1 gap-8 space-y-8 md:columns-2 lg:columns-3">
+          <SpotlightArea id="feedback-grid" className="pd-review-grid">
             {catalog.items.map((feedback, index) => (
               <FeedbackCard
                 key={feedback.id}
@@ -209,7 +187,7 @@ export default function ClientFeedbackGallery({
                   <FeedbackCardSkeleton key={`feedback-loading-${index}`} />
                 ),
               )}
-          </div>
+          </SpotlightArea>
         )}
 
         {error && (
@@ -224,12 +202,10 @@ export default function ClientFeedbackGallery({
               type="button"
               onClick={() => void loadMore()}
               disabled={loadingMore}
-              className="group relative inline-flex min-w-60 items-center justify-center gap-3 overflow-hidden rounded-full bg-brand-dark px-12 py-5 font-black text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-brand-green/20 disabled:cursor-wait disabled:opacity-70"
+              className="pd-btn"
             >
-              <span className="absolute inset-0 w-0 bg-white/10 transition-all duration-250 ease-out group-hover:w-full" />
-              <span className="relative z-10 text-xs uppercase tracking-[0.2em]">
-                {loadingMore ? "Loading Stories..." : "Load More Stories"}
-              </span>
+              <span>{loadingMore ? "Loading Stories..." : "Load More Stories"}</span>
+              <ButtonIcon direction="down" />
             </button>
           </div>
         )}

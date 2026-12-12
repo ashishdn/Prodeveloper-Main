@@ -1,9 +1,10 @@
 import type { CSSProperties } from "react";
 import { TechnologyRail } from "./TechnologyRail";
 import technologies from "@/data/technologies.json";
+import { SectionHeading } from "@/components/SectionHeading";
 export default function TechnologySection() {
   return (
-    <section className="relative overflow-hidden py-24 lg:py-40 bg-white selection:bg-brand-green selection:text-white">
+    <section className="relative overflow-hidden py-20 md:py-28 lg:py-32 bg-white selection:bg-brand-green selection:text-white">
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div
           className="absolute inset-0 opacity-[0.03]"
@@ -20,28 +21,13 @@ export default function TechnologySection() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <div className="mb-24 text-center">
-          <span className="text-brand-green font-bold uppercase tracking-[0.6em] text-[10px] mb-6 block">
-            {"My Powerhouse"}
-          </span>
-
-          <h2 className="text-6xl md:text-8xl font-black text-slate-900 tracking-tighter leading-[0.85] md:leading-none mb-4">
-            {" Built with "}
-            <br />
-
-            <span
-              className="text-transparent"
-              style={
-                {
-                  WebkitTextStroke: "1.5px rgb(var(--rgb-brand-green))",
-                  fontFamily: "var(--font-outline)",
-                } as CSSProperties
-              }
-            >
-              {"Excellence."}
-            </span>
-          </h2>
-        </div>
+        <SectionHeading
+          eyebrow="My Powerhouse"
+          title="Built with"
+          accent="Excellence"
+          description="The platforms, frameworks and tools I use every day to ship fast, reliable websites."
+          className="mb-14 md:mb-20"
+        />
 
         <div className="tech-slider-mask relative w-full overflow-hidden mb-24">
           <TechnologyRail items={technologies[0]} reverse={false} />

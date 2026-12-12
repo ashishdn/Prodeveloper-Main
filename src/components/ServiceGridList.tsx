@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ServiceCardData } from "@/lib/service-card";
 import { ServiceGrid } from "./ServiceGrid";
 import { ServiceGridSkeletonCard } from "./ServiceGridSkeleton";
+import { ButtonIcon } from "./ButtonIcon";
 
 export default function ServiceGridList({
   services,
@@ -48,12 +49,10 @@ export default function ServiceGridList({
             onClick={() =>
               setVisibleCount(Math.min(displayedCount + batchSize, services.length))
             }
-            className="group relative inline-flex min-w-60 items-center justify-center gap-3 overflow-hidden rounded-full bg-brand-dark px-12 py-5 font-black text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-brand-green/20"
+            className="pd-btn"
           >
-            <span className="absolute inset-0 w-0 bg-white/10 transition-all duration-250 ease-out group-hover:w-full" />
-            <span className="relative z-10 text-xs uppercase tracking-[0.2em]">
-              {loadMoreLabel}
-            </span>
+            <span>{loadMoreLabel}</span>
+            <ButtonIcon direction="down" />
           </button>
         </div>
       )}

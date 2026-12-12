@@ -1,0 +1,106 @@
+// Content for the Services mega menu in the site header.
+// Every link points at an existing /services/<slug> page. Edit the groups,
+// promo card or help bar here; the header picks the changes up automatically.
+
+export type ServicesMenuIcon =
+  | "globe"
+  | "layers"
+  | "cart"
+  | "plug"
+  | "code"
+  | "shield";
+
+export type ServicesMenuLink = { label: string; href: string };
+
+export type ServicesMenuGroup = {
+  title: string;
+  icon: ServicesMenuIcon;
+  links: ServicesMenuLink[];
+};
+
+// Text-only links keep the panel short; the group icon carries the visual cue.
+const service = (label: string, slug: string): ServicesMenuLink => ({
+  label,
+  href: `/services/${slug}/`,
+});
+
+export const servicesMenuGroups: ServicesMenuGroup[] = [
+  {
+    title: "Website Development",
+    icon: "globe",
+    links: [
+      service("WordPress Development", "wordpress-website-development"),
+      service("Webflow Development", "webflow-website-development"),
+      service("Framer Development", "framer-website-development"),
+    ],
+  },
+  {
+    title: "Website Builders",
+    icon: "layers",
+    links: [
+      service("Wix Development", "wix-website-development"),
+      service("Squarespace Development", "squarespace-website-development"),
+      service("Hostinger Website Builder", "hostinger-website-builder-development"),
+      service("Bluehost Website Builder", "bluehost-website-builder-development"),
+      service("GoDaddy Website Builder", "godaddy-website-builder-development"),
+    ],
+  },
+  {
+    title: "eCommerce Development",
+    icon: "cart",
+    links: [
+      service("Shopify Development", "shopify-website-development"),
+      service("BigCommerce Development", "bigcommerce-website-development"),
+      service("PrestaShop Development", "prestashop-website-development"),
+      service("OpenCart Development", "opencart-website-development"),
+    ],
+  },
+  {
+    title: "Integrations & Automation",
+    icon: "plug",
+    links: [
+      service("API Integration & Automation", "api-integration-automation"),
+      service("AI Workflow Automation", "ai-integration-workflow-automation"),
+      service("HubSpot CRM Integration", "hubspot-crm-integration"),
+      service("Zoho CRM Integration", "zoho-crm-integration"),
+    ],
+  },
+  {
+    title: "Custom Development",
+    icon: "code",
+    links: [
+      service("Next.js Web Applications", "full-stack-web-application-development-next-js"),
+      service("Headless CMS (Contentful)", "contentful-cms-development"),
+      service("WordPress Customization", "wordpress-customization-enhancement"),
+    ],
+  },
+  {
+    title: "Performance & Care",
+    icon: "shield",
+    links: [
+      service("Speed Optimization", "website-speed-optimization"),
+      service("Security & Protection", "website-security-protection"),
+      service("Maintenance & Support", "website-maintenance-technical-support"),
+    ],
+  },
+];
+
+export const servicesMenuPromo = {
+  badge: "Our work",
+  title: "Project Showcase",
+  description:
+    "Browse live websites we've designed and built for clients across industries.",
+  cta: "Explore projects",
+  href: "/project-showcase/",
+};
+
+export const servicesMenuAll = {
+  label: "All services",
+  href: "/services/",
+};
+
+export const servicesMenuHelp = {
+  text: "Not sure which service fits? Our FAQ answers the most common project questions.",
+  cta: "Read the FAQ",
+  href: "/faq/",
+};

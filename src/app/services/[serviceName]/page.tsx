@@ -4,7 +4,7 @@ import BrowserCachedServiceDetail from "@/components/services/BrowserCachedServi
 import ServiceHeroSkeleton from "@/components/services/ServiceHeroSkeleton";
 import { ServiceProcessSkeleton } from "@/components/services/ServiceProcess";
 import SelectedWorksSkeleton from "@/components/home/SelectedWorksSkeleton";
-import FeedbackSkeleton, { FeedbackSummarySkeleton } from "@/components/home/FeedbackSkeleton";
+import { FeedbackSummarySkeleton, ReviewStackSkeleton } from "@/components/home/FeedbackSkeleton";
 import BrowserCachedHomeData from "@/components/home/BrowserCachedHomeData";
 import { getServicePath } from "@/lib/service-details";
 
@@ -49,10 +49,10 @@ export default function ServiceDetailsPage({ params }: ServicePageProps) {
           <ServiceHeroSkeleton />
           <ServiceProcessSkeleton />
           <SelectedWorksSkeleton />
-          <section className="relative bg-white px-6 py-24 lg:py-40">
-            <div className="mx-auto max-w-7xl">
+          <section className="pd-reviews px-6 py-20 md:py-28 lg:py-32">
+            <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
               <FeedbackSummarySkeleton />
-              <FeedbackSkeleton />
+              <ReviewStackSkeleton />
             </div>
           </section>
         </>

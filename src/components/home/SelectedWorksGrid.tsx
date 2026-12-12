@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { trackSpotlight } from "@/components/Spotlight";
 
 export function SelectedWorksGrid({
   children,
   id,
-  className = "grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16 md:gap-y-32",
+  className = "grid grid-cols-1 gap-8 md:grid-cols-2",
   refreshKey,
 }: {
   children: ReactNode;
@@ -66,7 +67,7 @@ export function SelectedWorksGrid({
   }, [refreshKey]);
 
   return (
-    <div id={id} ref={rootRef} className={className}>
+    <div id={id} ref={rootRef} className={className} onPointerMove={trackSpotlight}>
       {children}
     </div>
   );

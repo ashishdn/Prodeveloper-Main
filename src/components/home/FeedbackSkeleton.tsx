@@ -4,25 +4,25 @@ const skeletonLineCounts = [4, 5, 7, 6, 2, 4, 4, 5, 2];
 
 export function FeedbackCardSkeleton({ lines = 5 }: { lines?: number }) {
   return (
-    <div
-      aria-hidden="true"
-      className="feedback-item break-inside-avoid relative bg-white border border-slate-100 p-8 rounded-[2.5rem] shadow-[0_15px_40px_-15px_rgb(var(--rgb-black)/0.05)] mb-8"
-    >
-      <div className="flex items-center gap-4 mb-6">
-        <Skeleton className="size-12 shrink-0 rounded-2xl" />
-        <div className="flex-1 space-y-2">
-          <Skeleton className="h-4 w-full max-w-32" />
-          <Skeleton className="h-2.5 w-24" />
-        </div>
+    <div aria-hidden="true" className="feedback-item pd-review pd-review--skeleton">
+      <div className="pd-review__top">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="size-8 rounded-full" />
       </div>
-      <Skeleton className="h-6 w-24 mb-5" />
-      <div className="space-y-2">
+      <div className="space-y-2.5 pt-5">
         {Array.from({ length: lines }, (_, line) => (
           <Skeleton
             key={line}
-            className={`h-4 ${line === lines - 1 ? "w-2/3" : "w-full"}`}
+            className={`h-3.5 ${line === lines - 1 ? "w-2/3" : "w-full"}`}
           />
         ))}
+      </div>
+      <div className="mt-7 flex items-center gap-3 border-t border-slate-100 pt-5">
+        <Skeleton className="size-11 shrink-0 rounded-full" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-3.5 w-full max-w-32" />
+          <Skeleton className="h-2.5 w-24" />
+        </div>
       </div>
     </div>
   );
@@ -31,11 +31,10 @@ export function FeedbackCardSkeleton({ lines = 5 }: { lines?: number }) {
 export default function FeedbackSkeleton({ count = 9 }: { count?: number } = {}) {
   return (
     <div
-      id="feedback-grid"
       role="status"
       aria-label="Loading client feedback"
       aria-busy="true"
-      className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8"
+      className="columns-1 gap-6 md:columns-2 lg:columns-3"
     >
       {Array.from({ length: count }, (_, index) => (
         <FeedbackCardSkeleton
@@ -47,22 +46,77 @@ export default function FeedbackSkeleton({ count = 9 }: { count?: number } = {})
   );
 }
 
+function StackRowSkeleton() {
+  return (
+    <div className="pd-quote__head">
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-10 shrink-0 rounded-full" />
+        <div className="space-y-2">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-2.5 w-20" />
+        </div>
+      </div>
+      <Skeleton className="h-3.5 w-24" />
+    </div>
+  );
+}
+
+/** Placeholder with the same shape as the home review stack. */
+export function ReviewStackSkeleton() {
+  return (
+    <div role="status" aria-label="Loading client reviews" aria-busy="true" className="pd-stack">
+      <div className="pd-stack__list">
+        <div className="pd-stack__item" data-state="near">
+          <div className="pd-quote">
+            <StackRowSkeleton />
+          </div>
+        </div>
+        <div className="pd-stack__item" data-state="active">
+          <div className="pd-quote">
+            <StackRowSkeleton />
+            <div className="pd-quote__panel">
+              <div className="space-y-3">
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-5 w-3/4" />
+              </div>
+              <div className="pd-quote__author">
+                <Skeleton className="size-11 shrink-0 rounded-full" />
+                <div className="space-y-2">
+                  <Skeleton className="h-3.5 w-32" />
+                  <Skeleton className="h-2.5 w-24" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="pd-stack__item" data-state="near">
+          <div className="pd-quote">
+            <StackRowSkeleton />
+          </div>
+        </div>
+      </div>
+      <div className="pd-stack__nav" aria-hidden="true">
+        <Skeleton className="size-12 rounded-full" />
+        <Skeleton className="size-12 rounded-full" />
+      </div>
+    </div>
+  );
+}
+
 export function FeedbackSummarySkeleton() {
   return (
     <div
       role="status"
       aria-label="Loading feedback rating"
       aria-busy="true"
-      className="hidden lg:flex items-center gap-6 p-6 bg-slate-50 rounded-[2.5rem] border border-slate-100 shadow-sm"
+      className="pd-rating-card"
     >
-      <div className="flex -space-x-3">
-        <Skeleton className="size-12 rounded-full border-4 border-white" />
-        <Skeleton className="size-12 rounded-full border-4 border-white" />
-      </div>
+      <Skeleton className="h-12 w-16" />
       <div className="space-y-2">
-        <Skeleton className="h-2.5 w-16" />
-        <Skeleton className="h-3.5 w-36" />
-        <Skeleton className="h-2 w-40" />
+        <Skeleton className="h-3.5 w-24" />
+        <Skeleton className="h-3 w-36" />
+        <Skeleton className="h-2.5 w-28" />
       </div>
     </div>
   );

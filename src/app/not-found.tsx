@@ -1,4 +1,5 @@
 import { GoBackButton } from "@/go-back-button";
+import { ButtonIcon } from "@/components/ButtonIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -30,11 +31,9 @@ export default function NotFound() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link
-            href="/"
-            className="w-full sm:w-auto bg-success hover:bg-green-700 text-white font-bold px-10 py-4 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95"
-          >
-            Back to Homepage
+          <Link href="/" className="pd-btn">
+            <span>Back to Homepage</span>
+            <ButtonIcon />
           </Link>
           <GoBackButton />
         </div>

@@ -1,87 +1,330 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Dashboard } from "./Dashboard";
-export default function Hero() {
+import type { CSSProperties, ReactNode } from "react";
+import { ButtonIcon } from "../ButtonIcon";
+import { HeroStage, SpeedCard } from "./HeroInteractive";
+
+// Intro timeline (seconds). Everything after the copy hangs off these.
+const T = {
+  copy: 0.25,
+  subtitle: 0.95,
+  buttons: 1.15,
+  lines: 1.3,
+  platforms: 1.5,
+  integrations: 2.0,
+  wires: 2.15,
+  hub: 2.45,
+  flow: 2.85,
+  results: 2.9,
+  floats: 3.4,
+};
+
+const delay = (seconds: number, extra: Record<string, string | number> = {}) =>
+  ({ "--d": `${seconds.toFixed(2)}s`, ...extra }) as CSSProperties;
+
+const icon = (slug: string) => `/assets/menu/icons/${slug}.webp`;
+
+const titleLines: { text: string; accent?: boolean }[][] = [
+  [{ text: "Build" }, { text: "the" }, { text: "Future", accent: true }],
+  [{ text: "of" }, { text: "Your" }, { text: "Business." }],
+];
+
+// 3 x 3 grid: null cells stay empty, like a board still filling up.
+const platforms: ({ label: string; src: string } | null)[] = [
+  null,
+  { label: "WordPress", src: icon("wordpress-website-development") },
+  { label: "Wix", src: icon("wix-website-development") },
+  { label: "Shopify", src: icon("shopify-website-development") },
+  null,
+  { label: "Webflow", src: icon("webflow-website-development") },
+  { label: "Squarespace", src: icon("squarespace-website-development") },
+  { label: "Next.js", src: icon("full-stack-web-application-development-next-js") },
+  null,
+];
+
+const integrations = [
+  { label: "HubSpot CRM", src: icon("hubspot-crm-integration") },
+  { label: "AI Automation", src: icon("ai-integration-workflow-automation") },
+  { label: "Zoho CRM", src: icon("zoho-crm-integration") },
+];
+
+// Wire paths in the 1000 x 340 diagram canvas.
+const wires = {
+  platform: "M262 175 H316",
+  top: "M402 100 C 432 100, 424 175, 446 175",
+  middle: "M366 175 H446",
+  bottom: "M402 250 C 432 250, 424 175, 446 175",
+  output: "M598 175 H718",
+};
+
+const resultIcons: Record<string, ReactNode> = {
+  design: (
+    <>
+      <path d="m12 19 7-7 3 3-7 7-3-3z" />
+      <path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+      <path d="m2 2 7.586 7.586" />
+      <circle cx="11" cy="11" r="2" />
+    </>
+  ),
+  speed: <path d="M13 2 4 14h7l-1 8 9-12h-7z" />,
+  seo: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m21 21-4.3-4.3" />
+    </>
+  ),
+  security: (
+    <>
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  support: (
+    <>
+      <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+    </>
+  ),
+};
+
+const results = [
+  { key: "design", label: "Design", pos: "tl" },
+  { key: "speed", label: "Speed", pos: "tr" },
+  { key: "seo", label: "SEO", pos: "ml" },
+  { key: "security", label: "Security", pos: "mr" },
+  { key: "support", label: "Support", pos: "b" },
+];
+
+function Glyph({ children, size = 18 }: { children: ReactNode; size?: number }) {
   return (
-    <section className="pd_reveal hero-bg min-h-screen overflow-hidden">
-      <div className="relative min-h-screen flex items-center pt-32 pb-20 lg:py-40 px-6 lg:px-16">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center w-full">
-          <div className="z-6">
-            <div className="inline-flex items-center gap-2 bg-brand-light/10 px-4 py-1.5 rounded-full border border-brand-light/20 mb-8">
-              <span className="w-2 h-2 bg-brand-light rounded-full animate-ping"></span>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
 
-              <span className="text-[10px] font-bold text-brand-light uppercase tracking-[0.2em]">
-                {"Full-Stack Engineering Master"}
-              </span>
-            </div>
+export default function Hero() {
+  let wordIndex = 0;
 
-            <h1 className="text-6xl 2xl:text-8xl font-extrabold leading-[0.95] 2xl:leading-none mb-8 text-white">
-              {" Build the "}
-              <span className="text-brand-light">{"Future"}</span>
+  return (
+    <section className="hero-bg pd-hero">
+      <HeroStage className="pd-hero__stage">
+        {/* Thin guide lines behind everything, drawn in on load. */}
+        <svg
+          className="pd-hero__lines"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+          style={delay(T.lines)}
+        >
+          <path d="M300 0 V500 Q300 540 260 540" pathLength={1} />
+          <path className="is-dashed" d="M260 540 H0" />
+          <path className="is-dashed" d="M0 600 H372 Q412 600 412 640 V900" />
+          <path d="M1140 0 V500 Q1140 540 1180 540" pathLength={1} />
+          <path className="is-dashed" d="M1180 540 H1440" />
+          <path className="is-dashed" d="M1440 600 H1068 Q1028 600 1028 640 V900" />
+        </svg>
 
-              <br />
-              {" of Your Business. "}
-            </h1>
+        <div className="pd-hero__inner pd-heading--dark">
+          <SpeedCard style={delay(T.floats, { "--depth": 16 })} />
 
-            <p className="text-xl text-white 2xl:mb-12 mb-8 max-w-xl leading-relaxed">
-              {" I am "}
-              <span className="text-brand-light font-bold">
-                {"Nizam Uddin"}
-              </span>
-              {
-                ", your partner in building high-performance, scalable web solutions that turn complex ideas into seamless digital experiences. "
-              }
+          <div
+            className="pd-float pd-float--secure pd-anim pd-anim--rise"
+            style={delay(T.floats + 0.12, { "--depth": -16 })}
+            aria-hidden="true"
+          >
+            <p className="pd-float__title">
+              <Glyph size={13}>{resultIcons.security}</Glyph>
+              Secure &amp; protected
             </p>
-
-            <div className="flex flex-wrap md:gap-5 gap-2">
-              <Link
-                href="/project-showcase/"
-                className="custom-bg-green btn-shine shine-white group relative md:px-8 px-4 md:py-4 py-2 text-white md:text-[18px] text-[14px] font-bold rounded-2xl overflow-hidden shadow-xl shadow-slate-900/20 transition-all hover:scale-105 hover:shadow-2xl"
-              >
-                <span className="relative flex items-center md:gap-3 gap-2 z-10">
-                  {" Project Showcase "}
-                  <svg
-                    className="w-5 h-5 group-hover:translate-x-1 transition-transform"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M17 8l4 4m0 0l-4 4m4-4H3"
-                    ></path>
-                  </svg>
-                </span>
-              </Link>
-
-              <Link
-                href="/client-feedback"
-                className="custom-bg-white btn-shine shine-green group relative md:px-8 px-4 md:py-4 py-2 text-white md:text-[18px] text-[14px] font-bold rounded-2xl overflow-hidden shadow-xl shadow-slate-900/20 transition-all hover:scale-105 hover:shadow-2xl"
-              >
-                <span className="relative flex items-center md:gap-3 gap-2 z-10">
-                  {" Client Feedback "}
-                  <svg
-                    className="w-5 h-5 group-hover:translate-x-1 transition-transform"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M17 8l4 4m0 0l-4 4m4-4H3"
-                    ></path>
-                  </svg>
-                </span>
-              </Link>
-            </div>
+            <span className="pd-float__shield">
+              <span className="pd-float__ring" />
+              <span className="pd-float__ring" />
+              <Glyph size={20}>{resultIcons.security}</Glyph>
+            </span>
           </div>
 
-          <Dashboard />
+          <h1 className="pd-hero__title">
+            {titleLines.map((line, lineIndex) => (
+              <span key={lineIndex} className="pd-hero__line">
+                {line.map((word) => {
+                  const index = wordIndex++;
+                  return (
+                    <span key={word.text}>
+                      <span
+                        className={`pd-hero__word ${word.accent ? "pd-accent" : ""}`}
+                        style={delay(T.copy + index * 0.09)}
+                      >
+                        {word.text}
+                      </span>{" "}
+                    </span>
+                  );
+                })}
+              </span>
+            ))}
+          </h1>
+
+          <p className="pd-hero__subtitle pd-anim pd-anim--rise" style={delay(T.subtitle)}>
+            I am <strong>Nizam Uddin</strong>, your partner in building
+            high-performance, scalable web solutions that turn complex ideas into
+            seamless digital experiences.
+          </p>
+
+          <div className="pd-hero__actions">
+            <Link
+              href="/project-showcase/"
+              className="pd-btn pd-hero__primary pd-anim pd-anim--rise"
+              style={delay(T.buttons)}
+            >
+              <span>Project Showcase</span>
+              <ButtonIcon />
+            </Link>
+            <Link
+              href="/client-feedback/"
+              className="pd-btn pd-btn--light pd-anim pd-anim--rise"
+              style={delay(T.buttons + 0.1)}
+            >
+              <span>Client Feedback</span>
+              <ButtonIcon />
+            </Link>
+          </div>
+
+          <div
+            className="pd-flow"
+            role="img"
+            aria-label="Your platform and tools connect through ProDeveloper to a fast, secure, launch-ready website."
+            style={{ "--depth": 6 } as CSSProperties}
+          >
+            <span className="pd-flow__field pd-anim pd-anim--fade" style={delay(T.lines + 0.2)} />
+            <span className="pd-flow__glow pd-anim pd-anim--fade" style={delay(T.hub)} />
+
+            <svg className="pd-flow__wires" viewBox="0 0 1000 340" aria-hidden="true">
+              {[wires.platform, wires.top, wires.middle, wires.bottom].map((d, index) => (
+                <path
+                  key={d}
+                  className="pd-wire"
+                  d={d}
+                  pathLength={1}
+                  style={delay(T.wires + index * 0.08)}
+                />
+              ))}
+              <path
+                className="pd-wire-dash pd-anim pd-anim--fade"
+                d={wires.output}
+                style={delay(T.hub + 0.2)}
+              />
+              <g className="pd-flow__pulses pd-anim pd-anim--fade" style={delay(T.flow)}>
+                {[wires.top, wires.middle, wires.bottom].map((d, index) => (
+                  <circle key={d} r="3">
+                    <animateMotion
+                      dur="2.4s"
+                      begin={`${index * 0.5}s`}
+                      repeatCount="indefinite"
+                      path={d}
+                    />
+                  </circle>
+                ))}
+                <circle r="3.5" className="is-output">
+                  <animateMotion dur="1.8s" repeatCount="indefinite" path={wires.output} />
+                </circle>
+              </g>
+            </svg>
+
+            <div className="pd-flow__card pd-flow__platforms pd-anim pd-anim--rise" style={delay(T.platforms)}>
+              <p className="pd-flow__card-title">Your Platform</p>
+              <div className="pd-flow__grid">
+                {platforms.map((platform, index) =>
+                  platform ? (
+                    <span
+                      key={platform.label}
+                      className="pd-flow__tile pd-anim pd-anim--pop"
+                      data-label={platform.label}
+                      style={delay(T.platforms + 0.15 + index * 0.06, { "--i": index })}
+                    >
+                      <Image src={platform.src} alt="" width={30} height={30} sizes="30px" />
+                    </span>
+                  ) : (
+                    <span key={`empty-${index}`} className="pd-flow__tile is-empty" />
+                  ),
+                )}
+              </div>
+            </div>
+
+            <div className="pd-flow__nodes">
+              {integrations.map((item, index) => (
+                <span
+                  key={item.label}
+                  className={`pd-flow__node pd-flow__node--${index} pd-anim pd-anim--pop`}
+                  data-label={item.label}
+                  style={delay(T.integrations + index * 0.1)}
+                >
+                  <Image src={item.src} alt="" width={26} height={26} sizes="26px" />
+                </span>
+              ))}
+            </div>
+
+            <span className="pd-flow__hub pd-anim pd-anim--pop" style={delay(T.hub)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2 3 7v10l9 5 9-5V7z" />
+                <path d="m9 10-2 2 2 2M15 10l2 2-2 2" />
+              </svg>
+              ProDeveloper
+            </span>
+
+            <span className="pd-flow__step pd-flow__step--0 pd-anim pd-anim--pop" style={delay(T.hub + 0.3)}>
+              <Glyph size={11}>{resultIcons.speed}</Glyph>
+            </span>
+            <span className="pd-flow__step pd-flow__step--1 pd-anim pd-anim--pop" style={delay(T.hub + 0.4)}>
+              <Glyph size={11}>
+                <path d="M20 6 9 17l-5-5" />
+              </Glyph>
+            </span>
+
+            <span className="pd-flow__label pd-anim pd-anim--rise" style={delay(T.results)}>
+              <Glyph size={15}>
+                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+                <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+              </Glyph>
+              Launch-Ready Website
+            </span>
+
+            <div className="pd-flow__card pd-flow__results pd-anim pd-anim--rise" style={delay(T.results + 0.1)}>
+              <svg className="pd-flow__spokes" viewBox="0 0 280 280" aria-hidden="true">
+                <path d="M140 132 L62 70 M140 132 L218 70 M140 132 L52 158 M140 132 L228 158 M140 132 L140 206" />
+              </svg>
+              <span className="pd-flow__core pd-anim pd-anim--pop" style={delay(T.results + 0.25)}>
+                <Glyph size={24}>
+                  <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+                  <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+                  <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+                  <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+                </Glyph>
+              </span>
+              {results.map((result, index) => (
+                <span
+                  key={result.key}
+                  className={`pd-flow__result pd-flow__result--${result.pos} pd-anim pd-anim--pop`}
+                  style={delay(T.results + 0.35 + index * 0.08)}
+                >
+                  <span className="pd-flow__result-icon">
+                    <Glyph size={17}>{resultIcons[result.key]}</Glyph>
+                  </span>
+                  {result.label}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      </HeroStage>
     </section>
   );
 }

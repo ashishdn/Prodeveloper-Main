@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { StatsMotion } from "./StatsMotion";
+import { SectionHeading } from "@/components/SectionHeading";
 export default function StatsSection() {
   return (
     <StatsMotion>
@@ -27,27 +28,15 @@ export default function StatsSection() {
       ></div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-24 gap-12">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-14 md:mb-20 gap-10">
           <div className="lg:w-2/3 wow animate__animated animate__fadeInLeft">
-            <span className="text-brand-green font-bold uppercase tracking-[0.5em] text-[10px] mb-4 block">
-              {"Proven Track Record"}
-            </span>
-
-            <h2 className="text-6xl md:text-8xl font-black text-white tracking-tighter leading-[0.85] md:leading-none">
-              {" Delivering "}
-              <br />
-
-              <span
-                className="text-transparent"
-                style={
-                  {
-                    WebkitTextStroke: "1.5px rgb(var(--rgb-brand-green))",
-                  } as CSSProperties
-                }
-              >
-                {"Pure Excellence."}
-              </span>
-            </h2>
+            <SectionHeading
+              align="left"
+              tone="dark"
+              eyebrow="Proven Track Record"
+              title="Delivering"
+              accent="Pure Excellence"
+            />
           </div>
 
           <div className="lg:w-1/3 wow animate__animated animate__fadeInRight">

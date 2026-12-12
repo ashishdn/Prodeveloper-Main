@@ -5,6 +5,8 @@ import { useShowcaseData } from "@/lib/use-showcase-data";
 import { requestShowcaseFilters } from "@/lib/showcase-client";
 import { readCachedPages, writeCachedPage } from "@/lib/indexed-page-cache";
 import { Collapse } from "@/components/Collapse";
+import { ButtonIcon } from "@/components/ButtonIcon";
+import { SectionHeading } from "@/components/SectionHeading";
 import SelectedWorkCard from "@/components/home/SelectedWorkCard";
 import { SelectedWorksGrid } from "@/components/home/SelectedWorksGrid";
 import {
@@ -262,20 +264,17 @@ export default function ShowcaseGallery({
       </div>
 
       <div className="relative mx-auto max-w-[1600px]">
-        <div className="mb-32 flex flex-col items-center text-center">
-          <span className="mb-8 block text-[10px] font-bold uppercase tracking-[0.6em] text-brand-dark opacity-80">
-            Showcase
-          </span>
-          <h2 className="mb-4 text-7xl font-black leading-[0.85] tracking-tighter text-slate-900 md:text-9xl">
-            Selected
-            <br />
-            <span className="outline-heading">Works.</span>
-          </h2>
-          <p className="mt-8 max-w-2xl text-lg font-medium leading-relaxed text-slate-500 md:text-xl">
-            Explore our finest digital experiences crafted with precision,
-            innovation, and strategic execution.
-          </p>
-        </div>
+        <SectionHeading
+          eyebrow={kind === "demos" ? "Demo Showcase" : "Showcase"}
+          title={kind === "demos" ? "Live" : "Selected"}
+          accent={kind === "demos" ? "Demos" : "Works"}
+          description={
+            kind === "demos"
+              ? "Ready-made website demos you can explore live, then tailor to your brand."
+              : "Explore our finest digital experiences crafted with precision, innovation, and strategic execution."
+          }
+          className="mb-14 md:mb-20"
+        />
 
         <div className="flex flex-col gap-12 lg:flex-row">
           <aside
@@ -441,7 +440,7 @@ export default function ShowcaseGallery({
             <SelectedWorksGrid
               id="project-grid-container"
               refreshKey={projects.map((project) => project.id).join(",")}
-              className="grid min-h-125 grid-cols-1 gap-8 md:grid-cols-2"
+              className="grid min-h-125 grid-cols-1 gap-8 md:grid-cols-2 2xl:grid-cols-3"
             >
               {loading && !loadingMore
                 ? Array.from({ length: 10 }, (_, index) => <ShowcaseCardSkeleton key={`loading-${index}`} />)
@@ -454,6 +453,7 @@ export default function ShowcaseGallery({
                       <SelectedWorkCard
                         project={project}
                         variant="showcase"
+                        kind={kind === "demos" ? "demo" : "project"}
                         demoTagNames={demoTagNames}
                       />
                     </article>
@@ -489,9 +489,10 @@ export default function ShowcaseGallery({
                   type="button"
                   disabled={loadingMore}
                   onClick={() => void loadResults(appliedSearch, selected, currentPage + 1, true)}
-                  className="group inline-flex items-center gap-4 rounded-2xl bg-slate-900 px-12 py-5 text-xs font-black uppercase tracking-widest text-white shadow-2xl transition-all hover:bg-brand-light hover:text-slate-900 disabled:opacity-60"
+                  className="pd-btn"
                 >
                   <span className="btn-text">Load More Work</span>
+                  <ButtonIcon direction="down" />
                 </button>
               </div>
             )}

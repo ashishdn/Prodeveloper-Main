@@ -1,13 +1,22 @@
 import "server-only";
 
+import { demoWordPressResponse } from "@/lib/wordpress-demo";
+
 export class WordPressError extends Error {
   constructor(message: string, public readonly status = 502, cause?: unknown) {
     super(message, { cause });
   }
 }
 
+/**
+ * Demo data is on unless USE_DEMO_DATA is "false". In demo mode every WordPress
+ * request is answered from src/data/demo/wordpress.json (see lib/wordpress-demo.ts).
+ */
+export const useDemoData = process.env.USE_DEMO_DATA !== "false";
+const demoBaseUrl = "https://prodeveloper2.com/wp-json/wp/v2";
+
 export function wordpressUrl(path: string, params?: URLSearchParams) {
-  const base = process.env.NEXT_BASE_URL;
+  const base = useDemoData ? demoBaseUrl : process.env.NEXT_BASE_URL;
   if (!base) throw new WordPressError("WordPress is not configured", 503);
   return `${base.replace(/\/$/, "")}/${path}${params?.size ? `?${params}` : ""}`;
 }
@@ -17,6 +26,11 @@ export function wordpressUrl(path: string, params?: URLSearchParams) {
 const inFlight = new Map<string, Promise<Response>>();
 
 export async function fetchWordPress(url: string): Promise<Response> {
+  if (useDemoData) {
+    const response = demoWordPressResponse(url);
+    if (!response.ok) throw new WordPressError("WordPress could not complete the request", response.status);
+    return response;
+  }
   let pending = inFlight.get(url);
   if (!pending) {
     pending = requestWordPress(url).finally(() => inFlight.delete(url));

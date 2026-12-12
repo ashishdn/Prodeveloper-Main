@@ -33,6 +33,8 @@ const postFields = "id,slug,date,title,excerpt,categories,featured_media,post_me
 
 function imageUrl(value?: string): string | null {
   if (!value || typeof value !== "string") return null;
+  // Demo data images are served from /public/assets.
+  if (/^\/assets\/[\w./-]+$/.test(value) && !value.includes("..")) return value;
   try {
     const url = new URL(value, new URL(wordpressUrl("posts")).origin);
     // Match the existing Next Image remote pattern; unsupported images use the

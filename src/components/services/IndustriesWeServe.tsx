@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icon";
+import { SectionHeading } from "@/components/SectionHeading";
 
 const industries = [
   { label: "E-commerce", icon: "shopping-cart" },
@@ -43,28 +44,14 @@ export default function IndustriesWeServe() {
       </div>
 
       <div className="mx-auto max-w-7xl">
-        <header className="mx-auto mb-16 max-w-3xl text-center md:mb-20">
-          <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand-light/20 bg-brand-light/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.3em] text-brand-light">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-light" />
-            Global Expertise
-          </span>
-          <h2 className="text-5xl font-black leading-[0.95] tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl">
-            Industries{" "}
-            <span
-              className="text-transparent"
-              style={{
-                WebkitTextStroke: "1.5px rgb(var(--rgb-brand-light))",
-                fontFamily: "var(--font-outline)",
-              }}
-            >
-              We Serve.
-            </span>
-          </h2>
-          <p className="mx-auto mt-7 max-w-2xl text-base leading-relaxed text-white/60 md:text-lg">
-            Empowering businesses across diverse sectors with specialized digital
-            solutions and strategic innovation.
-          </p>
-        </header>
+        <SectionHeading
+          tone="dark"
+          eyebrow="Global Expertise"
+          title="Industries We"
+          accent="Serve"
+          description="Empowering businesses across diverse sectors with specialized digital solutions and strategic innovation."
+          className="mb-12 md:mb-16"
+        />
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 lg:grid-cols-6">
           {industries.map((industry) => (

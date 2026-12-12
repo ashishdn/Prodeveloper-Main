@@ -1,13 +1,16 @@
 "use client";
 
+import { ButtonIcon } from "@/components/ButtonIcon";
+
 export function GoBackButton() {
   return (
     <button
       type="button"
       onClick={() => window.history.back()}
-      className="w-full sm:w-auto border-2 border-gray-200 hover:border-gray-400 text-gray-600 font-semibold px-10 py-4 rounded-full transition-all duration-300"
+      className="pd-btn pd-btn--dark"
     >
-      Go Back
+      <span>Go Back</span>
+      <ButtonIcon direction="left" />
     </button>
   );
 }

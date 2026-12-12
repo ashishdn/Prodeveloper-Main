@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SectionHeading } from "@/components/SectionHeading";
 
 export type LegalDocumentSection = {
   title: string;
@@ -37,21 +38,13 @@ export function LegalDocumentContent({
       <div className="pointer-events-none absolute right-0 top-0 h-150 w-150 rounded-full bg-brand-green/5 blur-[120px]" />
 
       <div className="relative z-10 mx-auto max-w-4xl px-6">
-        <span className="mb-4 block text-[10px] font-bold uppercase tracking-[0.5em] text-brand-green">
-          {eyebrow}
-        </span>
-        <h2 className="mb-10 text-5xl font-black tracking-tighter text-slate-900 md:mb-14 md:text-6xl">
-          {title}{" "}
-          <span
-            className="text-transparent"
-            style={{
-              WebkitTextStroke: "1.5px rgb(var(--rgb-brand-green))",
-              fontFamily: "var(--font-outline)",
-            }}
-          >
-            {outline}
-          </span>
-        </h2>
+        <SectionHeading
+          align="left"
+          eyebrow={eyebrow}
+          title={title}
+          accent={outline.replace(/\.$/, "")}
+          className="mb-10 md:mb-14"
+        />
 
         <div className="space-y-10 text-base font-medium leading-relaxed text-slate-600 md:space-y-12">
           <section>

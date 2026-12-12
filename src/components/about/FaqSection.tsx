@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
 import { Accordion, type AccordionItem } from "@/components/Accordion";
 import { faqItems as sharedFaqItems } from "@/data/faqs";
+import { SectionHeading } from "@/components/SectionHeading";
+import Link from "next/link";
+import { ButtonIcon } from "@/components/ButtonIcon";
 
 const faqItems = sharedFaqItems.slice(0, 8) satisfies readonly AccordionItem[];
 
@@ -8,7 +11,7 @@ export default function FaqSection() {
   return (
     <section
       id="faq"
-      className="pd_reveal relative py-24 lg:py-40 px-6 overflow-hidden bg-white"
+      className="pd_reveal relative py-20 md:py-28 lg:py-32 px-6 overflow-hidden bg-white"
     >
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div
@@ -26,35 +29,15 @@ export default function FaqSection() {
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-20 gap-12">
-          <div className="max-w-2xl text-left">
-            <span className="text-brand-green font-bold uppercase tracking-[0.4em] text-[10px] mb-6 block">
-              {"Support Centre"}
-            </span>
-
-            <h2 className="text-6xl md:text-8xl font-black text-slate-900 tracking-tighter leading-[0.85] md:leading-none">
-              {" Frequently "}
-              <br />
-
-              <span
-                className="text-transparent"
-                style={
-                  {
-                    WebkitTextStroke: "1.5px rgb(var(--rgb-brand-dark))",
-                    fontFamily: "var(--font-outline)",
-                  } as CSSProperties
-                }
-              >
-                {"Asked Qs."}
-              </span>
-            </h2>
-
-            <p className="mt-8 text-slate-500 max-w-lg font-medium leading-relaxed italic">
-              {
-                '"Everything you need to know about our process, performance, and partnership."'
-              }
-            </p>
-          </div>
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-12 md:mb-16 gap-10">
+          <SectionHeading
+            align="left"
+            eyebrow="Support Centre"
+            title="Frequently Asked"
+            accent="Questions"
+            description="Everything you need to know about our process, performance, and partnership."
+            className="max-w-3xl"
+          />
 
           <div className="hidden lg:flex items-center gap-6 p-6 bg-slate-50 rounded-[2.5rem] border border-slate-100 shadow-xs">
             <div className="w-12 h-12 rounded-full bg-brand-dark flex items-center justify-center text-brand-green">
@@ -88,25 +71,17 @@ export default function FaqSection() {
 
         <Accordion items={faqItems} columns={2} />
 
-        <div className="mt-32 text-center relative z-10">
-          <div className="inline-block group cursor-pointer">
-            <h4 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter mb-4 transition-all duration-500 group-hover:-translate-y-2 leading-none">
-              {" Still have "}
-              <span
-                className="text-transparent"
-                style={
-                  {
-                    WebkitTextStroke: "1.5px rgb(var(--rgb-brand-green))",
-                    fontFamily: "var(--font-outline)",
-                  } as CSSProperties
-                }
-              >
-                {"Questions?"}
-              </span>
-            </h4>
-
-            <div className="relative h-1.5 w-20 bg-brand-green mx-auto transition-all duration-500 group-hover:w-full rounded-full"></div>
-          </div>
+        <div className="relative z-10 mt-14 flex flex-col items-center gap-5 text-center md:mt-20">
+          <p className="text-lg font-semibold text-slate-900">
+            Still have questions?{" "}
+            <span className="font-medium text-slate-500">
+              Browse the full list of answers.
+            </span>
+          </p>
+          <Link href="/faq/" className="pd-btn">
+            <span>View All FAQs</span>
+            <ButtonIcon />
+          </Link>
         </div>
       </div>
     </section>

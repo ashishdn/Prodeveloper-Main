@@ -3,6 +3,7 @@ import { plainText } from "@/lib/plain-text";
 import type { ServiceProcessStep } from "@/services/services";
 import Skeleton from "@/components/Skeleton";
 import Image from "next/image";
+import { SectionHeading } from "@/components/SectionHeading";
 
 export default function ServiceProcess({
   steps,
@@ -19,7 +20,7 @@ export default function ServiceProcess({
       role={loading ? "status" : undefined}
       aria-label={loading ? "Loading service workflow" : undefined}
       aria-busy={loading || undefined}
-      className="relative py-24 lg:py-40 px-6 overflow-hidden bg-white"
+      className="relative py-20 md:py-28 lg:py-32 px-6 overflow-hidden bg-white"
     >
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div
@@ -39,27 +40,13 @@ export default function ServiceProcess({
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="flex flex-col items-center text-center mb-32">
-          <span className="text-brand-dark font-bold uppercase tracking-[0.6em] text-[10px] mb-8 block opacity-80">
-            {content.badge}
-          </span>
-          <h2 className="text-7xl md:text-9xl font-black text-slate-900 tracking-tighter leading-[0.85] md:leading-none mb-4">
-            {content.title}
-            <br />
-            <span
-              className="text-transparent"
-              style={{
-                WebkitTextStroke: "1.5px rgb(var(--rgb-brand-green) / 0.7)",
-                fontFamily: "var(--font-outline)",
-              }}
-            >
-              {content.outline}
-            </span>
-          </h2>
-          <p className="text-slate-500 max-w-2xl text-lg md:text-xl leading-relaxed md:leading-7 font-medium mt-8">
-            {content.description}
-          </p>
-        </div>
+        <SectionHeading
+          eyebrow={content.badge}
+          title={content.title}
+          accent={content.outline.replace(/\.$/, "")}
+          description={content.description}
+          className="mb-16 md:mb-24"
+        />
 
         <div className="relative timeline-wrapper">
           <div className="line-glow" />
