@@ -57,7 +57,7 @@ function BrowserCachedServiceCards({
 }) {
   const loader = source === "all" ? getAllServiceCards : getFeaturedServiceCards;
   const services = useBrowserDataCache(
-    `service-cards-${source}-v1`,
+    `service-cards-${source}-v2`,
     initialServices,
     loader,
     undefined,

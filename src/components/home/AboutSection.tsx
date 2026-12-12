@@ -185,7 +185,7 @@ export default function AboutSection() {
   return (
     <section
       id="about"
-      className="pd-surface pd-surface--dark pd-about px-6 py-20 md:py-28 lg:py-32"
+      className="pd-surface pd-surface--soft pd-about px-6 py-20 md:py-28 lg:py-32"
     >
       <InViewFlag />
       <div className="relative mx-auto max-w-7xl">
@@ -193,7 +193,7 @@ export default function AboutSection() {
           <div className="pd-about__heading" data-reveal>
             <SectionHeading
               align="left"
-              tone="dark"
+              tone="light"
               eyebrow="About Me"
               title="Meet"
               accent="Nizam Uddin"
@@ -246,7 +246,7 @@ export default function AboutSection() {
                 <span>Let&apos;s work together</span>
                 <ButtonIcon direction="down" />
               </a>
-              <Link href="/about-us/" className="pd-btn pd-btn--light">
+              <Link href="/about-us/" className="pd-btn pd-btn--dark">
                 <span>More about me</span>
                 <ButtonIcon />
               </Link>

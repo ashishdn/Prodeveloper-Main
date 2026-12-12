@@ -46,45 +46,47 @@ export default function FeedbackSkeleton({ count = 9 }: { count?: number } = {})
   );
 }
 
-function StackRowSkeleton() {
+type Tone = "light" | "dark";
+
+function StackRowSkeleton({ tone }: { tone: Tone }) {
   return (
     <div className="pd-quote__head">
       <div className="flex items-center gap-3">
-        <Skeleton className="size-10 shrink-0 rounded-full" />
+        <Skeleton tone={tone} className="size-10 shrink-0 rounded-full" />
         <div className="space-y-2">
-          <Skeleton className="h-3.5 w-28" />
-          <Skeleton className="h-2.5 w-20" />
+          <Skeleton tone={tone} className="h-3.5 w-28" />
+          <Skeleton tone={tone} className="h-2.5 w-20" />
         </div>
       </div>
-      <Skeleton className="h-3.5 w-24" />
+      <Skeleton tone={tone} className="h-3.5 w-24" />
     </div>
   );
 }
 
 /** Placeholder with the same shape as the home review stack. */
-export function ReviewStackSkeleton() {
+export function ReviewStackSkeleton({ tone = "light" }: { tone?: Tone }) {
   return (
     <div role="status" aria-label="Loading client reviews" aria-busy="true" className="pd-stack">
       <div className="pd-stack__list">
         <div className="pd-stack__item" data-state="near">
           <div className="pd-quote">
-            <StackRowSkeleton />
+            <StackRowSkeleton tone={tone} />
           </div>
         </div>
         <div className="pd-stack__item" data-state="active">
           <div className="pd-quote">
-            <StackRowSkeleton />
+            <StackRowSkeleton tone={tone} />
             <div className="pd-quote__panel">
               <div className="space-y-3">
-                <Skeleton className="h-5 w-full" />
-                <Skeleton className="h-5 w-full" />
-                <Skeleton className="h-5 w-3/4" />
+                <Skeleton tone={tone} className="h-5 w-full" />
+                <Skeleton tone={tone} className="h-5 w-full" />
+                <Skeleton tone={tone} className="h-5 w-3/4" />
               </div>
               <div className="pd-quote__author">
-                <Skeleton className="size-11 shrink-0 rounded-full" />
+                <Skeleton tone={tone} className="size-11 shrink-0 rounded-full" />
                 <div className="space-y-2">
-                  <Skeleton className="h-3.5 w-32" />
-                  <Skeleton className="h-2.5 w-24" />
+                  <Skeleton tone={tone} className="h-3.5 w-32" />
+                  <Skeleton tone={tone} className="h-2.5 w-24" />
                 </div>
               </div>
             </div>
@@ -92,19 +94,19 @@ export function ReviewStackSkeleton() {
         </div>
         <div className="pd-stack__item" data-state="near">
           <div className="pd-quote">
-            <StackRowSkeleton />
+            <StackRowSkeleton tone={tone} />
           </div>
         </div>
       </div>
       <div className="pd-stack__nav" aria-hidden="true">
-        <Skeleton className="size-12 rounded-full" />
-        <Skeleton className="size-12 rounded-full" />
+        <Skeleton tone={tone} className="size-12 rounded-full" />
+        <Skeleton tone={tone} className="size-12 rounded-full" />
       </div>
     </div>
   );
 }
 
-export function FeedbackSummarySkeleton() {
+export function FeedbackSummarySkeleton({ tone = "light" }: { tone?: Tone }) {
   return (
     <div
       role="status"
@@ -112,11 +114,11 @@ export function FeedbackSummarySkeleton() {
       aria-busy="true"
       className="pd-rating-card"
     >
-      <Skeleton className="h-12 w-16" />
+      <Skeleton tone={tone} className="h-12 w-16" />
       <div className="space-y-2">
-        <Skeleton className="h-3.5 w-24" />
-        <Skeleton className="h-3 w-36" />
-        <Skeleton className="h-2.5 w-28" />
+        <Skeleton tone={tone} className="h-3.5 w-24" />
+        <Skeleton tone={tone} className="h-3 w-36" />
+        <Skeleton tone={tone} className="h-2.5 w-28" />
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import serviceData from "@/data/services.json";
 import { isHomePageData, type HomePageData } from "@/lib/home-data";
 import { readCachedPages, writeCachedPage } from "@/lib/indexed-page-cache";
 
-const cacheScope = "home-featured-v1";
+const cacheScope = "home-featured-v2";
 let pendingRequest: Promise<HomePageData> | undefined;
 
 function fetchHomePageData() {
@@ -80,6 +80,7 @@ export default function BrowserCachedHomeData({
           initialServices={data?.services ?? []}
           source="featured"
           useCachedData={false}
+          featureFullStack
           viewAll={serviceData.home.viewAll}
         />
       )}

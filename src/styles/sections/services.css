@@ -1,0 +1,602 @@
+/* ==========================================================================
+   Service cards (src/components/ServiceGrid.tsx, ServiceGridList.tsx)
+
+   Regular card: icon tile + outlined number, title, short description,
+   "what's included" list (the CMS trust indicators) and an arrow footer.
+   Feature card (home, Full Stack): a dark card on its own full-width row,
+   details on the left and the service's process steps on the right.
+
+   Home grid ("bento", >= 1024px): six tracks, so three cards fill the first
+   row, two wider cards the second, and the feature card the last one.
+
+   Hover never moves or resizes a card (that makes it flicker under a resting
+   pointer): only border, shadow, the cursor spotlight and inner colours change.
+   ========================================================================== */
+
+@layer components {
+  /* ---------- Grid ---------- */
+  .pd-svc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  @media (min-width: 768px) {
+    .pd-svc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .pd-svc-grid > .is-md-wide,
+    .pd-svc-grid > .is-full {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pd-svc-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+    .pd-svc-grid:not(.pd-svc-grid--bento) > .is-md-wide {
+      grid-column: auto;
+    }
+    .pd-svc-grid--bento {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .pd-svc-grid--bento > * {
+      grid-column: span 2;
+    }
+    .pd-svc-grid--bento > .is-wide {
+      grid-column: span 3;
+    }
+    .pd-svc-grid--bento > .is-full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- Regular card ---------- */
+  .pd-svc {
+    --svc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    container-type: inline-size;
+    padding: 30px 28px 24px;
+    border: 1px solid rgb(var(--rgb-brand-border));
+    border-radius: 28px;
+    background: linear-gradient(
+      180deg,
+      rgb(var(--rgb-brand-surface-soft)),
+      rgb(var(--rgb-white)) 46%
+    );
+    box-shadow:
+      0 1px 2px rgb(var(--rgb-black) / 0.04),
+      0 18px 40px -30px rgb(var(--rgb-brand-dark) / 0.3);
+    color: rgb(var(--rgb-brand-deepest));
+    text-decoration: none;
+    transition:
+      border-color 0.5s ease,
+      box-shadow 0.5s ease;
+  }
+  @media (min-width: 768px) {
+    .pd-svc {
+      padding: 34px 32px 26px;
+    }
+  }
+  /* Cursor spotlight (--mx / --my from trackSpotlight). */
+  .pd-svc::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--mx, 85%) var(--my, 0%),
+      rgb(var(--rgb-brand-green) / 0.11),
+      transparent 62%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  /* Gradient ring that replaces the flat border on hover. */
+  .pd-svc::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      140deg,
+      rgb(var(--rgb-brand-light)),
+      rgb(var(--rgb-brand-green) / 0.14) 38%,
+      rgb(var(--rgb-brand-green) / 0.14) 62%,
+      rgb(var(--rgb-brand-green))
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .pd-svc:hover,
+  .pd-svc:focus-visible {
+    border-color: transparent;
+    box-shadow:
+      0 1px 2px rgb(var(--rgb-black) / 0.04),
+      0 36px 70px -38px rgb(var(--rgb-brand-dark) / 0.42);
+  }
+  .pd-svc:focus-visible {
+    outline: 2px solid rgb(var(--rgb-brand-green));
+    outline-offset: 4px;
+  }
+  .pd-svc:hover::before,
+  .pd-svc:hover::after,
+  .pd-svc:focus-visible::after {
+    opacity: 1;
+  }
+
+  .pd-svc__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+  .pd-svc__icon {
+    display: grid;
+    width: 60px;
+    height: 60px;
+    flex: none;
+    place-items: center;
+    border: 1px solid rgb(var(--rgb-brand-border));
+    border-radius: 18px;
+    background: rgb(var(--rgb-white));
+    box-shadow:
+      inset 0 -10px 18px -14px rgb(var(--rgb-brand-green) / 0.35),
+      0 12px 26px -18px rgb(var(--rgb-brand-dark) / 0.4);
+    transition:
+      border-color 0.45s ease,
+      box-shadow 0.45s ease;
+  }
+  .pd-svc__icon img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+  }
+  .pd-svc:hover .pd-svc__icon {
+    border-color: rgb(var(--rgb-brand-green) / 0.5);
+    box-shadow:
+      inset 0 -10px 18px -12px rgb(var(--rgb-brand-green) / 0.45),
+      0 16px 30px -16px rgb(var(--rgb-brand-green) / 0.6);
+  }
+  /* Outlined number, filled with a soft green on hover. */
+  .pd-svc__num {
+    color: transparent;
+    font-size: 54px;
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    -webkit-text-stroke: 1.2px rgb(var(--rgb-brand-deepest) / 0.12);
+    user-select: none;
+    transition:
+      color 0.5s ease,
+      -webkit-text-stroke-color 0.5s ease;
+  }
+  .pd-svc:hover .pd-svc__num {
+    color: rgb(var(--rgb-brand-green) / 0.1);
+    -webkit-text-stroke-color: rgb(var(--rgb-brand-green) / 0.45);
+  }
+
+  .pd-svc__title {
+    margin: 0;
+    color: rgb(var(--rgb-brand-deepest));
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .pd-svc__desc {
+    margin: 12px 0 0;
+    color: rgb(var(--rgb-brand-deepest) / 0.64);
+    font-size: 15.5px;
+    font-weight: 500;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* What's included */
+  .pd-svc__label {
+    margin: 22px 0 0;
+    padding-top: 18px;
+    border-top: 1px dashed rgb(var(--rgb-brand-border));
+    color: rgb(var(--rgb-brand-hover));
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .pd-svc__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px 16px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @container (min-width: 420px) {
+    .pd-svc__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pd-svc__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: rgb(var(--rgb-brand-deepest) / 0.82);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .pd-svc__tick {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-green) / 0.12);
+    color: rgb(var(--rgb-brand-hover));
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
+  }
+  .pd-svc__tick svg {
+    width: 11px;
+    height: 11px;
+    stroke-width: 3;
+  }
+  .pd-svc:hover .pd-svc__tick {
+    background: rgb(var(--rgb-brand-green));
+    color: rgb(var(--rgb-white));
+  }
+
+  .pd-svc__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 26px;
+  }
+  .pd-svc__cta {
+    color: rgb(var(--rgb-brand-deepest));
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+  .pd-svc__meta {
+    display: none;
+    margin-left: 10px;
+    color: rgb(var(--rgb-brand-deepest) / 0.45);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  /* "6-step process" next to the link, only where it fits on one line. */
+  @container (min-width: 330px) {
+    .pd-svc__meta {
+      display: inline;
+    }
+  }
+  .pd-svc__arrow {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-surface));
+    color: rgb(var(--rgb-brand-dark));
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+  .pd-svc__arrow svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.5s var(--svc-ease);
+  }
+  .pd-svc:hover .pd-svc__cta {
+    color: rgb(var(--rgb-brand-hover));
+  }
+  .pd-svc:hover .pd-svc__arrow {
+    background: rgb(var(--rgb-brand-green));
+    box-shadow: 0 12px 24px -12px rgb(var(--rgb-brand-green) / 0.8);
+    color: rgb(var(--rgb-white));
+  }
+  .pd-svc:hover .pd-svc__arrow svg {
+    transform: translateX(3px);
+  }
+
+  /* ---------- Feature card (Full Stack) ---------- */
+  .pd-svc--feature {
+    padding: 0;
+    overflow: hidden;
+    border-color: rgb(var(--rgb-white) / 0.08);
+    background:
+      radial-gradient(
+        720px 420px at 100% 0%,
+        rgb(var(--rgb-brand-green) / 0.26),
+        transparent 62%
+      ),
+      radial-gradient(
+        620px 420px at 0% 100%,
+        rgb(var(--rgb-brand-glow) / 0.16),
+        transparent 62%
+      ),
+      linear-gradient(160deg, rgb(var(--rgb-brand-dark)), rgb(var(--rgb-brand-deepest)));
+    box-shadow:
+      0 1px 2px rgb(var(--rgb-black) / 0.06),
+      0 40px 80px -50px rgb(var(--rgb-brand-deepest) / 0.85);
+    color: rgb(var(--rgb-white));
+  }
+  .pd-svc--feature::before {
+    background: radial-gradient(
+      520px circle at var(--mx, 85%) var(--my, 0%),
+      rgb(var(--rgb-brand-light) / 0.14),
+      transparent 62%
+    );
+  }
+  .pd-svc--feature:hover,
+  .pd-svc--feature:focus-visible {
+    box-shadow:
+      0 1px 2px rgb(var(--rgb-black) / 0.06),
+      0 46px 90px -48px rgb(var(--rgb-brand-deepest) / 0.95);
+  }
+  /* Faint grid in the background, fading out to the left. */
+  .pd-svc__grid-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      linear-gradient(rgb(var(--rgb-white) / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--rgb-white) / 0.04) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at 80% 20%, black, transparent 70%);
+    mask-image: radial-gradient(ellipse at 80% 20%, black, transparent 70%);
+    pointer-events: none;
+  }
+
+  .pd-svc__feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 1024px) {
+    .pd-svc__feature {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+  }
+  .pd-svc__main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 30px 24px 26px;
+  }
+  @media (min-width: 768px) {
+    .pd-svc__main {
+      padding: 44px 44px 40px;
+    }
+  }
+  .pd-svc__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border: 1px solid rgb(var(--rgb-brand-green) / 0.35);
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-green) / 0.14);
+    color: rgb(var(--rgb-brand-light));
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .pd-svc__kicker::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-light));
+    box-shadow: 0 0 10px rgb(var(--rgb-brand-light));
+  }
+  .pd-svc--feature .pd-svc__top {
+    align-items: center;
+  }
+  .pd-svc--feature .pd-svc__icon {
+    border-color: rgb(var(--rgb-white) / 0.6);
+    box-shadow:
+      0 0 0 6px rgb(var(--rgb-white) / 0.06),
+      0 18px 36px -18px rgb(var(--rgb-black) / 0.7);
+  }
+  .pd-svc--feature .pd-svc__title {
+    max-width: 560px;
+    color: rgb(var(--rgb-white));
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+  .pd-svc--feature .pd-svc__desc {
+    max-width: 520px;
+    margin-top: 16px;
+    color: rgb(var(--rgb-white) / 0.7);
+    font-size: 16.5px;
+  }
+  .pd-svc__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pd-svc__pills li {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px 9px 10px;
+    border: 1px solid rgb(var(--rgb-white) / 0.12);
+    border-radius: 999px;
+    background: rgb(var(--rgb-white) / 0.05);
+    color: rgb(var(--rgb-white) / 0.9);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .pd-svc--feature .pd-svc__tick {
+    background: rgb(var(--rgb-brand-green) / 0.25);
+    color: rgb(var(--rgb-brand-light));
+  }
+  .pd-svc--feature:hover .pd-svc__tick {
+    background: rgb(var(--rgb-brand-green));
+    color: rgb(var(--rgb-white));
+  }
+  .pd-svc__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+    margin-top: auto;
+    padding-top: 34px;
+  }
+  .pd-svc__note {
+    color: rgb(var(--rgb-white) / 0.55);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  /* Process panel */
+  .pd-svc__aside {
+    min-width: 0;
+    padding: 0 12px 12px;
+  }
+  @media (min-width: 768px) {
+    .pd-svc__aside {
+      padding: 0 20px 20px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pd-svc__aside {
+      padding: 20px 20px 20px 0;
+    }
+  }
+  .pd-svc__process {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    padding: 24px 20px;
+    border: 1px solid rgb(var(--rgb-white) / 0.08);
+    border-radius: 22px;
+    background: rgb(var(--rgb-brand-deepest) / 0.5);
+    box-shadow: inset 0 1px 0 rgb(var(--rgb-white) / 0.05);
+    container-type: inline-size;
+  }
+  @media (min-width: 768px) {
+    .pd-svc__process {
+      padding: 28px;
+    }
+  }
+  .pd-svc__process-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 18px;
+  }
+  .pd-svc__process-title {
+    margin: 0;
+    color: rgb(var(--rgb-white));
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .pd-svc__process-count {
+    color: rgb(var(--rgb-brand-light));
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .pd-svc__steps {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: svc-step;
+  }
+  @container (min-width: 440px) {
+    .pd-svc__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pd-svc__step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 62px;
+    padding: 12px 14px;
+    border: 1px solid rgb(var(--rgb-white) / 0.07);
+    border-radius: 16px;
+    background: rgb(var(--rgb-white) / 0.035);
+    color: rgb(var(--rgb-white) / 0.88);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    counter-increment: svc-step;
+    transition:
+      border-color 0.4s ease,
+      background-color 0.4s ease;
+  }
+  .pd-svc__step::before {
+    content: counter(svc-step, decimal-leading-zero);
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: 11px;
+    background: rgb(var(--rgb-brand-green) / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-brand-green) / 0.3);
+    color: rgb(var(--rgb-brand-light));
+    font-size: 12.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .pd-svc--feature:hover .pd-svc__step {
+    border-color: rgb(var(--rgb-white) / 0.1);
+    background: rgb(var(--rgb-white) / 0.05);
+  }
+  /* The last step (launch) carries the brand colour. */
+  .pd-svc__step:last-child::before {
+    background: rgb(var(--rgb-brand-green));
+    box-shadow: 0 8px 18px -8px rgb(var(--rgb-brand-green) / 0.9);
+    color: rgb(var(--rgb-white));
+  }
+}

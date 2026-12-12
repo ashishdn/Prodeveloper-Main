@@ -1,58 +1,139 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ServiceCardData } from "@/lib/service-card";
+import { ButtonIcon } from "./ButtonIcon";
 
-// Service card (home and /services). Hover never moves or resizes the card
-// itself (that makes it flicker under a resting pointer): only its border,
-// shadow and inner pieces change.
+// Service cards (home and /services). Styles: src/styles/sections/services.css
+// Hover never moves or resizes a card itself (that makes it flicker under a
+// resting pointer): only its border, shadow and inner pieces change.
+
+function Tick() {
+  return (
+    <span className="pd-svc__tick" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+    </span>
+  );
+}
+
+function ServiceIcon({ src }: { src?: string }) {
+  return (
+    <span className="pd-svc__icon">
+      {src && <Image src={src} sizes="30px" alt="" width={30} height={30} loading="lazy" />}
+    </span>
+  );
+}
+
 export function ServiceGrid({
   service,
   index,
   cardLinkLabel = "Explore Service",
+  variant = "card",
+  className = "",
 }: {
   service: ServiceCardData;
   index: number;
   cardLinkLabel?: string;
+  /** "feature": the wide dark card with the process steps (home, Full Stack). */
+  variant?: "card" | "feature";
+  className?: string;
 }) {
-  return (
-    <Link
-      href={service.href}
-      className="service-item group relative flex flex-col rounded-[28px] border border-brand-border bg-white p-8 text-left shadow-[0_1px_2px_rgb(var(--rgb-black)/0.04),0_12px_32px_-24px_rgb(var(--rgb-brand-dark)/0.25)] transition-[border-color,box-shadow] duration-500 hover:border-brand-green/45 hover:shadow-[0_1px_2px_rgb(var(--rgb-black)/0.04),0_34px_60px_-30px_rgb(var(--rgb-brand-dark)/0.4)] focus-visible:border-brand-green/45 md:p-10"
-    >
-      <span
-        className="pointer-events-none absolute top-7 right-9 text-6xl font-black tracking-tight text-slate-100 transition-colors duration-500 select-none group-hover:text-brand-green/15"
-        aria-hidden="true"
+  const highlights = service.highlights ?? [];
+  const steps = service.steps ?? [];
+
+  if (variant === "feature") {
+    return (
+      <Link
+        href={service.href}
+        className={`service-item pd-svc pd-svc--feature ${className}`}
+        data-spotlight
       >
-        {String(index + 1).padStart(2, "0")}
-      </span>
-      <div className="relative z-10 flex flex-1 flex-col">
-        <div className="mb-8 flex size-16 items-center justify-center rounded-2xl border border-brand-border bg-brand-surface-soft transition-[background-color,border-color,box-shadow] duration-500 group-hover:border-brand-green group-hover:bg-white group-hover:shadow-[0_10px_24px_-14px_rgb(var(--rgb-brand-green)/0.6)]">
-          {service.image && (
-            <Image
-              src={service.image}
-              sizes="32px"
-              alt=""
-              width={32}
-              height={32}
-              loading="lazy"
-              className="size-8 object-contain"
-            />
+        <span className="pd-svc__grid-bg" aria-hidden="true" />
+        <div className="pd-svc__feature">
+          <div className="pd-svc__main">
+            <div className="pd-svc__top">
+              <ServiceIcon src={service.image} />
+              <span className="pd-svc__kicker">Featured service</span>
+            </div>
+            <h3 className="pd-svc__title">{service.title}</h3>
+            <p className="pd-svc__desc">{service.description}</p>
+            {highlights.length > 0 && (
+              <ul className="pd-svc__pills" aria-label="What's included">
+                {highlights.map((item) => (
+                  <li key={item}>
+                    <Tick />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="pd-svc__actions">
+              <span className="pd-btn">
+                <span>{cardLinkLabel}</span>
+                <ButtonIcon />
+              </span>
+            </div>
+          </div>
+
+          {steps.length > 0 && (
+            <div className="pd-svc__aside">
+              <div className="pd-svc__process">
+                <div className="pd-svc__process-head">
+                  <p className="pd-svc__process-title">How I build it</p>
+                  <span className="pd-svc__process-count">{steps.length} steps</span>
+                </div>
+                <ol className="pd-svc__steps">
+                  {steps.map((step) => (
+                    <li key={step} className="pd-svc__step">
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
           )}
         </div>
-        <h3 className="mb-4 text-2xl font-black text-slate-900">
-          {service.title}
-        </h3>
-        <p className="mb-10 leading-relaxed text-slate-600">
-          {service.description}
-        </p>
-        <div className="mt-auto flex items-center gap-3 text-sm font-black text-slate-900 transition-colors duration-300 group-hover:text-brand-hover">
-          <span className="tracking-widest uppercase">{cardLinkLabel}</span>
-          <span className="h-0.5 w-8 origin-left bg-slate-200 transition-[background-color,transform] duration-500 group-hover:scale-x-150 group-hover:bg-brand-green" />
-        </div>
+      </Link>
+    );
+  }
+
+  return (
+    <Link href={service.href} className={`service-item pd-svc ${className}`} data-spotlight>
+      <div className="pd-svc__top">
+        <ServiceIcon src={service.image} />
+        <span className="pd-svc__num" aria-hidden="true">
+          {String(index + 1).padStart(2, "0")}
+        </span>
       </div>
-      {/* Accent bar, clipped to the rounded corners by its own layer. */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
-        <div className="absolute bottom-0 left-0 h-1 w-full origin-left scale-x-0 bg-linear-to-r from-brand-green to-brand-light transition-transform duration-500 group-hover:scale-x-100" />
+      <h3 className="pd-svc__title">{service.title}</h3>
+      <p className="pd-svc__desc">{service.description}</p>
+      {highlights.length > 0 && (
+        <>
+          <p className="pd-svc__label" aria-hidden="true">
+            What&apos;s included
+          </p>
+          <ul className="pd-svc__list" aria-label="What's included">
+            {highlights.map((item) => (
+              <li key={item}>
+                <Tick />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="pd-svc__foot">
+        <span className="pd-svc__cta">
+          {cardLinkLabel}
+          {steps.length > 0 && <span className="pd-svc__meta">· {steps.length}-step process</span>}
+        </span>
+        <span className="pd-svc__arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </span>
       </div>
     </Link>
   );

@@ -14,7 +14,7 @@ import type { FeedbackResponse } from "@/services/feedback";
 import { StarRow, avatarGradients } from "./FeedbackCard";
 
 /** Time each review stays open before the stack moves on by itself. */
-const AUTOPLAY_MS = 4500;
+const AUTOPLAY_MS = 3000;
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 function subscribeReducedMotion(onChange: () => void) {

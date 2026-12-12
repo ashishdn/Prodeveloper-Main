@@ -3349,15 +3349,28 @@ html.lenis body {
 }
 
 @layer components {
+  /* At least one full screen tall (svh: no jump when a mobile browser's
+     toolbar hides); taller content still grows it. The content sits centred
+     in any spare height. */
   .pd-hero {
     position: relative;
+    display: flex;
+    min-height: 100vh;
+    min-height: 100svh;
+    flex-direction: column;
     overflow: hidden;
   }
   .pd-hero__stage {
     --px: 0;
     --py: 0;
     position: relative;
-    padding: 178px 24px 44px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    /* The top clears the fixed header; on shorter screens it gives up a
+       little so the hero still fits one screen (e.g. 1440x900). */
+    padding: clamp(150px, 18vh, 178px) 24px 44px;
   }
   .pd-hero__lines {
     position: absolute;
@@ -3382,6 +3395,7 @@ html.lenis body {
   .pd-hero__inner {
     position: relative;
     z-index: 1;
+    width: 100%;
     max-width: 1280px;
     margin: 0 auto;
     text-align: center;

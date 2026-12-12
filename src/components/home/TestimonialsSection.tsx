@@ -31,11 +31,15 @@ export default function TestimonialsSection({
     .filter((src): src is string => Boolean(src));
 
   return (
-    <section id="reviews" className="pd_reveal pd-reviews px-6 py-20 md:py-28 lg:py-32">
+    <section
+      id="reviews"
+      className="pd_reveal pd-surface pd-surface--dark pd-reviews-dark px-6 py-20 md:py-28 lg:py-32"
+    >
       <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="flex flex-col items-start gap-8">
           <SectionHeading
             align="left"
+            tone="dark"
             eyebrow="Testimonials"
             title="Loved by"
             accent="Clients"
@@ -50,7 +54,7 @@ export default function TestimonialsSection({
               avatars={avatars}
             />
           ) : (
-            <FeedbackSummarySkeleton />
+            <FeedbackSummarySkeleton tone="dark" />
           )}
 
           <AllStoriesLink className="max-lg:hidden" />
@@ -59,7 +63,7 @@ export default function TestimonialsSection({
         {initialData.items.length ? (
           <ReviewStack items={initialData.items} defaultRating={5} />
         ) : (
-          <ReviewStackSkeleton />
+          <ReviewStackSkeleton tone="dark" />
         )}
 
         <div className="text-center lg:hidden">

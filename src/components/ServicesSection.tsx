@@ -11,6 +11,8 @@ type ServicesSectionProps = {
   source: ServiceCardSource;
   useCachedData?: boolean;
   initialCount?: number;
+  /** Home: the Full Stack card on its own full-width row. */
+  featureFullStack?: boolean;
   viewAll?: {
     href: string;
     label: string;
@@ -23,6 +25,7 @@ export default function ServicesSection({
   source,
   useCachedData = true,
   initialCount = 6,
+  featureFullStack = false,
 }: ServicesSectionProps) {
   return (
     <section
@@ -50,6 +53,7 @@ export default function ServicesSection({
           initialCount={initialCount}
           cardLinkLabel={serviceData.cardLinkLabel}
           placeholderCount={initialServices.length ? 0 : initialCount}
+          featureFullStack={featureFullStack}
         />}
 
         {viewAll && (

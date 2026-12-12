@@ -15,7 +15,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isServiceCard(value: unknown): value is ServiceCardData {
   return isRecord(value) && typeof value.title === "string" &&
     typeof value.href === "string" && typeof value.description === "string" &&
-    (value.image === undefined || typeof value.image === "string");
+    (value.image === undefined || typeof value.image === "string") &&
+    isOptionalStrings(value.highlights) && isOptionalStrings(value.steps);
+}
+
+function isOptionalStrings(value: unknown) {
+  return value === undefined || (Array.isArray(value) && value.every((item) => typeof item === "string"));
 }
 
 function isProject(value: unknown): value is ProjectResponse {
