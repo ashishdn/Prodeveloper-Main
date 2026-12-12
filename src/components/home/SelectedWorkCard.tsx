@@ -1,7 +1,12 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ButtonIcon } from "@/components/ButtonIcon";
 import { plainText } from "@/lib/plain-text";
-import { getProjectCardContent, getProjectWebsiteUrl } from "@/lib/project-card";
+import {
+  getProjectCardContent,
+  getProjectCaseStudyHref,
+  getProjectWebsiteUrl,
+} from "@/lib/project-card";
 import type { ProjectResponse } from "@/services/projects";
 import { ShowcaseCardImage } from "./ShowcaseCardImage";
 
@@ -11,6 +16,16 @@ function CodeGlyph() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+    </svg>
+  );
+}
+
+function ExternalGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M15 3h6v6" />
+      <path d="M10 14 21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
     </svg>
   );
 }
@@ -53,61 +68,84 @@ export default function SelectedWorkCard({
       : []),
   ];
   const extra = chips.length - MAX_CHIPS;
-  const cta = kind === "demo" ? "View Live Demo" : "Visit Live Site";
+  // Client projects open their case study page (with a small link to the live
+  // site beside the button); demos keep opening the live demo.
+  const caseStudy = kind === "project" ? getProjectCaseStudyHref(project) : undefined;
+  const hasLiveSite = Boolean(href) && href !== project.link;
+
+  const frame = (
+    <>
+      <span className="pd-project__chrome">
+        <span className="pd-project__dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        {card.domain && <span className="pd-project__url">{card.domain}</span>}
+      </span>
+      <span className="image-box pd-project__shot">
+        {showcase ? (
+          <ShowcaseCardImage
+            key={project.id}
+            sources={[project.project_data?.featured_image, media?.source_url]}
+            width={media?.media_details?.width ?? 890}
+            height={media?.media_details?.height ?? 2560}
+            alt={title}
+          />
+        ) : (
+          image && (
+            <Image
+              width={media?.media_details?.width ?? 890}
+              height={media?.media_details?.height ?? 2560}
+              src={image}
+              sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 600px"
+              alt={title}
+              className="scroll-img w-full h-auto object-top transition-transform duration-[8s] ease-in-out"
+              loading="lazy"
+            />
+          )
+        )}
+        <span className="pd-project__live">
+          <span className="pd-project__pulse" />
+          Live
+        </span>
+      </span>
+    </>
+  );
 
   return (
     <div
       className={`portfolio-item pd-project ${showcase ? "pd-project--light" : "pd-project--dark"}`}
       data-spotlight
     >
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        tabIndex={-1}
-        aria-hidden="true"
-        className="pd-project__media"
-      >
-        <span className="pd-project__chrome">
-          <span className="pd-project__dots">
-            <i />
-            <i />
-            <i />
-          </span>
-          {card.domain && <span className="pd-project__url">{card.domain}</span>}
-        </span>
-        <span className="image-box pd-project__shot">
-          {showcase ? (
-            <ShowcaseCardImage
-              key={project.id}
-              sources={[project.project_data?.featured_image, media?.source_url]}
-              width={media?.media_details?.width ?? 890}
-              height={media?.media_details?.height ?? 2560}
-              alt={title}
-            />
-          ) : (
-            image && (
-              <Image
-                width={media?.media_details?.width ?? 890}
-                height={media?.media_details?.height ?? 2560}
-                src={image}
-                sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 600px"
-                alt={title}
-                className="scroll-img w-full h-auto object-top transition-transform duration-[8s] ease-in-out"
-                loading="lazy"
-              />
-            )
-          )}
-          <span className="pd-project__live">
-            <span className="pd-project__pulse" />
-            Live
-          </span>
-        </span>
-      </a>
+      {caseStudy ? (
+        <Link href={caseStudy} tabIndex={-1} aria-hidden="true" className="pd-project__media">
+          {frame}
+        </Link>
+      ) : (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="pd-project__media"
+        >
+          {frame}
+        </a>
+      )}
 
       <div className="pd-project__body">
         <p className="pd-project__kicker">{card.kicker}</p>
-        <h3 className="pd-project__title">{card.name}</h3>
+        <h3 className="pd-project__title">
+          {caseStudy ? (
+            <Link href={caseStudy} className="pd-project__title-link">
+              {card.name}
+            </Link>
+          ) : (
+            card.name
+          )}
+        </h3>
         <p className="pd-project__desc">{card.description}</p>
 
         {chips.length > 0 && (
@@ -131,16 +169,41 @@ export default function SelectedWorkCard({
         )}
 
         <div className="pd-project__footer">
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pd-btn pd-btn--sm"
-            aria-label={`${cta}: ${card.name} (opens in a new tab)`}
-          >
-            <span>{cta}</span>
-            <ButtonIcon />
-          </a>
+          {caseStudy ? (
+            <>
+              <Link
+                href={caseStudy}
+                className="pd-btn pd-btn--sm"
+                aria-label={`View case study: ${card.name}`}
+              >
+                <span>View Case Study</span>
+                <ButtonIcon />
+              </Link>
+              {hasLiveSite && (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pd-project__site"
+                  aria-label={`Visit live site: ${card.name} (opens in a new tab)`}
+                >
+                  <span>Live site</span>
+                  <ExternalGlyph />
+                </a>
+              )}
+            </>
+          ) : (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pd-btn pd-btn--sm"
+              aria-label={`View Live Demo: ${card.name} (opens in a new tab)`}
+            >
+              <span>View Live Demo</span>
+              <ButtonIcon />
+            </a>
+          )}
         </div>
       </div>
     </div>

@@ -27,24 +27,8 @@ export default function ServicesSection({
   return (
     <section
       id="services"
-      className="relative px-6 overflow-hidden py-16 md:py-24 lg:py-40"
+      className="pd-surface pd-surface--white pd-services px-6 py-16 md:py-24 lg:py-40"
     >
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgb(var(--rgb-brand-dark)) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--rgb-brand-dark)) 1px, transparent 1px)",
-            backgroundSize: "50px 50px",
-          }}
-        />
-        <div className="absolute top-0 right-0 w-150 h-150 bg-brand-green/5 rounded-full blur-[120px]" />
-      </div>
-
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-5%] w-[30%] h-[40%] bg-brand-dark/5 rounded-full blur-[120px]" />
-        <div className="absolute top-[20%] right-[-5%] w-[25%] h-[35%] bg-brand-dark/5 rounded-full blur-[100px]" />
-      </div>
 
       <div className="max-w-7xl mx-auto relative">
         <SectionHeading

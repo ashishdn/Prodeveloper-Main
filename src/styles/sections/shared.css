@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Shared pieces for the home page sections.
+
+   1. Section surfaces: every home section uses one of these as its
+      background so neighbouring sections line up in colour and texture.
+        .pd-surface.pd-surface--soft   pale green-grey  (#f4f7f5)
+        .pd-surface.pd-surface--white  white
+        .pd-surface.pd-surface--dark   deep brand green, matches hero/footer
+      `overflow: clip` (not hidden) keeps position: sticky working inside.
+
+   2. Scroll reveal: add data-reveal to a block and it fades and rises into
+      place as it scrolls into view. It is a CSS scroll-driven animation:
+      no JavaScript, no flash before hydration, runs on the compositor, and
+      browsers without support (or with reduced motion) just show the content.
+        data-reveal            fade + rise (default)
+        data-reveal="fade"     fade only
+        data-reveal="scale"    fade + slight scale up
+      Stagger siblings with style={{ "--reveal-i": 1 }} (2, 3, ...).
+      Do not combine data-reveal with your own translate/scale/opacity
+      animation on the same element: wrap it instead.
+   ========================================================================== */
+
+@keyframes pd-reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+@keyframes pd-reveal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pd-reveal-scale {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation: pd-reveal-up linear both;
+      animation-timeline: view();
+      /* Finishes by the time the block is fully on screen, so nothing that
+         is entirely visible ever rests half-transparent. */
+      animation-range: entry calc(var(--reveal-i, 0) * 8%) entry 100%;
+    }
+    [data-reveal="fade"] {
+      animation-name: pd-reveal-fade;
+    }
+    [data-reveal="scale"] {
+      animation-name: pd-reveal-scale;
+    }
+  }
+}
+
+@layer components {
+  .pd-surface {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  /* Faint 50px grid, faded out towards the edges. */
+  .pd-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(var(--rgb-brand-dark) / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--rgb-brand-dark) / 0.035) 1px, transparent 1px);
+    background-size: 50px 50px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black, transparent 75%);
+    mask-image: radial-gradient(ellipse at 50% 35%, black, transparent 75%);
+    pointer-events: none;
+  }
+
+  .pd-surface--soft {
+    background:
+      radial-gradient(
+        900px 480px at 100% 0%,
+        rgb(var(--rgb-brand-green) / 0.08),
+        transparent 65%
+      ),
+      rgb(var(--rgb-brand-surface-soft));
+  }
+  .pd-surface--white {
+    background:
+      radial-gradient(
+        900px 480px at 0% 0%,
+        rgb(var(--rgb-brand-green) / 0.06),
+        transparent 65%
+      ),
+      rgb(var(--rgb-white));
+  }
+  .pd-surface--dark {
+    background:
+      radial-gradient(
+        1000px 520px at 85% -10%,
+        rgb(var(--rgb-brand-green) / 0.16),
+        transparent 60%
+      ),
+      radial-gradient(
+        800px 480px at -10% 105%,
+        rgb(var(--rgb-brand-glow) / 0.12),
+        transparent 60%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(var(--rgb-brand-dark)),
+        rgb(var(--rgb-brand-deep))
+      );
+    color: rgb(var(--rgb-white));
+  }
+  /* Buttons on dark backgrounds get a light focus ring (blue/green would be
+     under 3:1 on deep green). */
+  .pd-surface--dark .pd-btn:focus-visible,
+  .pd-tech__ask .pd-btn:focus-visible {
+    outline-color: rgb(var(--rgb-brand-light));
+  }
+  .pd-surface--dark::before {
+    background-image:
+      linear-gradient(rgb(var(--rgb-white) / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--rgb-white) / 0.035) 1px, transparent 1px);
+  }
+}

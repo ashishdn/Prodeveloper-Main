@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/Header";
 import SiteFooter from "@/components/Footer";
 import branding from "../data/branding.json";
 import BrowserCache from "@/components/BrowserCache";
+import SmoothScroll from "@/components/SmoothScroll";
 
 const jakarta = localFont({
   src: [
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main">{children}</main>
         <SiteFooter />
         <BrowserCache />
+        <SmoothScroll />
       </body>
     </html>
   );

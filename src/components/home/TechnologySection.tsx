@@ -37,7 +37,9 @@ export default function TechnologySection() {
 
         <div className="features-card-section">
           <div className="feature-card">
-            <div className="card-blob"></div>
+            <div className="card-blob-clip" aria-hidden="true">
+              <div className="card-blob"></div>
+            </div>
 
             <div className="card-content">
               <div className="icon-box">
@@ -67,7 +69,9 @@ export default function TechnologySection() {
           </div>
 
           <div className="feature-card">
-            <div className="card-blob"></div>
+            <div className="card-blob-clip" aria-hidden="true">
+              <div className="card-blob"></div>
+            </div>
 
             <div className="card-content">
               <div className="icon-box">
@@ -97,7 +101,9 @@ export default function TechnologySection() {
           </div>
 
           <div className="feature-card">
-            <div className="card-blob"></div>
+            <div className="card-blob-clip" aria-hidden="true">
+              <div className="card-blob"></div>
+            </div>
 
             <div className="card-content">
               <div className="icon-box">

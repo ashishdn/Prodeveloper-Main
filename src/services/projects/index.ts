@@ -5,6 +5,7 @@ import { wordpressCachePolicy } from "@/lib/cache-policy";
 import { plainText } from "@/lib/plain-text";
 import { fetchWordPress, wordpressUrl, wordpressJson, WordPressError } from "@/lib/wordpress";
 import { normalizeShowcaseQuery, showcasePageSize } from "@/lib/showcase-query";
+import { getProjectSlug } from "@/lib/project-card";
 
 export type ShowcaseKind = "projects" | "demos";
 const showcaseEndpoint: Record<ShowcaseKind, string> = {
@@ -215,3 +216,132 @@ export const featuredProjects = async (): Promise<ProjectResponse[]> => {
   });
   return wordpressJson<ProjectResponse[]>(wordpressUrl("p-showcase", params));
 };
+
+/* ---------- Case study pages (/project-showcase/[slug]) ---------- */
+
+/** Keeps only what the case study pages read, so the cached catalogue stays small. */
+function compactProject(project: ProjectResponse): ProjectResponse {
+  const media = project._embedded?.["wp:featuredmedia"]?.[0];
+  const width = media?.media_details?.width;
+  const height = media?.media_details?.height;
+  const websiteLink = project.acf?.["website-link"];
+  return {
+    id: project.id,
+    ...(project.slug ? { slug: project.slug } : {}),
+    ...(project.date ? { date: project.date } : {}),
+    title: { rendered: project.title.rendered },
+    link: project.link,
+    ...(project["industry-type"] ? { "industry-type": project["industry-type"] } : {}),
+    ...(project.functionality ? { functionality: project.functionality } : {}),
+    ...(project.tag_list ? { tag_list: project.tag_list } : {}),
+    ...(websiteLink !== undefined ? { acf: { "website-link": websiteLink } } : {}),
+    project_data: {
+      website_link: project.project_data?.website_link ?? null,
+      featured_image: project.project_data?.featured_image ?? null,
+    },
+    ...(media
+      ? {
+          _embedded: {
+            "wp:featuredmedia": [
+              {
+                ...(media.source_url ? { source_url: media.source_url } : {}),
+                ...(width && height ? { media_details: { width, height } } : {}),
+              },
+            ],
+          },
+        }
+      : {}),
+  };
+}
+
+/**
+ * Every showcase project, newest first: the case study pages look projects up
+ * by slug here (works for the live API and the demo snapshot alike) and use the
+ * order for previous / next links. The home page's featured projects are added
+ * when the listing does not already contain them, so each card has a page.
+ */
+async function getProjectCatalog(): Promise<ProjectResponse[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("wp:showcase:projects", "wp:home:featured-projects");
+  const projects: ProjectResponse[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const response = await fetchWordPress(wordpressUrl("p-showcase", new URLSearchParams({
+      per_page: "100",
+      page: String(page),
+      orderby: "date",
+      order: "desc",
+      _embed: "wp:featuredmedia",
+      _fields: "id,slug,date,title,link,industry-type,functionality,tag_list,project_data.featured_image,project_data.website_link,acf.website-link,_links,_embedded.wp:featuredmedia.source_url,_embedded.wp:featuredmedia.media_details.width,_embedded.wp:featuredmedia.media_details.height",
+    })));
+    const items = (await response.json()) as ProjectResponse[];
+    if (!Array.isArray(items) || !items.every(item => Number.isInteger(item.id) && typeof item.title?.rendered === "string")) {
+      throw new Error("Invalid WordPress showcase response");
+    }
+    projects.push(...items.map(compactProject));
+    if (page >= Number(response.headers.get("X-WP-TotalPages") || 1)) break;
+  }
+  const featured = await featuredProjects().catch(() => [] as ProjectResponse[]);
+  for (const project of Array.isArray(featured) ? featured : []) {
+    if (Number.isInteger(project?.id) && !projects.some(item => item.id === project.id)) {
+      projects.push(compactProject(project));
+    }
+  }
+  return projects;
+}
+
+export type ProjectCaseStudyData = {
+  project: ProjectResponse;
+  /** Neighbours in the showcase order (wrapping around); null with a single project. */
+  previous: ProjectResponse | null;
+  next: ProjectResponse | null;
+  /** Industry and functionality term names, from the showcase filter dictionaries. */
+  industries: string[];
+  functionalities: string[];
+};
+
+function readSlug(slug: string) {
+  try {
+    return decodeURIComponent(slug).trim().toLowerCase();
+  } catch {
+    return slug.trim().toLowerCase();
+  }
+}
+
+/** Slugs of every project with a case study page (for generateStaticParams). */
+export async function getProjectSlugs(): Promise<string[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("wp:showcase:projects", "wp:home:featured-projects");
+  return [...new Set((await getProjectCatalog()).map(project => getProjectSlug(project)))];
+}
+
+/** One project for its case study page, or null when the slug is unknown. */
+export async function getProjectBySlug(slug: string): Promise<ProjectCaseStudyData | null> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("wp:showcase:projects", "wp:home:featured-projects", "wp:showcase:projects:filters");
+  const wanted = readSlug(slug);
+  const catalog = await getProjectCatalog();
+  const index = catalog.findIndex(project => getProjectSlug(project) === wanted);
+  if (index < 0) return null;
+  const project = catalog[index];
+
+  // Term names are a nicety: the page still renders if the dictionaries fail.
+  const filters = await getShowcaseFilters("projects").catch(() => null);
+  const names = (taxonomy: ShowcaseFilterGroup["taxonomy"], ids: number[] | undefined) => {
+    const options = filters?.groups.find(group => group.taxonomy === taxonomy)?.options ?? [];
+    return (ids ?? [])
+      .map(id => options.find(option => option.id === id)?.label)
+      .filter((label): label is string => Boolean(label));
+  };
+
+  const many = catalog.length > 1;
+  return {
+    project,
+    previous: many ? catalog[(index - 1 + catalog.length) % catalog.length] : null,
+    next: many ? catalog[(index + 1) % catalog.length] : null,
+    industries: names("industry-type", project["industry-type"]),
+    functionalities: names("functionality", project.functionality),
+  };
+}

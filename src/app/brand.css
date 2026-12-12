@@ -8,10 +8,10 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-:focus-visible {
-  outline: 2px solid rgb(var(--rgb-blue-700));
-  outline-offset: 3px;
-}
+/* The default :focus-visible ring lives in globals.css (@layer base), so
+   component focus styles can override it.
+   Avoid ancestor selectors like body:has(.x) / #main:has(.x): Chrome then
+   re-checks every style in the page on each DOM change (scroll stutter). */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -787,27 +787,41 @@ body {
   );
   z-index: 1;
 }
+/* A 100px glow travelling down the timeline, from 10% above it to 10% below
+   it. It used to animate `top`, which re-ran layout on every frame for as long
+   as the page was open (scroll jank). Now .line-glow is a clipped track over
+   that whole range, and its ::before (track-sized, with the glow painted at its
+   top) slides down with a compositor-only translate. */
 .line-glow {
   position: absolute;
+  top: -10%;
   left: 50%;
   transform: translateX(-50%);
   width: 6px;
-  height: 100px;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    rgb(var(--rgb-brand-light)),
-    transparent
-  );
+  height: calc(120% + 100px);
+  overflow: hidden;
   z-index: 2;
+  pointer-events: none;
+}
+.line-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--rgb-brand-light)),
+      transparent
+    )
+    top / 100% 100px no-repeat;
   animation: moveGlow 6s linear infinite;
 }
 @keyframes moveGlow {
   0% {
-    top: -10%;
+    translate: 0 0;
   }
   100% {
-    top: 110%;
+    translate: 0 calc(100% - 100px);
   }
 }
 .floating-img {
@@ -925,7 +939,7 @@ body {
   overflow-x: hidden;
 }
 .hero-bg,
-body:has(.not-found-page) .pd_header:not(.is-solid) .pd_container {
+.pd-header-hero-bg .pd_header:not(.is-solid) .pd_container {
   background:
     radial-gradient(
       circle at 10% 20%,
@@ -961,9 +975,7 @@ body:has(.not-found-page) .pd_header:not(.is-solid) .pd_container {
 .badge-glow {
   box-shadow: 0 0 30px rgb(var(--rgb-brand-light) / 0.3) !important;
 }
-html {
-  scroll-behavior: smooth;
-}
+/* (html scroll-behavior: smooth removed: see the note in globals.css) */
 .filter-content {
   max-height: 0;
   opacity: 0;
@@ -1202,7 +1214,8 @@ img:is([sizes="auto" i], [sizes^="auto," i]) {
   border-radius: 30px;
   padding: 40px 30px;
   position: relative;
-  overflow: hidden;
+  /* Not overflow: hidden: .card-blob-clip clips the blob instead, so the
+     hover guard below can hang outside the card. */
   box-shadow: 0 4px 20px rgb(var(--rgb-black) / 0.02);
   transition: all 0.4s ease-in-out;
   cursor: pointer;
@@ -1210,6 +1223,28 @@ img:is([sizes="auto" i], [sizes^="auto," i]) {
 .feature-card:hover {
   box-shadow: 0 12px 30px rgb(var(--rgb-black) / 0.06);
   transform: translateY(-5px);
+}
+/* Hover-lift hit guard: while lifted, an invisible ledge covers the strip the
+   card left, so a pointer resting there cannot un-hover it and flicker. */
+.feature-card::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 0;
+}
+@media (hover: hover) {
+  .feature-card:hover::after {
+    height: 8px;
+  }
+}
+.card-blob-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
 }
 .card-blob {
   position: absolute;
@@ -1385,10 +1420,13 @@ html.lenis body {
   }
 }
 @media (max-width: 1024px) {
+  /* Slides in from the screen edge on hover, so it only ever grows under the
+     pointer. No overshoot easing: an overshoot would carry it briefly past a
+     pointer resting at the very edge and flicker the hover. */
   #openFilterMobile {
     transform: translateX(-75%);
     opacity: 0.8;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 99999 !important;
   }
 
@@ -1542,43 +1580,6 @@ html.lenis body {
   transform: rotate(180deg);
   background-color: rgb(var(--rgb-brand-light));
 }
-/* Disable all page animations/transitions on this template */
-body:has(.feedback-page) *,
-body:has(.feedback-page) *::before,
-body:has(.feedback-page) *::after {
-  animation: none !important;
-  transition: none !important;
-  transform-style: flat !important;
-  scroll-behavior: auto !important;
-}
-/* Keep testimonial cards static and lightweight */
-body:has(.feedback-page) #feedback-grid > * {
-  animation: none !important;
-  transform: none !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  transition:
-    box-shadow 0.25s ease,
-    border-color 0.25s ease !important;
-  will-change: auto;
-  break-inside: avoid;
-}
-body:has(.feedback-page) #feedback-grid > *:hover {
-  box-shadow: 0 10px 28px rgb(var(--rgb-brand-light) / 0.22) !important;
-}
-/* Prevent delayed reveal causing empty right columns */
-body:has(.feedback-page) #feedback-grid [data-aos],
-body:has(.feedback-page) #feedback-grid .aos-init,
-body:has(.feedback-page) #feedback-grid .pd_reveal,
-body:has(.feedback-page) #feedback-grid .hidden,
-body:has(.feedback-page) #feedback-grid [style*="opacity"] {
-  opacity: 1 !important;
-  transform: none !important;
-  animation: none !important;
-  transition: none !important;
-  visibility: visible !important;
-}
-
 /* ---------- Pill buttons: label + round arrow badge ---------- */
 /* Usage: <Link className="pd-btn"><span>Label</span><ButtonIcon /></Link>
    Variants: pd-btn--dark, pd-btn--light; size: pd-btn--sm. */
@@ -1620,10 +1621,12 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
       box-shadow 0.4s ease,
       transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  /* No lift on hover: a button that moves can slide out from under a pointer
+     resting on its edge, un-hover, drop back and re-hover (flicker). The
+     deeper shadow and the arrow swap carry the hover; :active still presses. */
   .pd-btn:hover {
     background-color: var(--btn-bg-hover);
     box-shadow: 0 18px 34px -16px var(--btn-shadow);
-    transform: translateY(-1px);
   }
   .pd-btn:active {
     transform: translateY(0) scale(0.98);
@@ -1845,15 +1848,18 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
 }
 
 /* ---------- Project cards: browser-framed hero shot, copy, tech chips ---------- */
+/* Ripple of the "Live" dot: a copy of the dot growing to 3x and fading. Only
+   transform and opacity animate, so it runs on the compositor instead of
+   repainting on every frame. */
 @keyframes pd-live-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgb(74 222 128 / 0.55);
+    opacity: 0.55;
+    transform: none;
   }
-  70% {
-    box-shadow: 0 0 0 7px rgb(74 222 128 / 0);
-  }
+  70%,
   100% {
-    box-shadow: 0 0 0 0 rgb(74 222 128 / 0);
+    opacity: 0;
+    transform: scale(3);
   }
 }
 
@@ -1913,6 +1919,22 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
   }
   .pd-project:hover::before {
     opacity: 1;
+  }
+  /* Hover-lift hit guard. The lifted card uncovers the strip it sat on, and a
+     pointer resting there would un-hover it, let it drop back under the
+     pointer and re-hover it (flicker). While hovered, this invisible ledge
+     hangs under the card and keeps that pointer on it. */
+  .pd-project::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 0;
+  }
+  @media (hover: hover) {
+    .pd-project:hover::after {
+      height: 10px;
+    }
   }
 
   .pd-project--dark {
@@ -2027,10 +2049,22 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     transform: none;
   }
   .pd-project__pulse {
+    position: relative;
     width: 7px;
     height: 7px;
     border-radius: 999px;
     background: #4ade80;
+  }
+  .pd-project__pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    opacity: 0;
+  }
+  /* The badge is only shown on hover, so the ripple only runs then. */
+  .pd-project:hover .pd-project__pulse::after {
     animation: pd-live-pulse 1.8s ease-out infinite;
   }
 
@@ -2136,6 +2170,62 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     gap: 12px;
     margin-top: auto;
     padding-top: 22px;
+  }
+  /* Project cards: the title links to the case study page. */
+  .pd-project__title-link {
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  .pd-project__title-link:hover {
+    color: var(--card-kicker);
+  }
+  .pd-project__title-link:focus-visible {
+    outline: 2px solid var(--card-kicker);
+    outline-offset: 3px;
+  }
+  /* Small secondary "Live site" link beside the case study button. */
+  .pd-project__site {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 6px;
+    border-radius: 999px;
+    color: var(--card-muted);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.3s ease;
+  }
+  .pd-project__site span {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.3s ease;
+  }
+  .pd-project__site svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pd-project__site:hover {
+    color: var(--card-kicker);
+  }
+  .pd-project__site:hover span {
+    text-decoration-color: currentColor;
+  }
+  .pd-project__site:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .pd-project__site:focus-visible {
+    outline: 2px solid var(--card-kicker);
+    outline-offset: 2px;
   }
 
   @media (max-width: 640px) {
@@ -2497,16 +2587,25 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     cursor: pointer;
     transition:
       background-color 0.3s ease,
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
       opacity 0.3s ease;
   }
+  /* The button stays put (a moving button can slip out from under the
+     pointer and flicker); its chevron nudges the way it points instead. */
   .pd-stack__nav button:hover {
     background: rgb(var(--rgb-brand-green));
-    transform: translateY(-2px);
   }
   .pd-stack__nav svg {
     width: 20px;
     height: 20px;
+  }
+  .pd-stack__nav button > svg:not(.pd-stack__ring) {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pd-stack__nav button:first-child:hover > svg:not(.pd-stack__ring) {
+    transform: translateY(-2px);
+  }
+  .pd-stack__nav button:last-child:hover > svg:not(.pd-stack__ring) {
+    transform: translateY(2px);
   }
   /* Autoplay countdown drawn around the next button. */
   .pd-stack__nav .pd-stack__ring {
@@ -2599,7 +2698,6 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
       0 1px 2px rgb(var(--rgb-brand-dark) / 0.04),
       0 18px 40px -32px rgb(var(--rgb-brand-dark) / 0.45);
     transition:
-      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
       border-color 0.4s ease,
       box-shadow 0.5s ease;
   }
@@ -2637,8 +2735,9 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
   }
+  /* Elevation comes from the deeper shadow, the glow and the cursor ring, not
+     from a lift: a moving card flickers under a pointer resting on its edge. */
   .pd-review:not(.pd-review--skeleton):hover {
-    transform: translateY(-4px);
     box-shadow:
       0 1px 2px rgb(var(--rgb-brand-dark) / 0.05),
       0 30px 54px -34px rgb(var(--rgb-brand-dark) / 0.55);
@@ -2831,13 +2930,17 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
 }
 
 /* ---------- Footer: dark, CTA card with spotlight, link columns ---------- */
+/* Status-dot ripple: transform + opacity only, so it stays on the compositor
+   (it used to animate box-shadow and repaint on every frame, forever). */
 @keyframes pd-status-ping {
   0% {
-    box-shadow: 0 0 0 0 rgb(var(--rgb-brand-light) / 0.6);
+    opacity: 0.6;
+    transform: none;
   }
   80%,
   100% {
-    box-shadow: 0 0 0 8px rgb(var(--rgb-brand-light) / 0);
+    opacity: 0;
+    transform: scale(3);
   }
 }
 
@@ -3018,10 +3121,19 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     font-weight: 600;
   }
   .pd-footer__status-dot {
+    position: relative;
     width: 8px;
     height: 8px;
     border-radius: 999px;
     background: rgb(var(--rgb-brand-light));
+  }
+  .pd-footer__status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    opacity: 0;
     animation: pd-status-ping 2s ease-out infinite;
   }
 
@@ -3068,6 +3180,10 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     color: rgb(var(--rgb-brand-light));
     opacity: 0;
     transform: translate(-3px, 3px);
+    /* The hidden arrow sits outside the label; without this it would widen
+       the link's hover area invisibly and, as it slides in, flicker the hover
+       for a pointer resting where it used to be. */
+    pointer-events: none;
     transition:
       opacity 0.3s ease,
       transform 0.3s ease;
@@ -3118,16 +3234,20 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     color: rgb(var(--rgb-white));
     transition:
       background-color 0.3s ease,
-      border-color 0.3s ease,
-      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      border-color 0.3s ease;
   }
   .pd-footer__top svg {
     width: 18px;
     height: 18px;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  /* The circle stays still (so it cannot slip out from under the pointer);
+     the arrow inside rises instead. */
   .pd-footer__top:hover {
     border-color: rgb(var(--rgb-brand-green));
     background: rgb(var(--rgb-brand-green));
+  }
+  .pd-footer__top:hover svg {
     transform: translateY(-3px);
   }
   /* Leave room for the fixed mobile quick-navigation dock. */
@@ -3197,12 +3317,20 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     opacity: 1;
   }
 }
+/* Halo ripple around the hub: a glowing outline that grows about 16px on each
+   side and fades. Transform + opacity only (it used to animate box-shadow and
+   repaint every frame). */
 @keyframes pd-hub-pulse {
-  from {
-    box-shadow: 0 0 0 0 rgb(var(--rgb-brand-light) / 0.55);
+  0% {
+    opacity: 0;
+    transform: none;
   }
-  to {
-    box-shadow: 0 0 0 16px rgb(var(--rgb-brand-light) / 0);
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.21, 1.67);
   }
 }
 @keyframes pd-ring {
@@ -3340,13 +3468,8 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     opacity: 0.75;
   }
 
-  /* Parallax: elements with --depth drift with the pointer. */
-  .pd-float,
-  .pd-flow {
-    translate: calc(var(--px) * var(--depth, 0) * 1px)
-      calc(var(--py) * var(--depth, 0) * 1px);
-    transition: translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
+  /* Parallax: elements with --depth drift with the pointer. HeroStage
+     (HeroInteractive.tsx) eases them and sets `translate` inline. */
 
   /* Floating side cards */
   .pd-float {
@@ -3646,14 +3769,13 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     border-radius: 12px;
     background: rgb(var(--rgb-white));
     box-shadow: 0 10px 22px -12px rgb(var(--rgb-black) / 0.75);
-    transition:
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.35s ease;
+    transition: box-shadow 0.35s ease;
   }
   .pd-flow__tile img {
     width: 30px;
     height: 30px;
     object-fit: contain;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .pd-flow__tile.is-empty {
     border: 1px solid rgb(var(--rgb-white) / 0.08);
@@ -3672,9 +3794,13 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     animation: pd-tile-ping 7.2s ease-in-out calc(4s + var(--i) * 0.8s) infinite;
     pointer-events: none;
   }
+  /* The tile keeps its place (a lifting tile slips out from under a pointer
+     on its edge and flickers); it glows and its logo pops instead. */
   .pd-flow__tile:not(.is-empty):hover {
-    transform: translateY(-3px);
     box-shadow: 0 16px 28px -12px rgb(var(--rgb-brand-green) / 0.9);
+  }
+  .pd-flow__tile:not(.is-empty):hover img {
+    transform: translateY(-2px) scale(1.1);
   }
   .pd-flow__tile[data-label]::after,
   .pd-flow__node[data-label]::after {
@@ -3778,6 +3904,10 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
     position: absolute;
     inset: -1px;
     border-radius: inherit;
+    box-shadow:
+      0 0 0 1.5px rgb(var(--rgb-brand-light) / 0.55),
+      0 0 16px 3px rgb(var(--rgb-brand-light) / 0.4);
+    opacity: 0;
     animation: pd-hub-pulse 2.6s ease-out 3.4s infinite;
     pointer-events: none;
   }
@@ -4000,5 +4130,10 @@ body:has(.feedback-page) #feedback-grid [style*="opacity"] {
   .pd-float,
   .pd-flow {
     translate: none;
+  }
+  /* A parked travelling glow means nothing: hide it (its track starts above
+     the timeline, so a stopped glow would hang over the heading). */
+  .line-glow {
+    display: none;
   }
 }

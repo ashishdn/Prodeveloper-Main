@@ -1,0 +1,53 @@
+/**
+ * Written case study content for the project pages (/project-showcase/<slug>).
+ *
+ * Every project already gets a full case study page built from its WordPress
+ * data (name, screenshot, platform, features, industry and live link). Add an
+ * entry here only when you want to tell the story of a project in your own
+ * words. Each block is optional and is shown only when you fill it in, so you
+ * can start with just an overview and add the rest later.
+ *
+ * The key is the project's slug: the last part of its page address, e.g.
+ *   /project-showcase/olivers-travels-luxury-villas-house-rentals
+ *                     └──────────────── slug ──────────────────┘
+ *
+ * Please only write what is true for that client (real goals, real work, real
+ * results). Example:
+ *
+ *   "olivers-travels-luxury-villas-house-rentals": {
+ *     overview: "What the client does and what the website needed to do.",
+ *     challenge: "The main problem or goal at the start of the project.",
+ *     solution: "What you built and how you approached it.",
+ *     results: [
+ *       "A short, factual outcome per line.",
+ *       "Another outcome.",
+ *     ],
+ *     gallery: [
+ *       // Extra screenshots: files in /public (e.g. "/assets/case-studies/oliver-1.webp")
+ *       // or images uploaded to https://prodeveloper2.com/wp-content/uploads/...
+ *       "/assets/case-studies/oliver-1.webp",
+ *     ],
+ *   },
+ */
+
+export type CaseStudyContent = {
+  /** A short introduction to the client and the project. */
+  overview?: string;
+  /** The problem or goal the project started from. */
+  challenge?: string;
+  /** What was built and how. */
+  solution?: string;
+  /** Factual outcomes, one per line. */
+  results?: string[];
+  /** Extra screenshots: paths in /public or prodeveloper2.com upload URLs. */
+  gallery?: string[];
+};
+
+export const caseStudies: Record<string, CaseStudyContent> = {
+  // Add entries here, keyed by project slug (see the example above).
+};
+
+/** The written content for one project, or undefined when there is none. */
+export function getCaseStudyContent(slug: string): CaseStudyContent | undefined {
+  return Object.prototype.hasOwnProperty.call(caseStudies, slug) ? caseStudies[slug] : undefined;
+}

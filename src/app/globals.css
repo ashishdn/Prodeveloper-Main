@@ -3,6 +3,16 @@
 @import "./brand.css";
 @import "./source-interactions.css";
 @import "./source-animations.css";
+@import "../styles/sections/shared.css";
+@import "../styles/sections/mission.css";
+@import "../styles/sections/process.css";
+@import "../styles/sections/about.css";
+@import "../styles/sections/tech.css";
+@import "../styles/sections/faq.css";
+@import "../styles/sections/contact.css";
+@import "../styles/sections/reviews.css";
+@import "../styles/sections/case-study.css";
+@import "../styles/sections/smooth.css";
 @import "lenis/dist/lenis.css";
 
 /* This rule follows the utilities in the supplied page's footer styles. */
@@ -10,9 +20,9 @@
   height: 70px;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+/* No `scroll-behavior: smooth` on <html>: Next.js 16 would then glide to the
+   top on every route change. In-page anchors are smoothed in JS instead
+   (components/SmoothScroll.tsx), with the header offset from smooth.css. */
 body {
   margin: 0;
   background: rgb(var(--rgb-gray-50));
@@ -30,9 +40,12 @@ input,
 summary {
   -webkit-tap-highlight-color: transparent;
 }
-:focus-visible {
-  outline: 2px solid rgb(var(--rgb-blue-700));
-  outline-offset: 3px;
+/* In the base layer so component focus styles (e.g. .pd-btn) can override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid rgb(var(--rgb-blue-700));
+    outline-offset: 3px;
+  }
 }
 ::selection {
   background: rgb(var(--rgb-brand-light));
@@ -55,9 +68,7 @@ summary {
   transform: none;
 }
 
-#main:has(.not-found-page) {
-  min-height: 0;
-}
+/* (404 page: #main min-height is reset by a <style> in app/not-found.tsx.) */
 
 summary::-webkit-details-marker {
   display: none;

@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Reviews stack, fixed-row version (src/components/home/ReviewStack.tsx).
+
+   Three rows that never move or resize: previous review (folded), current
+   review (open), next review (folded). Each row stacks every review's
+   version of its content in one grid cell (.pd-stack__layers) and only the
+   current one is visible, so changing reviews is a soft cross-fade in place.
+   The card styles themselves (.pd-quote...) live in app/brand.css.
+   ========================================================================== */
+
+@layer components {
+  .pd-stack--slots .pd-stack__item {
+    transition: none;
+  }
+
+  /* ---------- Cross-fading layers ---------- */
+  .pd-stack__layers {
+    display: grid;
+    min-width: 0;
+  }
+  .pd-stack__layer {
+    grid-area: 1 / 1;
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    /* Outgoing: fade, then drop out of the accessibility/hit-testing tree. */
+    transition:
+      opacity 0.4s ease,
+      visibility 0s linear 0.4s;
+  }
+  .pd-stack__layer[data-on] {
+    opacity: 1;
+    visibility: visible;
+    /* Incoming: starts a beat later, so the two never sit fully on top of
+       each other at half strength. */
+    transition:
+      opacity 0.55s ease 0.12s,
+      visibility 0s;
+  }
+
+  /* Folded rows: name + rating across the whole head. */
+  .pd-stack__layers--head {
+    grid-column: 1 / -1;
+  }
+  .pd-stack__layers--head > .pd-stack__layer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+  }
+  .pd-stack--slots .pd-stack__layers--head .pd-quote__person {
+    grid-area: 1 / 1;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Open row: static brand bar, the rating cross-fades on the right. */
+  .pd-stack__layers--rating {
+    grid-area: 1 / 2;
+  }
+  .pd-stack__layers--rating > .pd-stack__layer {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .pd-stack__layers--rating .pd-quote__rating {
+    grid-area: auto;
+  }
+
+  /* Open row: the quote and author fill the panel; every review shares the
+     cell, so the panel is always as tall as the longest review. */
+  .pd-stack--slots .pd-quote__panel {
+    min-height: 0;
+  }
+  .pd-stack__layers--panel {
+    flex: 1;
+  }
+  .pd-stack__layers--panel > .pd-stack__layer {
+    display: flex;
+  }
+  .pd-stack__slide {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 26px;
+    min-width: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pd-stack__layer,
+    .pd-stack__layer[data-on] {
+      transition: none;
+    }
+  }
+}

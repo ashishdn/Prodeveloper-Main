@@ -1,0 +1,818 @@
+/* ==========================================================================
+   About me + stats (src/components/home/AboutSection.tsx)
+   Dark section between the white Testimonials and the white Tech Stack.
+
+   Desktop: portrait left, copy right (vertically centred on each other),
+   four stat cards across the full width below. Below 1024px everything
+   stacks: heading, portrait, copy, stats.
+
+   Hover never moves the hovered element: cards and the portrait only change
+   colour, border, shadow and glow; the photo zooms inside its clipped frame.
+   ========================================================================== */
+
+/* Ripple on a copy of the dot: only transform and opacity, so no repaints. */
+@keyframes pd-about-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+@layer components {
+  /* ---------- Layout ---------- */
+  .pd-about__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "heading"
+      "portrait"
+      "body";
+    row-gap: 56px;
+  }
+  .pd-about__heading {
+    grid-area: heading;
+  }
+  .pd-about__portrait {
+    grid-area: portrait;
+  }
+  .pd-about__body {
+    grid-area: body;
+    container-type: inline-size;
+  }
+
+  @media (min-width: 1024px) {
+    /* The empty 1fr rows share any spare height, so the copy sits centred
+       next to the portrait whichever of the two is taller. */
+    .pd-about__layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      grid-template-rows: 1fr auto auto 1fr;
+      grid-template-areas:
+        "portrait ."
+        "portrait heading"
+        "portrait body"
+        "portrait .";
+      column-gap: clamp(56px, 7vw, 112px);
+      row-gap: 0;
+    }
+    .pd-about__body {
+      margin-top: 26px;
+    }
+  }
+
+  /* Stacked layout: centred heading and copy under/over a centred portrait. */
+  @media (max-width: 1023px) {
+    .pd-about__heading .pd-heading {
+      align-items: center;
+      margin-inline: auto;
+      text-align: center;
+    }
+    .pd-about__body {
+      width: 100%;
+      max-width: 640px;
+      margin-inline: auto;
+      text-align: center;
+    }
+    .pd-about__actions {
+      justify-content: center;
+    }
+    /* Rule above the motto, so a wrapped motto stays centred under it. */
+    .pd-about__motto {
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pd-about__point {
+      text-align: left;
+    }
+  }
+
+  /* ---------- Portrait ---------- */
+  .pd-about__portrait {
+    position: relative;
+    justify-self: center;
+    align-self: center;
+    width: 100%;
+    max-width: 440px;
+  }
+  @media (min-width: 1024px) {
+    .pd-about__portrait {
+      max-width: none;
+    }
+  }
+  .pd-about__aura {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* Brand-green halo: makes the neon circle in the photo feel lit from behind. */
+  .pd-about__glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 132%;
+    height: 116%;
+    translate: -50% -50%;
+    border-radius: 999px;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--rgb-brand-glow) / 0.6),
+      rgb(var(--rgb-brand-green) / 0.2) 55%,
+      transparent
+    );
+    opacity: 0.8;
+    transition: opacity 0.6s ease;
+  }
+  .pd-about__orbits {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 180%;
+    height: auto;
+    translate: -50% -50%;
+    overflow: visible;
+    -webkit-mask-image: radial-gradient(closest-side, black 72%, transparent);
+    mask-image: radial-gradient(closest-side, black 72%, transparent);
+  }
+  .pd-about__orbits circle {
+    fill: none;
+    stroke: rgb(var(--rgb-white) / 0.07);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .pd-about__orbits .is-dashed {
+    stroke: rgb(var(--rgb-brand-light) / 0.3);
+    stroke-dasharray: 3 8;
+  }
+  .pd-about__orbits .is-planet {
+    fill: rgb(var(--rgb-brand-light));
+    stroke: rgb(var(--rgb-brand-light) / 0.25);
+    stroke-width: 8;
+  }
+  .pd-about__dots {
+    position: absolute;
+    left: -36px;
+    top: -36px;
+    width: 156px;
+    height: 156px;
+    background-image: radial-gradient(
+      rgb(var(--rgb-brand-light) / 0.42) 1.2px,
+      transparent 1.7px
+    );
+    background-size: 13px 13px;
+    -webkit-mask-image: radial-gradient(circle at 0 0, black 20%, transparent 72%);
+    mask-image: radial-gradient(circle at 0 0, black 20%, transparent 72%);
+  }
+
+  .pd-about__frame {
+    position: relative;
+    padding: 10px;
+    border-radius: 30px;
+    background: linear-gradient(
+      160deg,
+      rgb(var(--rgb-white) / 0.11),
+      rgb(var(--rgb-white) / 0.03) 45%,
+      rgb(var(--rgb-brand-green) / 0.1)
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(var(--rgb-white) / 0.1),
+      0 50px 90px -50px rgb(var(--rgb-black) / 0.9),
+      0 0 90px -18px rgb(var(--rgb-brand-glow) / 0.5);
+    transition: box-shadow 0.6s ease;
+  }
+  /* Gradient hairline: brand-light at the top left, brand-green at the bottom right. */
+  .pd-about__frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      150deg,
+      rgb(var(--rgb-brand-light) / 0.8),
+      rgb(var(--rgb-white) / 0.1) 32%,
+      rgb(var(--rgb-white) / 0.05) 62%,
+      rgb(var(--rgb-brand-green) / 0.7)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0.75;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  /* The background is what shows while the photo loads: a soft green glow
+     roughly where the circle in the photo sits, instead of a flat dark box. */
+  .pd-about__photo {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: 21px;
+    background:
+      radial-gradient(
+        circle at 46% 46%,
+        rgb(var(--rgb-brand-glow) / 0.55),
+        transparent 38%
+      ),
+      radial-gradient(
+        120% 55% at 50% 0%,
+        rgb(var(--rgb-brand-green) / 0.22),
+        transparent 70%
+      ),
+      rgb(var(--rgb-brand-deepest));
+  }
+  .pd-about__photo img {
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* Soft shade at the foot of the photo and an inner hairline. */
+  .pd-about__photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: linear-gradient(
+      180deg,
+      transparent 60%,
+      rgb(var(--rgb-brand-deepest) / 0.45)
+    );
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-white) / 0.08);
+    pointer-events: none;
+  }
+  .pd-about__portrait:hover .pd-about__glow {
+    opacity: 1;
+  }
+  .pd-about__portrait:hover .pd-about__frame {
+    box-shadow:
+      inset 0 1px 0 rgb(var(--rgb-white) / 0.12),
+      0 50px 90px -50px rgb(var(--rgb-black) / 0.9),
+      0 0 110px -14px rgb(var(--rgb-brand-glow) / 0.72);
+  }
+  .pd-about__portrait:hover .pd-about__frame::before {
+    opacity: 1;
+  }
+  .pd-about__portrait:hover .pd-about__photo img {
+    transform: scale(1.035);
+  }
+
+  /* Floating glass badges */
+  .pd-about__badge {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    border: 1px solid rgb(var(--rgb-white) / 0.14);
+    background: linear-gradient(
+      180deg,
+      rgb(var(--rgb-brand-deepest) / 0.9),
+      rgb(var(--rgb-brand-deepest) / 0.82)
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(var(--rgb-white) / 0.08),
+      0 24px 44px -22px rgb(var(--rgb-black) / 0.9);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    color: rgb(var(--rgb-white));
+    font-family: var(--font-body);
+    white-space: nowrap;
+  }
+  .pd-about__badge--rating {
+    top: 6%;
+    right: -36px;
+    gap: 12px;
+    padding: 10px 18px 10px 10px;
+    border-radius: 18px;
+  }
+  .pd-about__score {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex: none;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(
+      140deg,
+      rgb(var(--rgb-brand-green)),
+      rgb(var(--rgb-brand-hover))
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(var(--rgb-white) / 0.25),
+      0 10px 22px -10px rgb(var(--rgb-brand-green) / 0.9);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .pd-about__badge-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pd-about__badge-text .pd-stars {
+    gap: 2px;
+  }
+  .pd-about__badge-text .pd-stars svg {
+    width: 14px;
+    height: 14px;
+  }
+  .pd-about__badge-label {
+    color: rgb(var(--rgb-white) / 0.72);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .pd-about__badge--status {
+    bottom: 10%;
+    left: -32px;
+    gap: 10px;
+    padding: 11px 18px 11px 15px;
+    border-color: rgb(var(--rgb-brand-green) / 0.4);
+    border-radius: 999px;
+    color: rgb(var(--rgb-brand-light));
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .pd-about__status-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 999px;
+    position: relative;
+    background: rgb(var(--rgb-brand-light));
+  }
+  .pd-about__status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: pd-about-ping 2s ease-out infinite;
+  }
+  .pd-about:not([data-inview]) .pd-about__status-dot::after {
+    animation-play-state: paused;
+  }
+  /* Below 1400px the container is only 24px from the screen edge, so the
+     left badge pokes out less to stay fully on screen. */
+  @media (min-width: 1024px) and (max-width: 1399px) {
+    .pd-about__badge--status {
+      left: -14px;
+    }
+  }
+
+  /* ---------- Copy ---------- */
+  .pd-about__copy p {
+    margin: 0;
+    color: rgb(var(--rgb-white) / 0.66);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+  .pd-about__copy p + p {
+    margin-top: 14px;
+  }
+  .pd-about__copy .pd-about__lead {
+    color: rgb(var(--rgb-white) / 0.8);
+  }
+  .pd-about__copy strong {
+    color: rgb(var(--rgb-white));
+    font-weight: 700;
+  }
+
+  /* Signature line: the motto after a short gradient rule. */
+  .pd-about__motto {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0 0;
+    color: rgb(var(--rgb-white) / 0.92);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .pd-about__motto::before {
+    content: "";
+    width: 34px;
+    height: 2px;
+    flex: none;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      rgb(var(--rgb-brand-green)),
+      rgb(var(--rgb-brand-light))
+    );
+  }
+  .pd-about__motto em {
+    color: rgb(var(--rgb-brand-light));
+    font-style: normal;
+  }
+  /* A narrow screen breaks the motto between its two halves, never inside one. */
+  .pd-about__motto-part {
+    white-space: nowrap;
+  }
+
+  /* Strengths checklist */
+  .pd-about__points {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @container (min-width: 520px) {
+    .pd-about__points {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pd-about__point {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 14px 10px 10px;
+    border: 1px solid rgb(var(--rgb-white) / 0.08);
+    border-radius: 16px;
+    background: rgb(var(--rgb-white) / 0.035);
+    color: rgb(var(--rgb-white) / 0.88);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    transition:
+      border-color 0.35s ease,
+      background-color 0.35s ease;
+  }
+  .pd-about__check {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    place-items: center;
+    border-radius: 10px;
+    background: rgb(var(--rgb-brand-green) / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-brand-green) / 0.32);
+    color: rgb(var(--rgb-brand-light));
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+  .pd-about__check svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.6;
+  }
+  .pd-about__point:hover {
+    border-color: rgb(var(--rgb-brand-green) / 0.4);
+    background: rgb(var(--rgb-brand-green) / 0.08);
+  }
+  .pd-about__point:hover .pd-about__check {
+    background: rgb(var(--rgb-brand-green));
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-white) / 0.18);
+    color: rgb(var(--rgb-white));
+  }
+
+  .pd-about__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 34px;
+  }
+
+  /* ---------- Stats ----------
+     Two columns on phones, four from 768px. Cards stack icon / number /
+     label; from 1024px the number sits left with the icon in the top right
+     corner (which has a faint green glow) and the label runs under both. */
+  .pd-about__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 64px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .pd-about__stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 80px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pd-about__stats {
+      gap: 20px;
+      margin-top: 96px;
+    }
+  }
+
+  .pd-about__stat {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "icon"
+      "value"
+      "label";
+    /* Rows pack to the top, so a card stretched to the height of a neighbour
+       with a two-line label keeps its number level with the neighbour's. */
+    align-content: start;
+    align-items: start;
+    justify-items: start;
+    column-gap: 16px;
+    padding: 20px 18px;
+    border: 1px solid rgb(var(--rgb-white) / 0.09);
+    border-radius: 20px;
+    background:
+      radial-gradient(
+        240px 170px at 100% 0%,
+        rgb(var(--rgb-brand-green) / 0.13),
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(var(--rgb-white) / 0.065),
+        rgb(var(--rgb-white) / 0.025)
+      );
+    box-shadow:
+      inset 0 1px 0 rgb(var(--rgb-white) / 0.06),
+      0 30px 60px -44px rgb(var(--rgb-black) / 0.8);
+    transition:
+      border-color 0.4s ease,
+      box-shadow 0.5s ease;
+  }
+  /* Cursor spotlight: a soft fill plus a 1px ring that lights up near the
+     pointer (--mx / --my come from trackSpotlight). */
+  .pd-about__stat::before,
+  .pd-about__stat::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .pd-about__stat::before {
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-green) / 0.16),
+      transparent 65%
+    );
+  }
+  .pd-about__stat::after {
+    inset: -1px;
+    padding: 1px;
+    background: radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-light) / 0.85),
+      transparent 65%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  .pd-about__stat:hover {
+    border-color: rgb(var(--rgb-brand-green) / 0.35);
+    box-shadow:
+      inset 0 1px 0 rgb(var(--rgb-white) / 0.08),
+      0 36px 70px -40px rgb(var(--rgb-black) / 0.9);
+  }
+  .pd-about__stat:hover::before,
+  .pd-about__stat:hover::after {
+    opacity: 1;
+  }
+
+  .pd-about__stat-icon {
+    position: relative;
+    grid-area: icon;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    place-items: center;
+    border-radius: 12px;
+    background: rgb(var(--rgb-brand-green) / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-brand-green) / 0.28);
+    color: rgb(var(--rgb-brand-light));
+    transition:
+      background-color 0.4s ease,
+      box-shadow 0.4s ease,
+      color 0.4s ease;
+  }
+  .pd-about__stat-icon > svg:last-child {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pd-about__stat:hover .pd-about__stat-icon {
+    background: rgb(var(--rgb-brand-green));
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--rgb-white) / 0.2),
+      0 12px 24px -10px rgb(var(--rgb-brand-green) / 0.8);
+    color: rgb(var(--rgb-white));
+  }
+  .pd-about__stat:hover .pd-about__stat-icon > svg:last-child {
+    transform: scale(1.08) rotate(-6deg);
+  }
+
+  /* 99%: a progress ring instead of a tile (two classes so the size steps
+     further down cannot square it off). */
+  .pd-about__stat-icon.pd-about__stat-icon--ring {
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+  }
+  .pd-about__stat-icon--ring > svg:last-child {
+    width: 17px;
+    height: 17px;
+  }
+  .pd-about__stat:hover .pd-about__stat-icon.pd-about__stat-icon--ring {
+    background: rgb(var(--rgb-brand-green) / 0.2);
+    box-shadow: none;
+  }
+  .pd-about__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+    overflow: visible;
+  }
+  .pd-about__ring circle {
+    fill: none;
+    stroke-width: 3;
+  }
+  .pd-about__ring-track {
+    stroke: rgb(var(--rgb-white) / 0.1);
+  }
+  .pd-about__ring-arc {
+    stroke: rgb(var(--rgb-brand-light));
+    stroke-dasharray: 1;
+    stroke-linecap: round;
+  }
+
+  .pd-about__stat-value {
+    grid-area: value;
+    display: flex;
+    align-items: baseline;
+    margin: 22px 0 0;
+    color: rgb(var(--rgb-white));
+    font-family: var(--font-body);
+    font-size: clamp(2.25rem, 1.9rem + 1.2vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pd-about__figure {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  /* Sizer and live number share one grid cell: the box always has the
+     final number's width, and the count grows leftwards from the suffix. */
+  .pd-about__num {
+    display: inline-grid;
+  }
+  .pd-about__num > span {
+    grid-area: 1 / 1;
+  }
+  .pd-about__num-sizer {
+    visibility: hidden;
+  }
+  .pd-about__num-live {
+    justify-self: end;
+  }
+  .pd-about__suffix {
+    margin-left: 0.04em;
+    color: rgb(var(--rgb-brand-light));
+  }
+  .pd-about__stat-label {
+    grid-area: label;
+    margin: 9px 0 0;
+    color: rgb(var(--rgb-white) / 0.64);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  @media (min-width: 768px) {
+    .pd-about__stat {
+      padding: 22px 20px;
+      border-radius: 22px;
+    }
+  }
+  @media (min-width: 1024px) {
+    /* The label runs under the icon too, so it stays on one line. */
+    .pd-about__stat {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "value icon"
+        "label label";
+      padding: 28px 24px 26px 28px;
+      border-radius: 24px;
+    }
+    .pd-about__stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+    }
+    .pd-about__stat-icon > svg:last-child {
+      width: 22px;
+      height: 22px;
+    }
+    .pd-about__stat-icon--ring > svg:last-child {
+      width: 19px;
+      height: 19px;
+    }
+    .pd-about__stat-value {
+      margin-top: 0;
+    }
+    .pd-about__stat-label {
+      margin-top: 12px;
+      font-size: 15px;
+    }
+  }
+
+  /* ---------- Small screens ---------- */
+  /* Phones: the badges straddle the frame's top and bottom edges instead of
+     its sides, so they stay clear of his face and inside the screen. */
+  @media (max-width: 639px) {
+    .pd-about__layout {
+      row-gap: 56px;
+    }
+    .pd-about__copy p {
+      font-size: 16px;
+    }
+    .pd-about__badge--rating {
+      top: -22px;
+      right: 14px;
+      gap: 10px;
+      padding: 7px 14px 7px 7px;
+      border-radius: 16px;
+    }
+    .pd-about__score {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      font-size: 15px;
+    }
+    .pd-about__badge-label {
+      font-size: 11.5px;
+    }
+    .pd-about__badge--status {
+      bottom: -19px;
+      left: 14px;
+      padding: 9px 15px 9px 13px;
+      font-size: 12.5px;
+    }
+    .pd-about__dots {
+      left: -18px;
+      top: -18px;
+    }
+    .pd-about__actions {
+      flex-direction: column;
+      align-items: stretch;
+      max-width: 320px;
+      margin-inline: auto;
+    }
+    .pd-about__stats {
+      margin-top: 56px;
+    }
+    .pd-about__stat {
+      padding: 18px 16px;
+    }
+    .pd-about__stat-label {
+      font-size: 13.5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pd-about__status-dot::after {
+      animation: none;
+      opacity: 0;
+    }
+    .pd-about__portrait:hover .pd-about__photo img {
+      transform: none;
+    }
+  }
+}

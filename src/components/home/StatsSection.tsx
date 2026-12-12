@@ -65,7 +65,11 @@ export default function StatsSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6" id="bento-grid">
-          <div className="md:col-span-4 group relative bg-white/5 border border-white/10 rounded-[2.5rem] p-10 overflow-hidden transition-all duration-500 hover:border-brand-green/60 hover:-translate-y-3 hover:shadow-[0_20px_40px_rgb(var(--rgb-black)/0.3)] wow animate__animated animate__fadeInUp">
+          {/* The bento cards rise on hover. pd-lift-guard keeps a pointer resting
+              on a card's bottom edge from flickering it, which only works when
+              the card itself does not clip overflow, so each oversized
+              decoration is clipped by its own layer instead. */}
+          <div className="md:col-span-4 pd-lift-guard group relative bg-white/5 border border-white/10 rounded-[2.5rem] p-10 transition-all duration-500 hover:border-brand-green/60 hover:-translate-y-3 hover:shadow-[0_20px_40px_rgb(var(--rgb-black)/0.3)] wow animate__animated animate__fadeInUp">
             <div className="relative z-10">
               <h3 className="text-6xl font-black text-white mb-2 tracking-tighter group-hover:text-brand-green transition-colors">
                 <span className="counter" data-target="260">
@@ -79,13 +83,15 @@ export default function StatsSection() {
               </p>
             </div>
 
-            <div className="absolute -bottom-4 -right-4 text-white/5 text-8xl font-black italic group-hover:text-brand-green/10 group-hover:scale-110 transition-all duration-700">
-              {"TRUST"}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
+              <div className="absolute -bottom-4 -right-4 text-white/5 text-8xl font-black italic group-hover:text-brand-green/10 group-hover:scale-110 transition-all duration-700">
+                {"TRUST"}
+              </div>
             </div>
           </div>
 
           <div
-            className="md:col-span-4 group relative bg-white/5 border border-white/10 rounded-[2.5rem] p-10 overflow-hidden transition-all duration-500 hover:border-brand-green/60 hover:-translate-y-3 hover:shadow-[0_20px_40px_rgb(var(--rgb-black)/0.3)] wow animate__animated animate__fadeInUp"
+            className="md:col-span-4 pd-lift-guard group relative bg-white/5 border border-white/10 rounded-[2.5rem] p-10 transition-all duration-500 hover:border-brand-green/60 hover:-translate-y-3 hover:shadow-[0_20px_40px_rgb(var(--rgb-black)/0.3)] wow animate__animated animate__fadeInUp"
             data-wow-delay="0.2s"
           >
             <h3 className="text-6xl font-black text-white mb-2 tracking-tighter group-hover:text-brand-green transition-colors">
@@ -111,7 +117,7 @@ export default function StatsSection() {
           </div>
 
           <div
-            className="md:col-span-4 group relative bg-brand-green rounded-[2.5rem] p-10 overflow-hidden transition-all duration-500 hover:shadow-[0_30px_60px_rgb(var(--rgb-brand-green)/0.4)] hover:-translate-y-3 wow animate__animated animate__fadeInUp"
+            className="md:col-span-4 pd-lift-guard group relative bg-brand-green rounded-[2.5rem] p-10 transition-all duration-500 hover:shadow-[0_30px_60px_rgb(var(--rgb-brand-green)/0.4)] hover:-translate-y-3 wow animate__animated animate__fadeInUp"
             data-wow-delay="0.4s"
           >
             <div className="relative z-10 h-full flex flex-col justify-between">
@@ -145,7 +151,9 @@ export default function StatsSection() {
               </div>
             </div>
 
-            <div className="absolute -top-10 -right-10 w-40 h-40 border-20 border-white/10 rounded-full group-hover:scale-150 transition-transform duration-1000"></div>
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
+              <div className="absolute -top-10 -right-10 w-40 h-40 border-20 border-white/10 rounded-full group-hover:scale-150 transition-transform duration-1000"></div>
+            </div>
           </div>
 
           <div

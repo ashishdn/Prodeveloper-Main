@@ -1,0 +1,56 @@
+/* Smooth scrolling and site-wide hover fixes.
+   Lenis is set up in components/SmoothScroll.tsx (helpers in lib/smooth-scroll.ts).
+   These rules stay outside @layer on purpose: the focus rule has to beat the
+   unlayered global :focus-visible outline in globals.css / brand.css. */
+
+/* Anchor clearance for the floating header. From 1024px the header is fixed
+   and, once the page has scrolled, its bar ends 74px below the top of the
+   viewport (10px gap + 64px bar), so anchor targets land right under it.
+   Below 1024px the header scrolls away with the page and needs no clearance.
+   Used by native anchors, focus scrolling, Next.js hash links and the JS
+   smooth-scroll helper alike. */
+html {
+  scroll-padding-top: var(--pd-anchor-offset, 0px);
+}
+@media (min-width: 1024px) {
+  html {
+    --pd-anchor-offset: 74px;
+  }
+}
+
+/* lenis.css gives html.lenis and its body height: auto, which turns the
+   body's min-h-full (100% of html) into nothing. Keep the body at least one
+   viewport tall so a short page still has its footer at the bottom. */
+html.lenis body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* A section focused after an anchor jump (tabindex="-1", so keyboard and
+   screen-reader users continue from there) is not a control: no focus ring
+   drawn around the whole section. */
+[data-scroll-focus]:focus {
+  outline: none;
+}
+
+/* Hover-lift hit guard, for cards that rise on hover (hover:-translate-y-*).
+   The lifted card uncovers the strip it used to sit on; a pointer resting
+   there un-hovers it, the card drops back under the pointer, re-hovers and
+   rises again: a visible flicker. While hovered, this invisible ledge hangs
+   under the card and keeps the pointer on it. The card must be positioned,
+   leave ::after free and not clip overflow (clip decorations in an inner
+   layer instead). --pd-lift-guard must be at least the lift distance.
+   Touch has no hover tracking, so the ledge is only added for real hovers;
+   that also keeps it from catching taps meant for the card below. */
+.pd-lift-guard::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 0;
+}
+@media (hover: hover) {
+  .pd-lift-guard:hover::after {
+    height: var(--pd-lift-guard, 16px);
+  }
+}

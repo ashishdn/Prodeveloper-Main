@@ -262,14 +262,21 @@ export function SiteHeader() {
   }, [megaOpen]);
 
   useEffect(() => {
-    const update = () =>
-      setHeaderState(
+    // Runs on every scroll event: only touch React state when the value
+    // actually changes, so scrolling never re-renders the header (and its
+    // mega menu) frame after frame.
+    let last: string | null = null;
+    const update = () => {
+      const next =
         window.innerWidth >= 1024
           ? window.scrollY > 50
             ? "pd_sticky"
             : "is-top"
-          : "",
-      );
+          : "";
+      if (next === last) return;
+      last = next;
+      setHeaderState(next);
+    };
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -435,7 +442,7 @@ export function SiteHeader() {
                 aria-label="Close menu"
                 onClick={close}
               >
-                ×
+                <span aria-hidden="true">×</span>
               </button>
             </div>
             <nav className="pd_side_nav" aria-label="Mobile navigation">

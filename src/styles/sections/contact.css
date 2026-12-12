@@ -1,0 +1,1320 @@
+/* ==========================================================================
+   Contact (src/components/home/ContactSection.tsx + src/components/home/contact/*)
+
+   The last home section: dark surface, then straight into the dark footer.
+   Large screens: intro, "what happens next" and trust facts on the left, the
+   glass form card on the right. Below 1024px one column: intro, trust facts,
+   form, steps (three across from 640px).
+
+   Joining the footer: the footer's own CTA card is hidden on this page (this
+   section replaces it), and the bottom of this section ends on the footer's
+   top colour (brand-deep) with the same green glow the footer starts with,
+   so there is no visible edge between the two.
+
+   Hover never moves or resizes the hovered element: only colours, borders,
+   shadows, glows, or a child (arrow, check mark) change.
+   ========================================================================== */
+
+@keyframes pd-contact-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+@keyframes pd-contact-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes pd-contact-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pd-contact-halo {
+  from {
+    opacity: 0.9;
+    scale: 0.75;
+  }
+  to {
+    opacity: 0;
+    scale: 1.45;
+  }
+}
+@keyframes pd-contact-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@layer components {
+  /* Footer join: see FOOTER_JOIN_CSS in ContactSection.tsx (a page-scoped
+     <style>, because body:has(#contact) would re-check the whole page's
+     styles on every DOM change and stutter scrolling). */
+
+  /* ---------- Surface ---------- */
+  .pd-surface.pd-contact {
+    --contact-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --contact-danger: color-mix(in srgb, rgb(var(--rgb-red-500)) 62%, rgb(var(--rgb-white)));
+    /* The footer's top glow (.pd-footer in brand.css: 1100 x 520px ellipse at
+       50% -8%) is centred 8% of the footer's height above its top edge, which
+       is inside this section. Drawing the same ellipse around the same point
+       makes both sides of the seam the same colour at every x. */
+    --contact-seam-glow: 93px;
+    background:
+      radial-gradient(
+        1100px 520px at 50% calc(100% - var(--contact-seam-glow)),
+        rgb(var(--rgb-brand-green) / 0.14),
+        transparent 62%
+      ),
+      radial-gradient(
+        900px 620px at 88% 16%,
+        rgb(var(--rgb-brand-green) / 0.15),
+        transparent 62%
+      ),
+      radial-gradient(
+        760px 460px at -6% -4%,
+        rgb(var(--rgb-brand-glow) / 0.13),
+        transparent 60%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(var(--rgb-brand-dark)),
+        rgb(var(--rgb-brand-deep))
+      );
+  }
+  /* 8% of the footer's height, which changes with its layout. */
+  @media (min-width: 768px) {
+    .pd-surface.pd-contact {
+      --contact-seam-glow: 65px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pd-surface.pd-contact {
+      --contact-seam-glow: 39px;
+    }
+  }
+
+  /* ---------- Layout ---------- */
+  /* Spacing comes from margins, not row-gap: the methods row is often empty
+     and must not leave a gap behind. */
+  .pd-contact__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "intro"
+      "trust"
+      "form"
+      "next"
+      "methods";
+  }
+  .pd-contact__intro {
+    grid-area: intro;
+  }
+  .pd-contact__trust {
+    grid-area: trust;
+  }
+  .pd-contact__form-col {
+    grid-area: form;
+  }
+  .pd-contact__next {
+    grid-area: next;
+  }
+  .pd-contact__methods {
+    container: pd-contact-methods / inline-size;
+    grid-area: methods;
+  }
+  @media (max-width: 1023px) {
+    .pd-contact__trust {
+      margin-top: 36px;
+    }
+    .pd-contact__form-col {
+      margin-top: 44px;
+    }
+    .pd-contact__next {
+      margin-top: 56px;
+    }
+    .pd-contact__methods {
+      margin-top: 40px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pd-contact__layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr);
+      grid-template-rows: auto auto auto auto 1fr;
+      grid-template-areas:
+        "intro form"
+        "next form"
+        "trust form"
+        "methods form"
+        ". form";
+      column-gap: clamp(48px, 5.5vw, 88px);
+    }
+    .pd-contact__next {
+      margin-top: 48px;
+    }
+    .pd-contact__trust {
+      margin-top: 44px;
+    }
+    .pd-contact__methods {
+      margin-top: 36px;
+    }
+  }
+
+  /* Small uppercase label with a fading rule ("What happens next"). */
+  .pd-contact__kicker {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    color: rgb(var(--rgb-white) / 0.55);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .pd-contact__kicker::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, rgb(var(--rgb-white) / 0.14), transparent);
+  }
+
+  /* ---------- What happens next ---------- */
+  .pd-contact__steps {
+    display: grid;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pd-contact__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 18px;
+    padding-bottom: 24px;
+  }
+  .pd-contact__step:last-child {
+    padding-bottom: 0;
+  }
+  /* Connector down to the next number. */
+  .pd-contact__step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 50px;
+    bottom: 8px;
+    left: 20.5px;
+    width: 1px;
+    background: linear-gradient(
+      180deg,
+      rgb(var(--rgb-brand-green) / 0.6),
+      rgb(var(--rgb-white) / 0.08)
+    );
+  }
+  .pd-contact__step-num {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid rgb(var(--rgb-white) / 0.14);
+    border-radius: 999px;
+    background-color: rgb(var(--rgb-brand-deepest) / 0.5);
+    color: rgb(var(--rgb-brand-light));
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    transition:
+      background-color 0.4s ease,
+      border-color 0.4s ease,
+      color 0.4s ease;
+  }
+  /* Step 1 is where the visitor is now. */
+  .pd-contact__step:first-child .pd-contact__step-num {
+    border-color: transparent;
+    background-image: linear-gradient(
+      140deg,
+      rgb(var(--rgb-brand-green)),
+      rgb(var(--rgb-brand-hover))
+    );
+    color: rgb(var(--rgb-white));
+    box-shadow:
+      0 0 0 6px rgb(var(--rgb-brand-green) / 0.14),
+      0 12px 24px -12px rgb(var(--rgb-brand-green));
+  }
+  .pd-contact__step:hover .pd-contact__step-num {
+    border-color: rgb(var(--rgb-brand-green) / 0.7);
+    background-color: rgb(var(--rgb-brand-green) / 0.22);
+    color: rgb(var(--rgb-white));
+  }
+  .pd-contact__step-body {
+    min-width: 0;
+    padding-top: 9px;
+  }
+  .pd-contact__step-title {
+    margin: 0;
+    color: rgb(var(--rgb-white));
+    font-family: var(--font-body);
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    transition: color 0.4s ease;
+  }
+  .pd-contact__step:hover .pd-contact__step-title {
+    color: rgb(var(--rgb-brand-light));
+  }
+  .pd-contact__step-text {
+    margin: 6px 0 0;
+    color: rgb(var(--rgb-white) / 0.62);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  /* Tablets: the three steps side by side, joined left to right. */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .pd-contact__steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 28px;
+    }
+    .pd-contact__step {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 16px;
+      padding-bottom: 0;
+    }
+    .pd-contact__step:not(:last-child)::before {
+      top: 20.5px;
+      right: -14px;
+      bottom: auto;
+      left: 58px;
+      width: auto;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        rgb(var(--rgb-brand-green) / 0.6),
+        rgb(var(--rgb-white) / 0.08)
+      );
+    }
+    .pd-contact__step-body {
+      padding-top: 0;
+    }
+  }
+
+  /* ---------- Trust facts ---------- */
+  .pd-contact__trust {
+    container: pd-contact-trust / inline-size;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    border: 1px solid rgb(var(--rgb-white) / 0.09);
+    border-radius: 20px;
+    background: linear-gradient(
+      180deg,
+      rgb(var(--rgb-white) / 0.06),
+      rgb(var(--rgb-white) / 0.02)
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(var(--rgb-white) / 0.06),
+      0 24px 50px -40px rgb(var(--rgb-black) / 0.8);
+    list-style: none;
+  }
+  .pd-contact__trust-item {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 14px;
+  }
+  .pd-contact__trust-item + .pd-contact__trust-item {
+    border-left: 1px solid rgb(var(--rgb-white) / 0.08);
+  }
+  .pd-contact__trust-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    place-items: center;
+    border-radius: 12px;
+    background: rgb(var(--rgb-brand-green) / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-brand-green) / 0.28);
+    color: rgb(var(--rgb-brand-light));
+  }
+  .pd-contact__trust-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  .pd-contact__trust-icon[data-star] {
+    background: color-mix(in srgb, #f5b301 13%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #f5b301 30%, transparent);
+    color: #f5b301;
+  }
+  .pd-contact__trust-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pd-contact__trust-value {
+    color: rgb(var(--rgb-white));
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .pd-contact__trust-label {
+    color: rgb(var(--rgb-white) / 0.58);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  /* Narrow strip: icon above the text, centred. */
+  @container pd-contact-trust (max-width: 479px) {
+    .pd-contact__trust-item {
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 8px 15px;
+      text-align: center;
+    }
+    .pd-contact__trust-text {
+      align-items: center;
+    }
+    .pd-contact__trust-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+    }
+    .pd-contact__trust-icon svg {
+      width: 17px;
+      height: 17px;
+    }
+    .pd-contact__trust-value {
+      font-size: 18px;
+    }
+    .pd-contact__trust-label {
+      font-size: 12.5px;
+    }
+  }
+
+  /* ---------- Other contact methods (only when filled in) ---------- */
+  .pd-contact__method-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Two columns; an email address (or a card left alone) takes a full row. */
+  @container pd-contact-methods (min-width: 460px) {
+    .pd-contact__method-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pd-contact__method-list > [data-wide] {
+      grid-column: 1 / -1;
+    }
+  }
+  /* Wide: all the cards on one row. */
+  @container pd-contact-methods (min-width: 760px) {
+    .pd-contact__method-list {
+      grid-template-columns: none;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+    }
+    .pd-contact__method-list > [data-wide] {
+      grid-column: auto;
+    }
+  }
+  .pd-contact__method {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    height: 100%;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid rgb(var(--rgb-white) / 0.09);
+    border-radius: 18px;
+    background: linear-gradient(
+      180deg,
+      rgb(var(--rgb-white) / 0.06),
+      rgb(var(--rgb-white) / 0.025)
+    );
+    color: rgb(var(--rgb-white));
+    text-decoration: none;
+    transition:
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+  .pd-contact__method::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-green) / 0.16),
+      transparent 65%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .pd-contact__method:hover {
+    border-color: rgb(var(--rgb-brand-green) / 0.45);
+    box-shadow: 0 24px 44px -30px rgb(var(--rgb-black) / 0.9);
+  }
+  .pd-contact__method:hover::before {
+    opacity: 1;
+  }
+  .pd-contact__method:focus-visible {
+    outline: 2px solid rgb(var(--rgb-brand-light)) !important;
+    outline-offset: 3px !important;
+  }
+  .pd-contact__method-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    place-items: center;
+    border-radius: 12px;
+    background: rgb(var(--rgb-brand-green) / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-brand-green) / 0.28);
+    color: rgb(var(--rgb-brand-light));
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
+  }
+  .pd-contact__method-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  .pd-contact__method[data-method="whatsapp"] .pd-contact__method-icon {
+    background: rgb(var(--rgb-whatsapp) / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(var(--rgb-whatsapp) / 0.35);
+    color: rgb(var(--rgb-whatsapp));
+  }
+  .pd-contact__method:hover .pd-contact__method-icon {
+    background: rgb(var(--rgb-brand-green));
+    color: rgb(var(--rgb-white));
+  }
+  .pd-contact__method[data-method="whatsapp"]:hover .pd-contact__method-icon {
+    background: rgb(var(--rgb-whatsapp));
+  }
+  .pd-contact__method-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .pd-contact__method-label {
+    color: rgb(var(--rgb-white) / 0.55);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  /* Wraps rather than cuts off: the visitor may want to read or copy it. */
+  .pd-contact__method-value {
+    color: rgb(var(--rgb-white));
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .pd-contact__method-go {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    margin-left: auto;
+    color: rgb(var(--rgb-white) / 0.45);
+    transition:
+      color 0.3s ease,
+      transform 0.45s var(--contact-ease);
+  }
+  .pd-contact__method:hover .pd-contact__method-go,
+  .pd-contact__method:focus-visible .pd-contact__method-go {
+    color: rgb(var(--rgb-brand-light));
+    transform: translate(2px, -2px);
+  }
+
+  /* ---------- Form card ---------- */
+  .pd-contact__form-col {
+    position: relative;
+  }
+  /* Soft green light behind the card, and a dot patch at its corner. */
+  .pd-contact__form-col::before {
+    content: "";
+    position: absolute;
+    inset: 4% -6% -2% 6%;
+    z-index: -1;
+    border-radius: 999px;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--rgb-brand-glow) / 0.3),
+      transparent
+    );
+    pointer-events: none;
+  }
+  .pd-contact__form-col::after {
+    content: "";
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    z-index: -1;
+    width: 168px;
+    height: 168px;
+    background-image: radial-gradient(
+      rgb(var(--rgb-brand-light) / 0.42) 1.2px,
+      transparent 1.7px
+    );
+    background-size: 13px 13px;
+    -webkit-mask-image: radial-gradient(circle at 100% 0, black 18%, transparent 70%);
+    mask-image: radial-gradient(circle at 100% 0, black 18%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .pd-contact__card {
+    position: relative;
+    isolation: isolate;
+    container: pd-contact-card / inline-size;
+    padding: 34px 38px 38px;
+    border: 1px solid rgb(var(--rgb-white) / 0.1);
+    border-radius: 28px;
+    background:
+      radial-gradient(
+        520px 280px at 100% 0%,
+        rgb(var(--rgb-brand-green) / 0.14),
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(var(--rgb-white) / 0.075),
+        rgb(var(--rgb-white) / 0.03)
+      );
+    box-shadow:
+      inset 0 1px 0 rgb(var(--rgb-white) / 0.08),
+      0 50px 100px -60px rgb(var(--rgb-black) / 0.95);
+    color-scheme: dark;
+    transition: border-color 0.5s ease;
+  }
+  /* Cursor spotlight: a soft fill plus a 1px ring near the pointer
+     (--mx / --my come from trackSpotlight). */
+  .pd-contact__card::before,
+  .pd-contact__card::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .pd-contact__card::before {
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      520px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-green) / 0.08),
+      transparent 65%
+    );
+  }
+  .pd-contact__card::after {
+    inset: -1px;
+    padding: 1px;
+    background: radial-gradient(
+      300px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-light) / 0.6),
+      transparent 65%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  .pd-contact__card:hover {
+    border-color: rgb(var(--rgb-white) / 0.14);
+  }
+  .pd-contact__card:hover::before,
+  .pd-contact__card:hover::after {
+    opacity: 1;
+  }
+  /* A lit top edge. */
+  .pd-contact__card-edge {
+    position: absolute;
+    top: -1px;
+    right: 14%;
+    left: 14%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(var(--rgb-brand-light) / 0.8),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  /* The form and the thank-you panel share one grid cell, so the card keeps
+     its height when one replaces the other. */
+  .pd-contact__stage {
+    display: grid;
+  }
+  .pd-contact__stage > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  /* While the thank-you panel shows, the form is inert (no focus, no
+     clicks, hidden from screen readers) and only faded out: no visibility
+     change, so its fields can take focus the moment it comes back. */
+  .pd-contact__form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    transition: opacity 0.35s ease;
+  }
+  .pd-contact__form[inert] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pd-contact__card-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 4px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgb(var(--rgb-white) / 0.08);
+  }
+  .pd-contact__avatar {
+    width: 54px;
+    height: 54px;
+    flex: none;
+    padding: 2px;
+    border-radius: 999px;
+    background: linear-gradient(
+      135deg,
+      rgb(var(--rgb-brand-light)),
+      rgb(var(--rgb-brand-hover))
+    );
+    box-shadow: 0 10px 24px -12px rgb(var(--rgb-brand-green) / 0.9);
+  }
+  .pd-contact__avatar-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 2px solid rgb(var(--rgb-brand-deep));
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-deepest));
+  }
+  /* The portrait is a wide shot: zoom in on the face. */
+  .pd-contact__avatar-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.28);
+    transform-origin: 50% 30%;
+  }
+  .pd-contact__card-copy {
+    min-width: 0;
+  }
+  .pd-contact__card-title {
+    margin: 0;
+    color: rgb(var(--rgb-white));
+    font-family: var(--font-body);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .pd-contact__card-text {
+    margin: 4px 0 0;
+    color: rgb(var(--rgb-white) / 0.72);
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  /* ---------- Fields ---------- */
+  .pd-contact__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  @container pd-contact-card (min-width: 500px) {
+    .pd-contact__row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+  .pd-contact__field {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .pd-contact__label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 9px;
+    padding: 0;
+    color: rgb(var(--rgb-white) / 0.88);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  /* A floated legend lays out like any other label. */
+  legend.pd-contact__label {
+    float: left;
+    width: 100%;
+  }
+  .pd-contact__optional {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgb(var(--rgb-white) / 0.07);
+    color: rgb(var(--rgb-white) / 0.72);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .pd-contact__control {
+    position: relative;
+  }
+  .pd-contact__input {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 13px 16px;
+    border: 1px solid rgb(var(--rgb-white) / 0.12);
+    border-radius: 14px;
+    background-color: rgb(var(--rgb-brand-deepest) / 0.5);
+    box-shadow: inset 0 1px 2px rgb(var(--rgb-black) / 0.22);
+    color: rgb(var(--rgb-white));
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    caret-color: rgb(var(--rgb-brand-light));
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .pd-contact__control--icon .pd-contact__input {
+    padding-left: 46px;
+  }
+  .pd-contact__input::placeholder {
+    color: rgb(var(--rgb-white) / 0.36);
+    opacity: 1;
+  }
+  .pd-contact__input:hover {
+    border-color: rgb(var(--rgb-white) / 0.24);
+  }
+  /* Focus ring in brand-light. The transparent outline replaces the
+     site-wide (unlayered) blue one and still shows in forced-colors mode. */
+  .pd-contact__input:focus {
+    border-color: rgb(var(--rgb-brand-light));
+    background-color: rgb(var(--rgb-brand-deepest) / 0.7);
+    box-shadow:
+      inset 0 1px 2px rgb(var(--rgb-black) / 0.22),
+      0 0 0 3px rgb(var(--rgb-brand-light) / 0.3);
+  }
+  .pd-contact__input:focus-visible {
+    outline: 2px solid transparent !important;
+    outline-offset: 2px !important;
+  }
+  .pd-contact__input[aria-invalid="true"] {
+    border-color: rgb(var(--rgb-red-500) / 0.75);
+  }
+  .pd-contact__input[aria-invalid="true"]:focus {
+    border-color: var(--contact-danger);
+    box-shadow:
+      inset 0 1px 2px rgb(var(--rgb-black) / 0.22),
+      0 0 0 3px rgb(var(--rgb-red-500) / 0.28);
+  }
+  /* Browser autofill: keep the dark field instead of the pale autofill fill. */
+  .pd-contact__input:-webkit-autofill {
+    -webkit-text-fill-color: rgb(var(--rgb-white));
+    box-shadow:
+      inset 0 0 0 100px
+        color-mix(in srgb, rgb(var(--rgb-brand-deepest)) 78%, rgb(var(--rgb-brand-dark)));
+    transition: background-color 600000s linear 0s;
+  }
+  .pd-contact__input:-webkit-autofill:focus {
+    box-shadow:
+      inset 0 0 0 100px
+        color-mix(in srgb, rgb(var(--rgb-brand-deepest)) 78%, rgb(var(--rgb-brand-dark))),
+      0 0 0 3px rgb(var(--rgb-brand-light) / 0.3);
+  }
+
+  .pd-contact__control-icon,
+  .pd-contact__chevron {
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    translate: 0 -50%;
+    pointer-events: none;
+    transition: color 0.3s ease;
+  }
+  .pd-contact__control-icon {
+    left: 16px;
+    color: rgb(var(--rgb-white) / 0.4);
+  }
+  .pd-contact__chevron {
+    right: 16px;
+    color: rgb(var(--rgb-white) / 0.5);
+  }
+  .pd-contact__control:focus-within .pd-contact__control-icon,
+  .pd-contact__control:focus-within .pd-contact__chevron {
+    color: rgb(var(--rgb-brand-light));
+  }
+  .pd-contact__control:has([aria-invalid="true"]) .pd-contact__control-icon {
+    color: var(--contact-danger);
+  }
+
+  .pd-contact__select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 48px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  /* "Select a range" reads as a placeholder. */
+  .pd-contact__select:has(option[value=""]:checked) {
+    color: rgb(var(--rgb-white) / 0.4);
+  }
+  .pd-contact__select option {
+    background-color: rgb(var(--rgb-brand-deep));
+    color: rgb(var(--rgb-white));
+  }
+
+  .pd-contact__textarea {
+    min-height: 148px;
+    max-height: 420px;
+    padding-block: 14px;
+    resize: vertical;
+  }
+
+  .pd-contact__meta {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 9px;
+  }
+  .pd-contact__meta .pd-contact__error {
+    flex: 1;
+    margin: 0;
+  }
+  .pd-contact__count {
+    flex: none;
+    margin-left: auto;
+    color: rgb(var(--rgb-white) / 0.42);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s ease;
+  }
+  .pd-contact__count[data-level="high"] {
+    color: rgb(var(--rgb-amber-500));
+  }
+  .pd-contact__count[data-level="max"] {
+    color: var(--contact-danger);
+  }
+
+  .pd-contact__error {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 9px 0 0;
+    color: var(--contact-danger);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    animation: pd-contact-in 0.35s var(--contact-ease) both;
+  }
+  .pd-contact__error svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    margin-top: 2px;
+  }
+
+  /* ---------- Project type chips (radio inputs) ---------- */
+  .pd-contact__chips {
+    display: flex;
+    clear: both;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pd-contact__chip {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  /* The real radio stays in the page (keyboard, screen readers, the form
+     data) but is invisible: the pill below shows its state. */
+  .pd-contact__chip-input {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pd-contact__chip-ui {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 7px 14px 7px 10px;
+    border: 1px solid rgb(var(--rgb-white) / 0.12);
+    border-radius: 999px;
+    background-color: rgb(var(--rgb-white) / 0.04);
+    color: rgb(var(--rgb-white) / 0.78);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease,
+      color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .pd-contact__chip-dot {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    place-items: center;
+    border: 1.5px solid rgb(var(--rgb-white) / 0.28);
+    border-radius: 999px;
+    color: rgb(var(--rgb-white));
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .pd-contact__chip-dot svg {
+    width: 11px;
+    height: 11px;
+    stroke-width: 3;
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.25s ease,
+      scale 0.4s var(--contact-ease);
+  }
+  .pd-contact__chip:hover .pd-contact__chip-ui {
+    border-color: rgb(var(--rgb-white) / 0.26);
+    background-color: rgb(var(--rgb-white) / 0.075);
+    color: rgb(var(--rgb-white));
+  }
+  .pd-contact__chip:hover .pd-contact__chip-dot {
+    border-color: rgb(var(--rgb-brand-light) / 0.75);
+  }
+  .pd-contact__chip-input:checked + .pd-contact__chip-ui {
+    border-color: rgb(var(--rgb-brand-green) / 0.8);
+    background-color: rgb(var(--rgb-brand-green) / 0.2);
+    color: rgb(var(--rgb-white));
+    box-shadow: 0 10px 24px -14px rgb(var(--rgb-brand-green));
+  }
+  .pd-contact__chip-input:checked + .pd-contact__chip-ui .pd-contact__chip-dot {
+    border-color: rgb(var(--rgb-brand-green));
+    background-color: rgb(var(--rgb-brand-green));
+  }
+  .pd-contact__chip-input:checked + .pd-contact__chip-ui .pd-contact__chip-dot svg {
+    opacity: 1;
+    scale: 1;
+  }
+  .pd-contact__chip-input:focus-visible + .pd-contact__chip-ui {
+    outline: 2px solid rgb(var(--rgb-brand-light));
+    outline-offset: 2px;
+  }
+
+  /* ---------- Honeypot ---------- */
+  .pd-contact__trap {
+    position: absolute;
+    top: auto;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  /* ---------- Send ---------- */
+  .pd-contact__alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid rgb(var(--rgb-red-500) / 0.35);
+    border-radius: 16px;
+    background: rgb(var(--rgb-red-500) / 0.1);
+    color: rgb(var(--rgb-white) / 0.9);
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.55;
+    animation: pd-contact-in 0.4s var(--contact-ease) both;
+  }
+  .pd-contact__alert svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin-top: 1px;
+    color: var(--contact-danger);
+  }
+  .pd-contact__alert p {
+    margin: 0;
+  }
+  .pd-contact__alert a {
+    color: rgb(var(--rgb-white));
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--rgb-white) / 0.35);
+    text-underline-offset: 3px;
+  }
+
+  .pd-contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    margin-top: 4px;
+    padding-top: 24px;
+    border-top: 1px solid rgb(var(--rgb-white) / 0.08);
+  }
+  .pd-contact__submit {
+    min-width: 212px;
+  }
+  /* Both labels share one cell, so "Sending..." never changes the width. */
+  .pd-contact__submit-label {
+    display: grid;
+    text-align: left;
+  }
+  .pd-contact__submit-label > span {
+    grid-area: 1 / 1;
+  }
+  .pd-contact__submit-label > [data-off] {
+    visibility: hidden;
+  }
+  .pd-contact__spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 999px;
+    animation: pd-contact-spin 0.75s linear infinite;
+  }
+  /* .pd-btn lifts 1px on hover; here it keeps still, so its bottom edge can
+     never flicker under the pointer (colour, shadow and arrow still change). */
+  .pd-contact .pd-btn:hover:not(:active) {
+    transform: none;
+  }
+  .pd-contact .pd-btn:focus-visible {
+    outline: 2px solid rgb(var(--rgb-brand-light)) !important;
+    outline-offset: 3px !important;
+  }
+
+  .pd-contact__privacy {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: rgb(var(--rgb-white) / 0.68);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .pd-contact__privacy svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    color: rgb(var(--rgb-brand-light));
+  }
+  .pd-contact__privacy a {
+    color: rgb(var(--rgb-white) / 0.78);
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--rgb-white) / 0.25);
+    text-underline-offset: 3px;
+    transition:
+      color 0.3s ease,
+      text-decoration-color 0.3s ease;
+  }
+  .pd-contact__privacy a:hover {
+    color: rgb(var(--rgb-brand-light));
+    text-decoration-color: rgb(var(--rgb-brand-light) / 0.6);
+  }
+  .pd-contact__privacy a:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid rgb(var(--rgb-brand-light)) !important;
+    outline-offset: 2px !important;
+  }
+
+  /* ---------- Thank-you panel ---------- */
+  .pd-contact__done {
+    display: flex;
+    max-width: 440px;
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+    justify-self: center;
+    padding: 48px 8px;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--rgb-brand-green) / 0.13),
+      transparent
+    );
+    text-align: center;
+    animation: pd-contact-in 0.6s var(--contact-ease) 0.15s both;
+  }
+  .pd-contact__done-icon {
+    position: relative;
+    display: grid;
+    width: 96px;
+    height: 96px;
+    place-items: center;
+  }
+  /* One ring that ripples out once. */
+  .pd-contact__done-icon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(var(--rgb-brand-light) / 0.6);
+    border-radius: 999px;
+    animation: pd-contact-halo 1.4s ease-out 0.35s both;
+  }
+  .pd-contact__done-icon::after {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border-radius: 999px;
+    background: linear-gradient(
+      140deg,
+      rgb(var(--rgb-brand-green)),
+      rgb(var(--rgb-brand-hover))
+    );
+    box-shadow:
+      0 0 0 8px rgb(var(--rgb-brand-green) / 0.16),
+      0 18px 40px -12px rgb(var(--rgb-brand-green) / 0.9);
+    animation: pd-contact-pop 0.6s var(--contact-ease) 0.15s both;
+  }
+  .pd-contact__done-icon svg {
+    position: relative;
+    z-index: 1;
+    width: 32px;
+    height: 32px;
+    stroke: rgb(var(--rgb-white));
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pd-contact__done-icon path {
+    stroke-dasharray: 1;
+    animation: pd-contact-draw 0.5s ease-out 0.45s both;
+  }
+  .pd-contact__done-title {
+    margin: 28px 0 0;
+    color: rgb(var(--rgb-white));
+    font-family: var(--font-body);
+    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  .pd-contact__done-title:focus {
+    outline: none !important;
+  }
+  .pd-contact__done-text {
+    margin: 12px 0 0;
+    color: rgb(var(--rgb-white) / 0.66);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+  .pd-contact__again {
+    margin-top: 28px;
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 639px) {
+    .pd-contact__card {
+      padding: 24px 18px 26px;
+      border-radius: 24px;
+    }
+    .pd-contact__card-head {
+      gap: 14px;
+      padding-bottom: 20px;
+    }
+    .pd-contact__avatar {
+      width: 48px;
+      height: 48px;
+    }
+    .pd-contact__card-title {
+      font-size: 18px;
+    }
+    .pd-contact__card-text {
+      font-size: 14px;
+    }
+    .pd-contact__chip-ui {
+      min-height: 38px;
+      padding: 6px 13px 6px 8px;
+      font-size: 13.5px;
+    }
+    .pd-contact__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .pd-contact__privacy {
+      justify-content: center;
+      text-align: center;
+    }
+    .pd-contact__step-text {
+      font-size: 14.5px;
+    }
+    .pd-contact__form-col::after {
+      top: -18px;
+      right: -14px;
+      width: 120px;
+      height: 120px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pd-contact__done-icon::before {
+      display: none;
+    }
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import ServicesSection from "@/components/ServicesSection";
 import SelectedWorks from "@/components/home/SelectedWorks";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
@@ -36,10 +36,13 @@ export default function BrowserCachedHomeData({
   showServices = true,
   showProjects = true,
   showFeedback = true,
+  afterProjects,
 }: {
   showServices?: boolean;
   showProjects?: boolean;
   showFeedback?: boolean;
+  /** Rendered between the projects and the testimonials (the home page puts its process section here). */
+  afterProjects?: ReactNode;
 } = {}) {
   const [data, setData] = useState<HomePageData | null>(null);
 
@@ -81,6 +84,7 @@ export default function BrowserCachedHomeData({
         />
       )}
       {showProjects && <SelectedWorks projects={data?.projects ?? []} />}
+      {afterProjects}
       {showFeedback && (
         <TestimonialsSection
           initialData={data?.feedback ?? { items: [], total: 0 }}

@@ -12,9 +12,20 @@ import {
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** How far the layers drift, as a share of their --depth (px at the edge). */
+const DRIFT = 0.55;
+/** Share of the remaining distance covered per frame: lower is softer. */
+const EASE = 0.06;
+
+type Layer = { node: HTMLElement; depth: number };
+
 /**
- * Hero wrapper: exposes the pointer position as --px / --py (-1 to 1) so the
- * diagram and floating cards can drift a few pixels with the mouse.
+ * Hero wrapper: the diagram and floating cards (elements with a --depth)
+ * drift a few pixels with the mouse. One requestAnimationFrame loop eases the
+ * offset towards the pointer and writes `translate` straight onto those
+ * layers, so the motion stays soft and continuous (no CSS transition being
+ * restarted on every pointer event, no inherited custom property making the
+ * whole hero restyle each frame). The loop stops once everything settles.
  */
 export function HeroStage({
   children,
@@ -25,28 +36,64 @@ export function HeroStage({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
+  const target = useRef({ x: 0, y: 0 });
+  const current = useRef({ x: 0, y: 0 });
+  const layers = useRef<Layer[] | null>(null);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
+  const getLayers = () => {
+    if (!layers.current && ref.current) {
+      layers.current = Array.from(
+        ref.current.querySelectorAll<HTMLElement>(".pd-float, .pd-flow"),
+      )
+        .map((node) => ({
+          node,
+          depth:
+            Number.parseFloat(getComputedStyle(node).getPropertyValue("--depth")) || 0,
+        }))
+        .filter((layer) => layer.depth !== 0);
+    }
+    return layers.current ?? [];
+  };
+
+  const step = () => {
+    const now = current.current;
+    const goal = target.current;
+    now.x += (goal.x - now.x) * EASE;
+    now.y += (goal.y - now.y) * EASE;
+    const settled =
+      Math.abs(goal.x - now.x) < 0.0005 && Math.abs(goal.y - now.y) < 0.0005;
+    if (settled) {
+      now.x = goal.x;
+      now.y = goal.y;
+    }
+    for (const { node, depth } of getLayers()) {
+      const k = depth * DRIFT;
+      node.style.translate = `${(now.x * k).toFixed(2)}px ${(now.y * k).toFixed(2)}px`;
+    }
+    frame.current = settled ? 0 : requestAnimationFrame(step);
+  };
+
+  const run = () => {
+    if (!frame.current) frame.current = requestAnimationFrame(step);
+  };
+
   const move = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse" || reducedMotion()) return;
-    const { clientX, clientY } = event;
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      const node = ref.current;
-      if (!node) return;
-      const box = node.getBoundingClientRect();
-      const x = ((clientX - box.left) / box.width) * 2 - 1;
-      const y = ((clientY - box.top) / box.height) * 2 - 1;
-      node.style.setProperty("--px", x.toFixed(3));
-      node.style.setProperty("--py", y.toFixed(3));
-    });
+    const node = ref.current;
+    if (!node) return;
+    const box = node.getBoundingClientRect();
+    target.current = {
+      x: Math.max(-1, Math.min(1, ((event.clientX - box.left) / box.width) * 2 - 1)),
+      y: Math.max(-1, Math.min(1, ((event.clientY - box.top) / box.height) * 2 - 1)),
+    };
+    run();
   };
 
   const leave = () => {
-    cancelAnimationFrame(frame.current);
-    ref.current?.style.setProperty("--px", "0");
-    ref.current?.style.setProperty("--py", "0");
+    target.current = { x: 0, y: 0 };
+    run();
   };
 
   return (

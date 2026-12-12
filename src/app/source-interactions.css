@@ -688,10 +688,12 @@
   padding: 0;
   transition: var(--pd-transition);
   box-sizing: border-box;
-  box-shadow: -20px 0 50px rgb(var(--rgb-black) / 0.2);
 }
+/* The shadow only exists while open: parked off-screen, it would bleed a grey
+   band down the right edge of every page below 1024px. */
 .pd_side_panel.pd_open {
   right: 0 !important;
+  box-shadow: -20px 0 50px rgb(var(--rgb-black) / 0.2);
 }
 .pd_side_inner {
   height: 100%;
@@ -717,7 +719,13 @@
   line-height: 1;
   transition: 0.3s;
 }
-.pd_side_close:hover {
+/* Rotate the glyph, not the button: the button is taller than it is wide, so
+   turning it would pull its edges out from under the pointer (flicker). */
+.pd_side_close span {
+  display: inline-block;
+  transition: transform 0.3s;
+}
+.pd_side_close:hover span {
   transform: rotate(90deg);
 }
 .pd_side_links {

@@ -41,24 +41,11 @@ export function StatsMotion({ children }: { children: ReactNode }) {
               return;
             }
 
-            const floats: [string, number, number, number][] = [
-              ["#blob-1", 50, 30, 8],
-              ["#blob-2", -40, -50, 10],
-            ];
-
-            floats.forEach(([selector, x, y, duration]) => {
-              const element = root.querySelector(selector);
-              if (!element) return;
-
-              gsap.to(element, {
-                x,
-                y,
-                duration,
-                repeat: -1,
-                yoyo: true,
-                ease: "sine.inOut",
-              });
-            });
+            // The two blurred background blobs (#blob-1, #blob-2) stay still.
+            // They used to drift in endless GSAP tweens, which kept a
+            // main-thread frame running on every tick for as long as the
+            // page was open, even with the section off screen, and that
+            // competed with smooth scrolling.
 
             counters.forEach((counter) => {
               gsap.fromTo(

@@ -1,54 +1,15 @@
-"use client";
+import type { ReactNode } from "react";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import type gsap from "gsap";
-
+/**
+ * Section shell for "Why choose us". Its two blurred background blobs
+ * (#blob-why-1, #blob-why-2) used to drift in endless GSAP tweens; that kept a
+ * main-thread frame running on every tick for as long as the page was open,
+ * even with the section off screen, and fought smooth scrolling. They now
+ * stay still, so this no longer needs to be a client component.
+ */
 export function WhyChooseUsMotion({ children }: { children: ReactNode }) {
-  const rootRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-
-    let active = true;
-    let media: ReturnType<typeof gsap.matchMedia> | undefined;
-    void import("gsap").then(({ default: gsap }) => {
-      if (!active) return;
-      media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        const context = gsap.context(() => {
-          const floats: [string, number, number, number][] = [
-            ["#blob-why-1", 40, 20, 8],
-            ["#blob-why-2", -30, -40, 10],
-          ];
-
-          floats.forEach(([selector, x, y, duration]) => {
-            const element = root.querySelector(selector);
-            if (!element) return;
-
-            gsap.to(element, {
-              x,
-              y,
-              duration,
-              repeat: -1,
-              yoyo: true,
-              ease: "sine.inOut",
-            });
-          });
-        }, root);
-
-        return () => context.revert();
-      });
-
-    });
-    return () => { active = false; media?.revert(); };
-  }, []);
-
   return (
-    <section
-      ref={rootRef}
-      className="relative py-24 lg:py-40 px-6 bg-brand-dark overflow-hidden"
-    >
+    <section className="relative py-24 lg:py-40 px-6 bg-brand-dark overflow-hidden">
       {children}
     </section>
   );

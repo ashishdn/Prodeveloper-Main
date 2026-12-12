@@ -59,7 +59,7 @@ export default function IndustriesWeServe() {
               key={industry.label}
               href={demoFilterHref(industry.label)}
               prefetch={false}
-              className="group flex min-h-36 flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/[0.045] px-3 py-6 text-center transition duration-300 hover:-translate-y-2 hover:border-brand-light hover:bg-brand-light hover:shadow-[0_20px_55px_rgba(0,0,0,0.18)] focus-visible:border-brand-light focus-visible:bg-brand-light md:min-h-40"
+              className="pd-lift-guard group relative flex min-h-36 flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/[0.045] px-3 py-6 text-center transition duration-300 hover:-translate-y-2 hover:border-brand-light hover:bg-brand-light hover:shadow-[0_20px_55px_rgba(0,0,0,0.18)] focus-visible:border-brand-light focus-visible:bg-brand-light md:min-h-40"
             >
               <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-brand-light transition duration-300 group-hover:rotate-12 group-hover:bg-white group-hover:text-brand-dark group-focus-visible:rotate-12 group-focus-visible:bg-white group-focus-visible:text-brand-dark">
                 <Icon name={industry.icon} className="h-6 w-6" />

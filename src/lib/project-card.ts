@@ -31,6 +31,48 @@ export function getProjectWebsiteUrl(project: ProjectResponse) {
   );
 }
 
+function slugify(value: string) {
+  return value
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[‘’']/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * URL slug of a project's case study page: the WordPress slug when the API
+ * sends one, else the last segment of its permalink
+ * (https://prodeveloper2.com/p-showcase/<slug>/), else the slugified title.
+ */
+type SlugSource = Pick<ProjectResponse, "id" | "slug" | "link" | "title">;
+
+export function getProjectSlug(project: SlugSource) {
+  const own = project.slug?.trim();
+  if (own) return slugify(own);
+  try {
+    const segment = new URL(project.link).pathname.split("/").filter(Boolean).pop();
+    const fromLink = segment ? slugify(decodeURIComponent(segment)) : "";
+    if (fromLink) return fromLink;
+  } catch {
+    // Not an absolute URL: fall back to the title.
+  }
+  return slugify(plainText(project.title.rendered)) || `project-${project.id}`;
+}
+
+/** Path of a project's case study page (/project-showcase/<slug>). */
+export function getProjectCaseStudyHref(project: SlugSource) {
+  return `/project-showcase/${getProjectSlug(project)}`;
+}
+
+/** Same-protocol and protocol-relative image URLs from WordPress as https. */
+export function normalizeImageSource(source: string) {
+  const trimmed = source.trim();
+  if (trimmed.startsWith("//")) return `https:${trimmed}`;
+  return trimmed.replace(/^http:\/\//i, "https://");
+}
+
 export type ProjectTech = { label: string; logo?: string };
 
 export type ProjectCardContent = {

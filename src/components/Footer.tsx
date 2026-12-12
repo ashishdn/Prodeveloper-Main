@@ -68,7 +68,7 @@ export default function SiteFooter() {
   return (
     <footer className="pd-footer px-6">
       <div className="relative z-10 mx-auto max-w-7xl">
-        <SpotlightArea className="pt-16 md:pt-24">
+        <SpotlightArea className="pd-footer__cta-wrap pt-16 md:pt-24">
           <div className="pd-footer-cta" data-spotlight>
             <div>
               <SectionHeading

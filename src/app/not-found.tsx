@@ -2,6 +2,7 @@ import { GoBackButton } from "@/go-back-button";
 import { ButtonIcon } from "@/components/ButtonIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
+import BodyClass from "@/components/BodyClass";
 
 export const metadata: Metadata = {
   title: { absolute: "Page not found – Prodeveloper_2" },
@@ -9,6 +10,11 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
+    <>
+    {/* Page-scoped tweaks instead of body:has()/#main:has(), which make
+        Chrome re-check the whole page's styles on every DOM change. */}
+    <BodyClass className="pd-header-hero-bg" />
+    <style>{"#main{min-height:0}"}</style>
     <div className="not-found-page bg-white min-h-[70vh] flex items-center justify-center px-6 py-24">
       <div className="max-w-2xl w-full text-center">
         <div className="relative inline-block mb-8">
@@ -39,5 +45,6 @@ export default function NotFound() {
         </div>
       </div>
     </div>
+    </>
   );
 }

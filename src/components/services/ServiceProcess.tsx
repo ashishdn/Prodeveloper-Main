@@ -99,7 +99,7 @@ export default function ServiceProcess({
                   index % 2 === 1 ? "md:pr-16" : "md:pl-16"
                 }`}
               >
-                <div className="step-card bg-white border border-slate-100 p-8 md:p-12 rounded-[2.5rem] shadow-[0_10px_40px_-10px_rgb(var(--rgb-black)/0.05)] transition-all duration-500 hover:shadow-2xl hover:border-brand-green/30 hover:-translate-y-2">
+                <div className="step-card pd-lift-guard relative bg-white border border-slate-100 p-8 md:p-12 rounded-[2.5rem] shadow-[0_10px_40px_-10px_rgb(var(--rgb-black)/0.05)] transition-all duration-500 hover:shadow-2xl hover:border-brand-green/30 hover:-translate-y-2">
                   <span className="md:hidden inline-block text-brand-green font-black text-2xl mb-4">
                     {String(index + 1).padStart(2, "0")}.
                   </span>

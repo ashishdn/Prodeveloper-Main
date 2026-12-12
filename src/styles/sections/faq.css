@@ -1,0 +1,627 @@
+/* FAQ (src/components/home/HomeFaq.tsx + src/components/home/faq/*)
+
+   Left: heading and a "Still have questions?" card, sticky on large screens.
+   Right: a numbered accordion. Closed questions are calm rows split by
+   hairlines; the open one lifts into a white card with a brand border and
+   glow. Answers open with grid-template-rows 0fr -> 1fr (no JS measuring).
+   Hover only changes colours, borders, backgrounds and shadows (or moves a
+   child), never the size or position of the hovered element. */
+
+@layer components {
+  .pd-faq {
+    --faq-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Trigger geometry, shared with the answer so it lines up with the question. */
+    --faq-pad-x: 24px;
+    --faq-pad-r: 22px;
+    --faq-num: 32px;
+    --faq-gap: 16px;
+    --faq-icon: 40px;
+  }
+
+  /* ---------- Layout ---------- */
+  .pd-faq__layout {
+    display: grid;
+    gap: 44px;
+  }
+  .pd-faq__aside {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 40px;
+  }
+  @media (min-width: 1024px) {
+    .pd-faq__layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+      gap: 64px;
+    }
+  }
+  /* Sticky only where the whole column fits under the fixed header. */
+  @media (min-width: 1024px) and (min-height: 700px) {
+    .pd-faq__aside {
+      position: sticky;
+      top: 120px;
+    }
+  }
+
+  /* ---------- Accordion ---------- */
+  .pd-faq__list {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pd-faq__item {
+    position: relative;
+  }
+  /* Hairline between rows, centred in the gap. It fades out next to the
+     open, hovered or focused row so it never touches a card edge. */
+  .pd-faq__item + .pd-faq__item::before {
+    content: "";
+    position: absolute;
+    top: -3.5px;
+    right: var(--faq-pad-r);
+    left: var(--faq-pad-x);
+    height: 1px;
+    background: rgb(var(--rgb-brand-dark) / 0.1);
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .pd-faq__item[data-open]::before,
+  .pd-faq__item[data-open] + .pd-faq__item::before {
+    opacity: 0;
+  }
+  .pd-faq__item:has(.pd-faq__trigger:focus-visible)::before,
+  .pd-faq__item:has(.pd-faq__trigger:focus-visible) + .pd-faq__item::before {
+    opacity: 0;
+  }
+
+  .pd-faq__card {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgb(var(--rgb-brand-border) / 0);
+    border-radius: 22px;
+    background-color: rgb(var(--rgb-white) / 0);
+    /* Same three layers as the open card, fully transparent, so the shadow
+       fades in instead of popping. */
+    box-shadow:
+      0 1px 2px rgb(var(--rgb-brand-dark) / 0),
+      0 24px 48px -30px rgb(var(--rgb-brand-dark) / 0),
+      0 16px 36px -26px rgb(var(--rgb-brand-green) / 0);
+    transition:
+      background-color 0.45s ease,
+      border-color 0.45s ease,
+      box-shadow 0.6s var(--faq-ease);
+  }
+  .pd-faq__card::before,
+  .pd-faq__card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  /* Cursor spotlight; --mx/--my come from trackSpotlight. */
+  .pd-faq__card::before {
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-green) / 0.08),
+      transparent 65%
+    );
+  }
+  /* Soft green light in the open card's top corner. */
+  .pd-faq__card::after {
+    background: radial-gradient(
+      560px 220px at 100% 0%,
+      rgb(var(--rgb-brand-green) / 0.1),
+      transparent 70%
+    );
+  }
+
+  /* Lighter drop shadow and green glow than a raised card: a heavy one turned
+     into a grey-green smear over the row below. */
+  .pd-faq__item[data-open] > .pd-faq__card {
+    border-color: rgb(var(--rgb-brand-green) / 0.4);
+    background-color: rgb(var(--rgb-white));
+    box-shadow:
+      0 1px 2px rgb(var(--rgb-brand-dark) / 0.05),
+      0 24px 48px -30px rgb(var(--rgb-brand-dark) / 0.4),
+      0 16px 36px -26px rgb(var(--rgb-brand-green) / 0.42);
+  }
+  .pd-faq__item[data-open] > .pd-faq__card::after {
+    opacity: 1;
+  }
+
+  .pd-faq__heading {
+    margin: 0;
+  }
+  .pd-faq__trigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--faq-icon);
+    align-items: center;
+    gap: var(--faq-gap);
+    width: 100%;
+    padding: 20px var(--faq-pad-r) 20px var(--faq-pad-x);
+    border: 0;
+    border-radius: 21px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* Number + question share a baseline, so the number sits on the first
+     line of a question that wraps. */
+  .pd-faq__label {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: var(--faq-gap);
+  }
+
+  /* slate-500, not 400: the lighter grey fell to about 2.4:1 on the soft
+     surface. */
+  .pd-faq__num {
+    flex: none;
+    width: var(--faq-num);
+    color: rgb(var(--rgb-slate-500));
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.35s ease;
+  }
+  .pd-faq__question {
+    color: rgb(var(--rgb-slate-700));
+    font-size: 17.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+    transition: color 0.35s ease;
+  }
+  .pd-faq__item[data-open] .pd-faq__num {
+    color: rgb(var(--rgb-brand-hover));
+  }
+  .pd-faq__item[data-open] .pd-faq__question {
+    color: rgb(var(--rgb-brand-deepest));
+  }
+
+  /* Round plus/minus button face. */
+  .pd-faq__icon {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    width: var(--faq-icon);
+    height: var(--faq-icon);
+    place-items: center;
+    border: 1px solid rgb(var(--rgb-brand-border));
+    border-radius: 999px;
+    background-color: rgb(var(--rgb-white));
+    color: rgb(var(--rgb-brand-dark));
+    box-shadow: 0 1px 2px rgb(var(--rgb-brand-dark) / 0.06);
+    transition:
+      border-color 0.4s ease,
+      color 0.4s ease,
+      box-shadow 0.45s ease;
+  }
+  /* Brand gradient fill, faded in when the answer opens. */
+  .pd-faq__icon::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(
+      140deg,
+      rgb(var(--rgb-brand-green)),
+      rgb(var(--rgb-brand-hover))
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .pd-faq__icon svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.6s var(--faq-ease);
+  }
+  .pd-faq__icon-bar {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.6s var(--faq-ease);
+  }
+  .pd-faq__item[data-open] .pd-faq__icon {
+    color: rgb(var(--rgb-white));
+    box-shadow: 0 10px 22px -10px rgb(var(--rgb-brand-hover) / 0.85);
+  }
+  .pd-faq__item[data-open] .pd-faq__icon::before {
+    opacity: 1;
+  }
+  .pd-faq__item[data-open] .pd-faq__icon svg {
+    transform: rotate(180deg);
+  }
+  .pd-faq__item[data-open] .pd-faq__icon-bar {
+    transform: rotate(90deg);
+  }
+
+  /* Answer: the row track animates from 0fr to 1fr; the inner box clips. */
+  .pd-faq__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.55s var(--faq-ease);
+  }
+  .pd-faq__item[data-open] .pd-faq__panel {
+    grid-template-rows: 1fr;
+  }
+  .pd-faq__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+  /* 720px keeps tablet lines near 70 characters (780px gave ~85). */
+  .pd-faq__answer {
+    max-width: 720px;
+    margin: 0;
+    padding: 0 calc(var(--faq-pad-r) + var(--faq-icon) + var(--faq-gap)) 26px
+      calc(var(--faq-pad-x) + var(--faq-num) + var(--faq-gap));
+    color: rgb(var(--rgb-slate-600));
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.7;
+    text-wrap: pretty;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.55s var(--faq-ease);
+  }
+  .pd-faq__item[data-open] .pd-faq__answer {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.45s ease 0.1s,
+      transform 0.6s var(--faq-ease) 0.05s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pd-faq__item[data-open] .pd-faq__answer {
+      transition-delay: 0s;
+    }
+  }
+  /* A printed page shows every answer, not just the open one. */
+  @media print {
+    .pd-faq__panel {
+      grid-template-rows: 1fr;
+    }
+    .pd-faq__answer {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Press feedback for touch, where there is no hover state. */
+  .pd-faq__item:not([data-open]) .pd-faq__trigger:active .pd-faq__icon {
+    border-color: rgb(var(--rgb-brand-green) / 0.55);
+    color: rgb(var(--rgb-brand-hover));
+  }
+
+  /* Hover (pointer devices only, so taps don't leave rows highlighted). */
+  @media (hover: hover) {
+    .pd-faq__card:hover {
+      border-color: rgb(var(--rgb-brand-border));
+      background-color: rgb(var(--rgb-white) / 0.75);
+    }
+    .pd-faq__item[data-open] > .pd-faq__card:hover {
+      border-color: rgb(var(--rgb-brand-green) / 0.6);
+      background-color: rgb(var(--rgb-white));
+    }
+    .pd-faq__card:hover::before {
+      opacity: 1;
+    }
+    .pd-faq__item:hover::before,
+    .pd-faq__item:hover + .pd-faq__item::before {
+      opacity: 0;
+    }
+    .pd-faq__card:hover .pd-faq__num {
+      color: rgb(var(--rgb-brand-hover));
+    }
+    .pd-faq__card:hover .pd-faq__question {
+      color: rgb(var(--rgb-brand-deepest));
+    }
+    .pd-faq__item:not([data-open]) > .pd-faq__card:hover .pd-faq__icon {
+      border-color: rgb(var(--rgb-brand-green) / 0.55);
+      color: rgb(var(--rgb-brand-hover));
+      box-shadow: 0 8px 18px -10px rgb(var(--rgb-brand-green) / 0.7);
+    }
+  }
+
+  /* Keyboard focus: the whole row/card lights up like a hover and carries the
+     ring. The site-wide :focus-visible outline in globals.css is unlayered, so
+     only an !important declaration in a layer can take it off the inner
+     button. The 2px offset keeps the ring clear of the next card (6px gap). */
+  @supports selector(:has(*)) {
+    .pd-faq__trigger:focus-visible {
+      outline: none !important;
+    }
+    .pd-faq__card:has(.pd-faq__trigger:focus-visible) {
+      border-color: rgb(var(--rgb-brand-green) / 0.6);
+      background-color: rgb(var(--rgb-white));
+      outline: 2px solid rgb(var(--rgb-brand-hover));
+      outline-offset: 2px;
+    }
+    .pd-faq__card:has(.pd-faq__trigger:focus-visible) .pd-faq__num {
+      color: rgb(var(--rgb-brand-hover));
+    }
+    .pd-faq__card:has(.pd-faq__trigger:focus-visible) .pd-faq__question {
+      color: rgb(var(--rgb-brand-deepest));
+    }
+    .pd-faq__item:not([data-open])
+      > .pd-faq__card:has(.pd-faq__trigger:focus-visible)
+      .pd-faq__icon {
+      border-color: rgb(var(--rgb-brand-green) / 0.55);
+      color: rgb(var(--rgb-brand-hover));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .pd-faq {
+      --faq-pad-x: 16px;
+      --faq-pad-r: 14px;
+      --faq-num: 24px;
+      --faq-gap: 12px;
+      --faq-icon: 34px;
+    }
+    .pd-faq__card {
+      border-radius: 18px;
+    }
+    .pd-faq__trigger {
+      padding-block: 18px;
+      border-radius: 17px;
+    }
+    .pd-faq__num {
+      font-size: 13px;
+    }
+    .pd-faq__question {
+      font-size: 16px;
+    }
+    .pd-faq__icon svg {
+      width: 16px;
+      height: 16px;
+    }
+    .pd-faq__answer {
+      padding-right: 18px;
+      padding-bottom: 20px;
+      font-size: 15px;
+    }
+  }
+
+  /* ---------- "Still have questions?" card ---------- */
+  .pd-faq__help {
+    container: pd-faq-help / inline-size;
+  }
+  .pd-faq__help-card {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 22px;
+    padding: 24px;
+    border: 1px solid rgb(var(--rgb-brand-border));
+    border-radius: 24px;
+    background:
+      radial-gradient(
+        360px 180px at 100% 0%,
+        rgb(var(--rgb-brand-green) / 0.1),
+        transparent 70%
+      ),
+      rgb(var(--rgb-white));
+    box-shadow:
+      0 1px 2px rgb(var(--rgb-brand-dark) / 0.04),
+      0 18px 40px -32px rgb(var(--rgb-brand-dark) / 0.45);
+    transition:
+      border-color 0.4s ease,
+      box-shadow 0.5s ease;
+  }
+  .pd-faq__help-card::before,
+  .pd-faq__help-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .pd-faq__help-card::before {
+    z-index: -1;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-green) / 0.08),
+      transparent 65%
+    );
+  }
+  /* A 1px ring that lights up where the cursor is (same recipe as .pd-review). */
+  .pd-faq__help-card::after {
+    padding: 1px;
+    background: radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-green) / 0.75),
+      transparent 65%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  @media (hover: hover) {
+    .pd-faq__help-card:hover {
+      box-shadow:
+        0 1px 2px rgb(var(--rgb-brand-dark) / 0.05),
+        0 26px 50px -32px rgb(var(--rgb-brand-dark) / 0.55);
+    }
+    .pd-faq__help-card:hover::before,
+    .pd-faq__help-card:hover::after {
+      opacity: 1;
+    }
+  }
+
+  .pd-faq__help-intro {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 16px;
+  }
+  .pd-faq__avatar {
+    position: relative;
+    flex: none;
+    width: 58px;
+    height: 58px;
+    padding: 2px;
+    border-radius: 999px;
+    background: linear-gradient(
+      135deg,
+      rgb(var(--rgb-brand-light)),
+      rgb(var(--rgb-brand-hover))
+    );
+  }
+  .pd-faq__avatar-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 2px solid rgb(var(--rgb-white));
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-deepest));
+  }
+  /* The portrait is a head-and-shoulders shot on a big neon disc. At avatar
+     size that disc took over, so crop in close on the face (keep sizes="80px"
+     in FaqHelpCard.tsx in step with this scale so it stays sharp). */
+  .pd-faq__avatar-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.6);
+    transform-origin: 46% 36%;
+  }
+  .pd-faq__avatar-badge {
+    position: absolute;
+    right: -4px;
+    bottom: -2px;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border: 2px solid rgb(var(--rgb-white));
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-dark));
+    color: rgb(var(--rgb-brand-light));
+  }
+  .pd-faq__avatar-badge svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .pd-faq__help-copy {
+    min-width: 0;
+  }
+  .pd-faq__help-title {
+    margin: 0;
+    color: rgb(var(--rgb-brand-deepest));
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  /* balance: on phones "pretty" left "Ask" dangling at the end of line 1. */
+  .pd-faq__help-text {
+    margin: 5px 0 0;
+    color: rgb(var(--rgb-slate-500));
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+
+  .pd-faq__help-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-top: 20px;
+    border-top: 1px dashed rgb(var(--rgb-brand-border));
+  }
+  /* Brand ring for both actions, the same as on the questions. Without it the
+     unlayered global :focus-visible rule (globals.css) paints a blue ring on
+     the pill and a square blue box around the link. */
+  .pd-faq__help-actions .pd-btn:focus-visible {
+    outline: 2px solid rgb(var(--rgb-brand-hover)) !important;
+    outline-offset: 3px !important;
+  }
+  .pd-faq__more:focus-visible {
+    outline: 2px solid rgb(var(--rgb-brand-hover)) !important;
+    outline-offset: 4px !important;
+  }
+
+  .pd-faq__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-block: 6px;
+    border-radius: 10px;
+    color: rgb(var(--rgb-brand-hover));
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: color 0.3s ease;
+  }
+  .pd-faq__more svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.45s var(--faq-ease);
+  }
+  .pd-faq__more:hover {
+    color: rgb(var(--rgb-brand-dark));
+  }
+  .pd-faq__more:hover svg,
+  .pd-faq__more:focus-visible svg {
+    transform: translateX(3px);
+  }
+
+  /* Narrow card (phones, 1024-1279 sidebar): full-width button, link under it. */
+  @container pd-faq-help (max-width: 419px) {
+    .pd-faq__help-actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .pd-faq__help-actions .pd-btn {
+      width: 100%;
+    }
+    .pd-faq__more {
+      align-self: center;
+    }
+  }
+
+  /* Wide card (tablet, below the questions): copy left, actions right. */
+  @container pd-faq-help (min-width: 640px) {
+    .pd-faq__help-card {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 28px;
+      padding: 22px 24px;
+    }
+    .pd-faq__help-actions {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+}
