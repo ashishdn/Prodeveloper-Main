@@ -78,7 +78,9 @@ export default function ShowcaseGallery({
   const loadResults = useCallback((query: string, selection: ShowcaseSelection[], page: number, append: boolean) =>
     loadData(query, serializeShowcaseFilterIds(selection), page, append), [loadData]);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [filterButtonShown, setFilterButtonShown] = useState(true);
+  // The mobile filter tab hides while scrolling down. It is toggled on the
+  // element itself: as state it re-rendered the whole gallery on scroll.
+  const filterButton = useRef<HTMLButtonElement>(null);
   const [openGroups, setOpenGroups] = useState(() =>
     groups.map((group) => group.taxonomy),
   );
@@ -123,7 +125,10 @@ export default function ShowcaseGallery({
     let previousScroll = window.scrollY;
     const scroll = () => {
       const currentScroll = window.scrollY;
-      setFilterButtonShown(!(currentScroll > previousScroll && currentScroll > 100));
+      filterButton.current?.classList.toggle(
+        "active-show",
+        !(currentScroll > previousScroll && currentScroll > 100),
+      );
       previousScroll = currentScroll;
     };
     window.addEventListener("scroll", scroll, { passive: true });
@@ -245,12 +250,13 @@ export default function ShowcaseGallery({
 
       <div className="fixed left-0 top-1/2 z-99999 -translate-y-1/2 lg:hidden">
         <button
+          ref={filterButton}
           id="openFilterMobile"
           type="button"
           aria-label="Open filters"
           aria-expanded={filtersOpen}
           onClick={() => setFiltersOpen(true)}
-          className={`relative flex items-center justify-center rounded-r-2xl border-y border-r border-white/20 bg-slate-900 p-4 text-white shadow-2xl ${filterButtonShown ? "active-show" : ""}`}
+          className="relative flex items-center justify-center rounded-r-2xl border-y border-r border-white/20 bg-slate-900 p-4 text-white shadow-2xl active-show"
         >
           <svg className="h-6 w-6 text-brand-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />

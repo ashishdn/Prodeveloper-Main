@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StarRow } from "@/components/home/FeedbackCard";
 import { SpotlightArea } from "@/components/Spotlight";
 import type { Review } from "@/lib/exprovia-content";
@@ -37,6 +37,28 @@ export default function FeaturedReviewGrid({ reviews }: { reviews: Review[] }) {
     };
   }, [open]);
 
+  // Closing plays the panel's exit animation ([data-closing] in reviews.css)
+  // before the dialog really closes; the page stays still until then.
+  const finishing = useRef<(() => void) | null>(null);
+  const hide = useCallback(() => {
+    const dialog = dialogRef.current;
+    if (!dialog?.open || finishing.current) return;
+    const panel = dialog.querySelector<HTMLElement>(".pd-rv-dialog__panel");
+    const finish = () => {
+      window.clearTimeout(timer);
+      panel?.removeEventListener("animationend", onEnd);
+      finishing.current = null;
+      if (dialog.open) dialog.close();
+    };
+    const onEnd = (event: AnimationEvent) => {
+      if (event.animationName === "pd-rv-panel-out") finish();
+    };
+    const timer = window.setTimeout(finish, 450);
+    panel?.addEventListener("animationend", onEnd);
+    finishing.current = finish;
+    dialog.dataset.closing = "";
+  }, []);
+
   const show = (index: number) => {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setOpen(index);
@@ -54,18 +76,25 @@ export default function FeaturedReviewGrid({ reviews }: { reviews: Review[] }) {
         ref={dialogRef}
         className="pd-rv-dialog"
         aria-labelledby="pd-rv-dialog-name"
-        onClose={() => {
+        onCancel={(event) => {
+          // Esc: close with the same exit animation.
+          event.preventDefault();
+          hide();
+        }}
+        onClose={(event) => {
+          finishing.current?.();
+          delete event.currentTarget.dataset.closing;
           setOpen(null);
           opener.current?.focus({ preventScroll: true });
         }}
         onClick={(event) => {
           // A click on the dialog itself (not its panel) is a click on the backdrop.
-          if (event.target === event.currentTarget) setOpen(null);
+          if (event.target === event.currentTarget) hide();
         }}
       >
         {current && open !== null && (
           <div className="pd-rv-dialog__panel">
-            <button type="button" className="pd-rv-dialog__close" onClick={() => setOpen(null)} aria-label="Close review">
+            <button type="button" className="pd-rv-dialog__close" onClick={hide} aria-label="Close review">
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>

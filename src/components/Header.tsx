@@ -45,6 +45,7 @@ const MEGA_OPEN_DELAY = 120;
 type NavigationItem = { label: string; href?: string; mega?: MegaMenuKey };
 
 const navigation: NavigationItem[] = [
+  { label: "Home", href: "/" },
   { label: "Services", href: "/services/", mega: "services" },
   { label: "Solutions", href: "/solutions/", mega: "solutions" },
   { label: "Work", href: "/work/" },

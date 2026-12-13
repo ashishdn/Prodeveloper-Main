@@ -721,8 +721,10 @@
   .pd-about__num-sizer {
     visibility: hidden;
   }
+  /* The live number fills the cell and right-aligns its digits, so its own
+     box never changes size while it counts (no layout shift at all). */
   .pd-about__num-live {
-    justify-self: end;
+    text-align: right;
   }
   .pd-about__suffix {
     margin-left: 0.04em;

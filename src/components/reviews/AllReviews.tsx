@@ -1,32 +1,11 @@
 import Skeleton from "@/components/Skeleton";
 import { SectionHeading } from "@/components/SectionHeading";
-import { SpotlightArea } from "@/components/Spotlight";
 import { findReviewSummary, findReviews } from "@/lib/exprovia-api";
-import type { Review } from "@/lib/exprovia-content";
 import { ReviewSummaryCard } from "./HomeReviews";
-import ReviewCard from "./ReviewCard";
-import { columns } from "./review-utils";
+import ReviewMasonry from "./ReviewMasonry";
 
-type Item = { review: Review; index: number };
-
-/**
- * Cards in columns that still read in API order: dealt round-robin into
- * columns on wide screens; on narrow screens the columns dissolve
- * (display: contents) and every card falls back to its place in the list.
- */
-function Masonry({ items, count, size }: { items: Item[]; count: 2 | 3; size: "md" | "lg" }) {
-  return (
-    <SpotlightArea className={`pd-rv-masonry pd-rv-masonry--${count}`}>
-      {columns(items, count).map((column, col) => (
-        <div key={col} className="pd-rv-masonry__col">
-          {column.map(({ item, index }) => (
-            <ReviewCard key={item.review.id} review={item.review} index={item.index} size={size} order={index} />
-          ))}
-        </div>
-      ))}
-    </SpotlightArea>
-  );
-}
+/** Cards shown at first in the long list; "Show more reviews" adds as many again. */
+const BATCH = 24;
 
 /**
  * Every live review from the Exprovia API, whole: featured ones first and
@@ -61,14 +40,14 @@ export default async function AllReviews() {
         {featured.length > 0 && (
           <div className="pd-rv-group">
             <h3 className="pd-rv-group__title">Featured reviews</h3>
-            <Masonry items={featured} count={2} size="lg" />
+            <ReviewMasonry items={featured} count={2} size="lg" />
           </div>
         )}
 
         {rest.length > 0 && (
           <div className="pd-rv-group">
             {featured.length > 0 && <h3 className="pd-rv-group__title">More client reviews</h3>}
-            <Masonry items={rest} count={3} size="md" />
+            <ReviewMasonry items={rest} count={3} size="md" batch={BATCH} />
           </div>
         )}
       </div>

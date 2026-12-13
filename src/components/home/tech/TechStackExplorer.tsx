@@ -181,11 +181,9 @@ export default function TechStackExplorer() {
         </div>
       </div>
 
-      <div
-        className="pd-tech__board"
-        data-reveal
-        style={{ "--reveal-i": 2 } as CSSProperties}
-      >
+      {/* No scroll reveal on the board: fading it in re-blended every
+          multiply logo (data-matte) on each frame and stuttered the scroll. */}
+      <div className="pd-tech__board">
         <ul
           ref={gridRef}
           className="pd-tech__grid"

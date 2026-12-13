@@ -29,17 +29,17 @@ const titleLines: { text: string; accent?: boolean }[][] = [
   [{ text: "of" }, { text: "Your" }, { text: "Business." }],
 ];
 
-// 3 x 3 grid: null cells stay empty, like a board still filling up.
-const platforms: ({ label: string; src: string } | null)[] = [
-  null,
+// 3 x 3 grid of the platforms I build on.
+const platforms: { label: string; src: string }[] = [
+  { label: "Framer", src: icon("framer-website-development") },
   { label: "WordPress", src: icon("wordpress-website-development") },
   { label: "Wix", src: icon("wix-website-development") },
   { label: "Shopify", src: icon("shopify-website-development") },
-  null,
+  { label: "BigCommerce", src: icon("bigcommerce-website-development") },
   { label: "Webflow", src: icon("webflow-website-development") },
   { label: "Squarespace", src: icon("squarespace-website-development") },
   { label: "Next.js", src: icon("full-stack-web-application-development-next-js") },
-  null,
+  { label: "Contentful", src: icon("contentful-cms-development") },
 ];
 
 const integrations = [
@@ -135,11 +135,11 @@ export default function Hero() {
         </svg>
 
         <div className="pd-hero__inner pd-heading--dark">
-          <SpeedCard style={delay(T.floats, { "--depth": 16 })} />
+          <SpeedCard style={delay(T.floats)} />
 
           <div
             className="pd-float pd-float--secure pd-anim pd-anim--rise"
-            style={delay(T.floats + 0.12, { "--depth": -16 })}
+            style={delay(T.floats + 0.12)}
             aria-hidden="true"
           >
             <p className="pd-float__title">
@@ -202,7 +202,6 @@ export default function Hero() {
             className="pd-flow"
             role="img"
             aria-label="Your platform and tools connect through ProDeveloper to a fast, secure, launch-ready website."
-            style={{ "--depth": 6 } as CSSProperties}
           >
             <span className="pd-flow__field pd-anim pd-anim--fade" style={delay(T.lines + 0.2)} />
             <span className="pd-flow__glow pd-anim pd-anim--fade" style={delay(T.hub)} />
@@ -222,40 +221,44 @@ export default function Hero() {
                 d={wires.output}
                 style={delay(T.hub + 0.2)}
               />
-              <g className="pd-flow__pulses pd-anim pd-anim--fade" style={delay(T.flow)}>
-                {[wires.top, wires.middle, wires.bottom].map((d, index) => (
-                  <circle key={d} r="3">
-                    <animateMotion
-                      dur="2.4s"
-                      begin={`${index * 0.5}s`}
-                      repeatCount="indefinite"
-                      path={d}
-                    />
-                  </circle>
-                ))}
-                <circle r="3.5" className="is-output">
-                  <animateMotion dur="1.8s" repeatCount="indefinite" path={wires.output} />
-                </circle>
+            </svg>
+
+            {/* The travelling dots get their own small layer, and a halo
+                circle instead of a drop-shadow filter: a filtered dot made the
+                whole diagram repaint every frame, which stuttered the scroll. */}
+            <svg
+              className="pd-flow__wires pd-flow__pulses pd-anim pd-anim--fade"
+              viewBox="0 0 1000 340"
+              aria-hidden="true"
+              style={delay(T.flow)}
+            >
+              {[wires.top, wires.middle, wires.bottom].map((d, index) => (
+                <g key={d}>
+                  <circle r="7" className="pd-flow__halo" />
+                  <circle r="3" />
+                  <animateMotion dur="2.4s" begin={`${index * 0.5}s`} repeatCount="indefinite" path={d} />
+                </g>
+              ))}
+              <g className="is-output">
+                <circle r="7.5" className="pd-flow__halo" />
+                <circle r="3.5" />
+                <animateMotion dur="1.8s" repeatCount="indefinite" path={wires.output} />
               </g>
             </svg>
 
             <div className="pd-flow__card pd-flow__platforms pd-anim pd-anim--rise" style={delay(T.platforms)}>
               <p className="pd-flow__card-title">Your Platform</p>
               <div className="pd-flow__grid">
-                {platforms.map((platform, index) =>
-                  platform ? (
-                    <span
-                      key={platform.label}
-                      className="pd-flow__tile pd-anim pd-anim--pop"
-                      data-label={platform.label}
-                      style={delay(T.platforms + 0.15 + index * 0.06, { "--i": index })}
-                    >
-                      <Image src={platform.src} alt="" width={30} height={30} sizes="30px" />
-                    </span>
-                  ) : (
-                    <span key={`empty-${index}`} className="pd-flow__tile is-empty" />
-                  ),
-                )}
+                {platforms.map((platform, index) => (
+                  <span
+                    key={platform.label}
+                    className="pd-flow__tile pd-anim pd-anim--pop"
+                    data-label={platform.label}
+                    style={delay(T.platforms + 0.15 + index * 0.06, { "--i": index })}
+                  >
+                    <Image src={platform.src} alt="" width={30} height={30} sizes="30px" />
+                  </span>
+                ))}
               </div>
             </div>
 
