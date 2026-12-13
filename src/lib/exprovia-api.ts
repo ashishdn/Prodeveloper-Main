@@ -4,15 +4,22 @@ import { cacheLife, cacheTag } from "next/cache";
 import { wordpressCachePolicy } from "@/lib/cache-policy";
 import type { MegaMenu } from "@/data/services-menu";
 import {
+  toCaseStudy,
+  toCaseStudyCards,
   toInsight,
   toInsightCards,
+  toServiceCategories,
+  toServiceCategory,
   toServiceRefs,
   toServicesMenu,
   toSolutionGroups,
   toSolutionPage,
   toSolutionsMenu,
+  type CaseStudy,
+  type CaseStudyCard,
   type Insight,
   type InsightCard,
+  type ServiceCategory,
   type ServiceRef,
   type SolutionGroup,
   type SolutionPage,
@@ -108,6 +115,32 @@ async function safely<T>(label: string, load: () => Promise<T>, fallback: T): Pr
   }
 }
 
+// ---------- Service categories ----------
+
+/** Every category with its services (featured: only the featured ones). */
+export async function getServiceCategories(featured = false): Promise<ServiceCategory[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:service-categories");
+  return toServiceCategories(await getData(featured ? "service-categories?featured=true" : "service-categories"));
+}
+
+export async function getServiceCategory(slug: string): Promise<ServiceCategory | null> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:service-categories", `api:service-category:${slug}`);
+  if (!SLUG.test(slug)) return null;
+  return toServiceCategory(await getData(`service-categories/${slug}`));
+}
+
+export async function findServiceCategories(featured = false): Promise<ServiceCategory[]> {
+  return safely(featured ? "featured service categories" : "service categories", () => getServiceCategories(featured), []);
+}
+
+export async function findServiceCategory(slug: string): Promise<ServiceCategory | null> {
+  return safely(`service category ${slug}`, () => getServiceCategory(slug), null);
+}
+
 // ---------- Header menus ----------
 
 async function getServiceCategoriesMenu(): Promise<unknown> {
@@ -127,8 +160,10 @@ async function getSolutionsMenuData(): Promise<unknown> {
 /** The live Services and Solutions mega menus; a menu the API cannot give is
  *  left out, and the header keeps its built-in fallback for it. */
 export async function findMenus(): Promise<{ services?: MegaMenu; solutions?: MegaMenu }> {
+  const categories = await findServiceCategories();
+  const icons = Object.fromEntries(categories.map((category) => [category.slug, category.icon]));
   const [services, solutions] = await Promise.all([
-    safely("services menu", async () => toServicesMenu(await getServiceCategoriesMenu()), null),
+    safely("services menu", async () => toServicesMenu(await getServiceCategoriesMenu(), icons), null),
     safely("solutions menu", async () => toSolutionsMenu(await getSolutionsMenuData()), null),
   ]);
   return { ...(services ? { services } : {}), ...(solutions ? { solutions } : {}) };
@@ -188,4 +223,30 @@ export async function findInsights(): Promise<InsightCard[] | null> {
 
 export async function findInsight(slug: string): Promise<Insight | null> {
   return safely(`insight ${slug}`, () => getInsight(slug), null);
+}
+
+// ---------- Case studies ----------
+
+export async function getCaseStudies(): Promise<CaseStudyCard[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:case-studies");
+  return toCaseStudyCards(await getData("case-studies"));
+}
+
+export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:case-studies", `api:case-study:${slug}`);
+  if (!SLUG.test(slug)) return null;
+  return toCaseStudy(await getData(`case-studies/${slug}`));
+}
+
+/** The case studies list, or null when the API could not be reached. */
+export async function findCaseStudies(): Promise<CaseStudyCard[] | null> {
+  return safely("case studies", getCaseStudies, null);
+}
+
+export async function findCaseStudy(slug: string): Promise<CaseStudy | null> {
+  return safely(`case study ${slug}`, () => getCaseStudy(slug), null);
 }

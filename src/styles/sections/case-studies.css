@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Case studies from the Exprovia API (src/components/case-studies/).
+   Built on the shared hero (.pd-svd-*), cards (.pd-sp-*), insight cards and
+   result tiles (.pd-insight*, .pd-sol-*); this adds the case study parts.
+   Hover only changes colour, border and glow: nothing moves.
+   ========================================================================== */
+
+@layer components {
+  /* Headline numbers on a card. */
+  .pd-cs-card__metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 18px 0 0;
+  }
+  .pd-cs-card__metrics > div {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 10px 12px;
+    border: 1px solid rgb(var(--rgb-slate-200));
+    border-radius: 12px;
+    background: rgb(var(--rgb-slate-50));
+  }
+  .pd-cs-card__metrics dt {
+    color: rgb(var(--rgb-slate-500));
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pd-cs-card__metrics dd {
+    margin: 0 0 2px;
+    color: rgb(var(--rgb-brand-hover));
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  /* Hero panel: cover image and chips. */
+  .pd-cs-cover {
+    background: rgb(var(--rgb-white) / 0.04);
+  }
+  .pd-cs-cover img {
+    object-fit: cover;
+  }
+  .pd-cs-chips {
+    margin-top: 18px;
+  }
+  .pd-svd-panel .pd-cs-chips > li {
+    border: 1px solid rgb(var(--rgb-white) / 0.1);
+    background: rgb(var(--rgb-white) / 0.06);
+    color: rgb(var(--rgb-white) / 0.85);
+  }
+
+  /* Challenge and solution, side by side on large screens. */
+  .pd-cs-stories {
+    display: grid;
+    gap: 22px;
+  }
+  @media (min-width: 1024px) {
+    .pd-cs-stories {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 26px;
+    }
+  }
+  .pd-cs-story {
+    padding: 30px 28px;
+  }
+  .pd-cs-story__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: rgb(var(--rgb-brand-hover));
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .pd-cs-story[data-tone="challenge"] .pd-cs-story__kicker {
+    color: rgb(var(--rgb-slate-500));
+  }
+  .pd-cs-story__kicker::before {
+    content: "";
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .pd-cs-story__title {
+    margin: 12px 0 0;
+    color: rgb(var(--rgb-slate-900));
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .pd-cs-story__body {
+    margin-top: 14px;
+    color: rgb(var(--rgb-slate-600));
+    font-size: 15.5px;
+    line-height: 1.7;
+  }
+  .pd-cs-story__list {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pd-cs-story__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: rgb(var(--rgb-slate-700));
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .pd-cs-story__list .pd-svd-panel__check {
+    margin-top: 2px;
+  }
+
+  /* Gallery */
+  .pd-cs-gallery {
+    display: grid;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .pd-cs-gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+  .pd-cs-gallery li {
+    overflow: hidden;
+    border: 1px solid rgb(var(--rgb-slate-200));
+    border-radius: 20px;
+    background: rgb(var(--rgb-slate-50));
+  }
+  .pd-cs-gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Client words */
+  .pd-cs-quote {
+    max-width: 820px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .pd-cs-quote blockquote {
+    margin: 0;
+    color: rgb(var(--rgb-slate-900));
+    font-size: clamp(20px, 2.4vw, 28px);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+  .pd-cs-quote blockquote::before {
+    content: "\201C";
+    display: block;
+    color: rgb(var(--rgb-brand-green));
+    font-size: 64px;
+    line-height: 0.6;
+  }
+  .pd-cs-quote figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 22px;
+    color: rgb(var(--rgb-slate-500));
+    font-size: 14px;
+  }
+  .pd-cs-quote figcaption strong {
+    color: rgb(var(--rgb-slate-900));
+    font-size: 15px;
+  }
+}

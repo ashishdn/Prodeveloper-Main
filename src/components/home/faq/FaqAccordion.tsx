@@ -32,9 +32,19 @@ const NAV_KEYS = new Set(["ArrowDown", "ArrowUp", "Home", "End"]);
  * JS. Arrow Up/Down, Home and End move focus between the questions.
  * Styles: src/styles/sections/faq.css
  */
-export default function FaqAccordion({ items }: { items: readonly FaqEntry[] }) {
+export default function FaqAccordion({
+  items,
+  start = 0,
+  openFirst = true,
+}: {
+  items: readonly FaqEntry[];
+  /** Numbers continue from here (the FAQ page splits one list into topics). */
+  start?: number;
+  /** Open the first answer on load. */
+  openFirst?: boolean;
+}) {
   const baseId = useId();
-  const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(openFirst ? (items[0]?.id ?? null) : null);
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!NAV_KEYS.has(event.key)) return;
@@ -83,7 +93,7 @@ export default function FaqAccordion({ items }: { items: readonly FaqEntry[] }) 
                 >
                   <span className="pd-faq__label">
                     <span className="pd-faq__num" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
+                      {String(start + index + 1).padStart(2, "0")}
                     </span>
                     <span className="pd-faq__question">{item.question}</span>
                   </span>

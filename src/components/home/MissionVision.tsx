@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { SpotlightArea } from "@/components/Spotlight";
 import { CheckIcon, MissionIcon, VisionIcon, principleIcons } from "./mission/icons";
 
-// Mission & Vision: sits between the dark hero and Services. A centred
+// Mission & Vision (About page, soft surface). A centred
 // heading, two equal statement cards (Mission on white, Vision on deep
 // brand green) with gradient borders, numbered kickers and a large faint
 // watermark icon, and the four core values in one divided band underneath.

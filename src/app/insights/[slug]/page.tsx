@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: InsightPageProps): Promise<Me
   };
 }
 
-// One article from the Exprovia API: Hero (dark) > article (white)
-// > Contact (dark). Styles: src/styles/sections/solutions.css.
+// One article from the Exprovia API: Hero (dark) > article (white).
+// Styles: src/styles/sections/solutions.css.
 async function InsightArticle({ params }: InsightPageProps) {
   const { slug } = await params;
   const insight = await findInsight(slug);

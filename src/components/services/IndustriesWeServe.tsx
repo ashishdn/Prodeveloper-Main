@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Icon } from "@/components/icon";
 import { SectionHeading } from "@/components/SectionHeading";
 
@@ -23,11 +22,7 @@ const industries = [
   { label: "Finance", icon: "dollar-sign" },
 ] as const;
 
-function demoFilterHref(label: string) {
-  const query = new URLSearchParams({ filters: `industry-type:${label}` });
-  return `/demo-showcase/?${query.toString()}`;
-}
-
+// Plain cards, not links. Hover only changes colours, nothing moves.
 export default function IndustriesWeServe() {
   return (
     <section className="relative isolate overflow-hidden bg-brand-dark px-6 py-20 text-white md:py-28 lg:py-32">
@@ -53,23 +48,21 @@ export default function IndustriesWeServe() {
           className="mb-12 md:mb-16"
         />
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 lg:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 lg:grid-cols-6">
           {industries.map((industry) => (
-            <Link
+            <li
               key={industry.label}
-              href={demoFilterHref(industry.label)}
-              prefetch={false}
-              className="pd-lift-guard group relative flex min-h-36 flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/[0.045] px-3 py-6 text-center transition duration-300 hover:-translate-y-2 hover:border-brand-light hover:bg-brand-light hover:shadow-[0_20px_55px_rgba(0,0,0,0.18)] focus-visible:border-brand-light focus-visible:bg-brand-light md:min-h-40"
+              className="group relative flex min-h-36 flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/[0.045] px-3 py-6 text-center transition-colors duration-300 hover:border-brand-light/50 hover:bg-white/[0.08] md:min-h-40"
             >
-              <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-brand-light transition duration-300 group-hover:rotate-12 group-hover:bg-white group-hover:text-brand-dark group-focus-visible:rotate-12 group-focus-visible:bg-white group-focus-visible:text-brand-dark">
+              <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-brand-light transition-colors duration-300 group-hover:bg-brand-light group-hover:text-brand-dark">
                 <Icon name={industry.icon} className="h-6 w-6" />
               </span>
               <span className="text-[10px] font-black uppercase tracking-[0.08em] text-white sm:text-xs">
                 {industry.label}
               </span>
-            </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

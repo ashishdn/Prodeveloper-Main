@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Service categories from the Exprovia API
+   (src/components/services/categories/). The cards are the dark service
+   cards (.pd-svc in services.css); this adds the category's artwork, its
+   topics, its list of services and the category page hero. Hover only
+   changes colour, border and glow: nothing moves or resizes.
+   ========================================================================== */
+
+@layer components {
+  /* A single card (the home page with one featured category) sits centred. */
+  .pd-svc-grid--single {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+  @media (min-width: 768px) {
+    .pd-svc-grid--single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* The category artwork, top right, fading into the card. */
+  .pd-cat__art {
+    position: absolute;
+    top: -6px;
+    right: -18px;
+    z-index: -1;
+    width: min(62%, 360px);
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    opacity: 0.5;
+    -webkit-mask-image: radial-gradient(ellipse 70% 75% at 70% 40%, black 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 75% at 70% 40%, black 30%, transparent 75%);
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .pd-cat:hover .pd-cat__art {
+    opacity: 0.75;
+  }
+  .pd-cat__icon {
+    color: rgb(var(--rgb-brand-hover));
+  }
+  .pd-cat__icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* Topics (the API tags), or a service's card points. */
+  .pd-cat__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 7px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pd-cat__tag {
+    padding: 6px 11px;
+    border: 1px solid rgb(var(--rgb-white) / 0.1);
+    border-radius: 999px;
+    background: rgb(var(--rgb-white) / 0.045);
+    color: rgb(var(--rgb-white) / 0.85);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* The category's services, each a link to its page. */
+  .pd-cat__list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+  }
+  .pd-cat__list ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pd-cat__svc {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgb(var(--rgb-white) / 0.08);
+    border-radius: 12px;
+    background: rgb(var(--rgb-white) / 0.035);
+    color: rgb(var(--rgb-white) / 0.9);
+    text-decoration: none;
+    transition:
+      border-color 0.35s ease,
+      background-color 0.35s ease,
+      color 0.35s ease;
+  }
+  .pd-cat__svc-num {
+    flex: none;
+    color: rgb(var(--rgb-brand-light));
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
+  .pd-cat__svc-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .pd-cat__svc svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    color: rgb(var(--rgb-white) / 0.4);
+    transition: color 0.35s ease;
+  }
+  .pd-cat__svc:hover,
+  .pd-cat__svc:focus-visible {
+    border-color: rgb(var(--rgb-brand-green) / 0.5);
+    background: rgb(var(--rgb-brand-green) / 0.1);
+    color: rgb(var(--rgb-white));
+  }
+  .pd-cat__svc:hover svg,
+  .pd-cat__svc:focus-visible svg {
+    color: rgb(var(--rgb-brand-light));
+  }
+  .pd-cat__svc:focus-visible {
+    outline: 2px solid rgb(var(--rgb-brand-light));
+    outline-offset: 2px;
+  }
+
+  /* ---------- Category page hero ---------- */
+  .pd-cat-hero__tagline {
+    margin: 16px 0 0;
+    color: rgb(var(--rgb-brand-light));
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .pd-cat-hero__art {
+    display: grid;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 22px;
+    overflow: hidden;
+    place-items: center;
+    border: 1px solid rgb(var(--rgb-white) / 0.08);
+    border-radius: 18px;
+    background: radial-gradient(ellipse at 50% 45%, rgb(var(--rgb-brand-green) / 0.18), transparent 70%);
+  }
+  .pd-cat-hero__art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}

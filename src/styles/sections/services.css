@@ -28,7 +28,10 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0 var(--svc-gap);
     }
-    .pd-svc-grid > .pd-svc:not(:nth-last-child(-n + 2)) {
+    .pd-svc-grid > .pd-svc:not(:nth-last-child(-n + 2)),
+    /* With an odd count the last card sits alone, so the one before it is
+       not in the last row either. */
+    .pd-svc-grid > .pd-svc:nth-child(even):nth-last-child(2) {
       margin-bottom: var(--svc-gap);
     }
   }

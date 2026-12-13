@@ -20,7 +20,7 @@ const hero = (
 );
 
 // Articles from the Exprovia API (cached, see src/lib/exprovia-api.ts):
-// Hero (dark) > articles (white) > Contact (dark).
+// Hero (dark) > articles (white).
 async function Insights() {
   return <InsightCards insights={await findInsights()} />;
 }

@@ -1,453 +1,204 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { WhyChooseUsMotion } from "./WhyChooseUsMotion";
-import { ButtonIcon } from "../ButtonIcon";
+import { ButtonIcon } from "@/components/ButtonIcon";
 import { SectionHeading } from "@/components/SectionHeading";
+import { SpotlightArea } from "@/components/Spotlight";
+
+// About page "Why partners trust me" (dark surface): a statement card with
+// two numbers, four reasons and a trust band. Same glass cards and cursor
+// spotlight as the rest of the site; hover only changes colours.
+// Styles: src/styles/sections/about-page.css
+
+const reveal = (index: number) => ({ "--reveal-i": index }) as CSSProperties;
+
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
+
+const reasons: { title: string; text: string; icon: ReactNode }[] = [
+  {
+    title: "Deep Industry Expertise",
+    text: "7+ years of engineering knowledge applied to every project.",
+    icon: (
+      <>
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    ),
+  },
+  {
+    title: "High Performance",
+    text: "Page speed and security optimized for maximum conversions.",
+    icon: <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />,
+  },
+  {
+    title: "On-Time Delivery",
+    text: "Strict adherence to deadlines with zero compromise on quality.",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </>
+    ),
+  },
+  {
+    title: "Future-Proof Tech",
+    text: "Scaling your business with the latest, most secure technology stacks.",
+    icon: (
+      <>
+        <path d="m18 16 4-4-4-4" />
+        <path d="m6 8-4 4 4 4" />
+        <path d="m14.5 4-5 16" />
+      </>
+    ),
+  },
+];
+
+const faces = [
+  "/assets/about/client_2_yxasft-665a43d7.png",
+  "/assets/about/client_1_uosiht-40d6d777.webp",
+  "/assets/about/WhatsApp_Image_2026-03-31_at_11-38-22_AM_ukxpfv-21f64a11.jpg",
+];
+
+/** The faint "engine" drawing behind the statement (SVG animations, no JS). */
+function EngineArt() {
+  const green = "rgb(var(--rgb-brand-light))";
+  return (
+    <svg className="pd-why__art" viewBox="0 0 400 400" fill="none" aria-hidden="true" focusable="false">
+      <path d="M120 120 L280 280 M280 120 L120 280" stroke={green} strokeWidth="0.6" opacity="0.4" strokeDasharray="4 4" />
+      <circle cx="200" cy="200" r="140" stroke={green} strokeWidth="0.6" strokeDasharray="15 15" opacity="0.35">
+        <animateTransform attributeName="transform" type="rotate" from="0 200 200" to="360 200 200" dur="40s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="200" cy="200" r="96" stroke={green} strokeWidth="0.5" opacity="0.25" />
+      <path d="M200 150 L243.3 175 V225 L200 250 L156.7 225 V175 Z" stroke={green} strokeWidth="2">
+        <animate attributeName="opacity" values="0.35;1;0.35" dur="3s" repeatCount="indefinite" />
+      </path>
+      <circle cx="200" cy="200" r="15" fill={green} opacity="0.8">
+        <animate attributeName="r" values="15;18;15" dur="2s" repeatCount="indefinite" />
+      </circle>
+      {[
+        [120, 120],
+        [280, 120],
+        [120, 280],
+        [280, 280],
+      ].map(([cx, cy]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="5" fill={green} />
+      ))}
+      <circle cx="120" cy="120" r="5" stroke={green}>
+        <animate attributeName="r" values="5;15" dur="1.5s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="1;0" dur="1.5s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="280" cy="280" r="5" stroke={green}>
+        <animate attributeName="r" values="5;15" dur="1.5s" begin="0.5s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="1;0" dur="1.5s" begin="0.5s" repeatCount="indefinite" />
+      </circle>
+      <circle r="3" fill="rgb(var(--rgb-white))">
+        <animateMotion path="M120 120 L280 280" dur="3s" repeatCount="indefinite" />
+      </circle>
+      <circle r="3" fill="rgb(var(--rgb-white))">
+        <animateMotion path="M280 120 L120 280" dur="4s" repeatCount="indefinite" />
+      </circle>
+    </svg>
+  );
+}
 
 export default function WhyChooseUs() {
   return (
-    <WhyChooseUsMotion>
-      <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
-        style={
-          {
-            backgroundImage:
-              "linear-gradient(rgb(var(--rgb-brand-green)) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--rgb-brand-green)) 1px, transparent 1px)",
-            backgroundSize: "50px 50px",
-          } as CSSProperties
-        }
-      ></div>
-
-      <div className="absolute -top-24 -right-24 w-[600px] h-[600px] opacity-[0.05] pointer-events-none">
-        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <circle
-            cx="100"
-            cy="100"
-            r="20"
-            fill="none"
-            stroke="rgb(var(--rgb-brand-green))"
-            strokeWidth="0.5"
-          ></circle>
-
-          <circle
-            cx="100"
-            cy="100"
-            r="40"
-            fill="none"
-            stroke="rgb(var(--rgb-brand-green))"
-            strokeWidth="0.5"
-          ></circle>
-
-          <circle
-            cx="100"
-            cy="100"
-            r="60"
-            fill="none"
-            stroke="rgb(var(--rgb-brand-green))"
-            strokeWidth="0.5"
-          ></circle>
-
-          <circle
-            cx="100"
-            cy="100"
-            r="80"
-            fill="none"
-            stroke="rgb(var(--rgb-brand-green))"
-            strokeWidth="0.5"
-          ></circle>
-
-          <circle
-            cx="100"
-            cy="100"
-            r="100"
-            fill="none"
-            stroke="rgb(var(--rgb-brand-green))"
-            strokeWidth="0.5"
-          ></circle>
-        </svg>
-      </div>
-
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          id="blob-why-1"
-          className="absolute -top-24 -left-24 w-96 h-96 bg-brand-green/10 rounded-full blur-[100px]"
-        ></div>
-
-        <div
-          id="blob-why-2"
-          className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-emerald-900/20 rounded-full blur-[120px]"
-        ></div>
-      </div>
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        <SectionHeading
-          align="left"
-          tone="dark"
-          eyebrow="Strategic Partnership"
-          title="Why Partners Trust Me"
-          accent="With Their Vision"
-          className="mb-12 md:mb-16"
-        />
-
-        <div className="grid lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-5 relative group overflow-hidden rounded-[3rem] bg-white/5 border border-white/10 p-10 flex flex-col justify-between min-h-[500px] hover:border-brand-green/30 transition-all duration-500 shadow-2xl">
-            <div className="relative z-20">
-              <h3 className="text-3xl font-bold text-white mb-6 leading-tight">
-                {"Driving Success "}
-                <br />
-                {" Through Innovation."}
-              </h3>
-
-              <p className="text-slate-400 text-sm max-w-xs leading-relaxed italic">
-                {
-                  '"I don\'t just build websites; I build the digital engine that scales your business vision."'
-                }
-              </p>
-            </div>
-
-            <div className="absolute inset-0 flex items-center justify-center opacity-30 group-hover:opacity-60 transition-opacity duration-700 pointer-events-none z-10">
-              <svg
-                viewBox="0 0 400 400"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-full h-full scale-90"
-              >
-                <path
-                  d="M120 120 L280 280 M280 120 L120 280"
-                  stroke="rgb(var(--rgb-brand-green))"
-                  strokeWidth="0.5"
-                  opacity="0.3"
-                  strokeDasharray="4 4"
-                ></path>
-
-                <circle
-                  cx="200"
-                  cy="200"
-                  r="140"
-                  stroke="rgb(var(--rgb-brand-green))"
-                  strokeWidth="0.5"
-                  strokeDasharray="15 15"
-                  opacity="0.2"
-                >
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    from="0 200 200"
-                    to="360 200 200"
-                    dur="40s"
-                    repeatCount="indefinite"
-                  ></animateTransform>
-                </circle>
-
-                <path
-                  d="M200 150 L243.3 175 V225 L200 250 L156.7 225 V175 Z"
-                  stroke="rgb(var(--rgb-brand-green))"
-                  strokeWidth="2"
-                  fill="none"
-                >
-                  <animate
-                    attributeName="opacity"
-                    values="0.3;1;0.3"
-                    dur="3s"
-                    repeatCount="indefinite"
-                  ></animate>
-                </path>
-
-                <circle
-                  cx="200"
-                  cy="200"
-                  r="15"
-                  fill="rgb(var(--rgb-brand-green))"
-                  opacity="0.8"
-                >
-                  <animate
-                    attributeName="r"
-                    values="15;18;15"
-                    dur="2s"
-                    repeatCount="indefinite"
-                  ></animate>
-                </circle>
-
-                <g>
-                  <circle
-                    cx="120"
-                    cy="120"
-                    r="5"
-                    fill="rgb(var(--rgb-brand-green))"
-                  ></circle>
-
-                  <circle
-                    cx="280"
-                    cy="120"
-                    r="5"
-                    fill="rgb(var(--rgb-brand-green))"
-                  ></circle>
-
-                  <circle
-                    cx="120"
-                    cy="280"
-                    r="5"
-                    fill="rgb(var(--rgb-brand-green))"
-                  ></circle>
-
-                  <circle
-                    cx="280"
-                    cy="280"
-                    r="5"
-                    fill="rgb(var(--rgb-brand-green))"
-                  ></circle>
-
-                  <circle
-                    cx="120"
-                    cy="120"
-                    r="5"
-                    stroke="rgb(var(--rgb-brand-green))"
-                  >
-                    <animate
-                      attributeName="r"
-                      values="5;15"
-                      dur="1.5s"
-                      repeatCount="indefinite"
-                    ></animate>
-
-                    <animate
-                      attributeName="opacity"
-                      values="1;0"
-                      dur="1.5s"
-                      repeatCount="indefinite"
-                    ></animate>
-                  </circle>
-
-                  <circle
-                    cx="280"
-                    cy="280"
-                    r="5"
-                    stroke="rgb(var(--rgb-brand-green))"
-                  >
-                    <animate
-                      attributeName="r"
-                      values="5;15"
-                      dur="1.5s"
-                      begin="0.5s"
-                      repeatCount="indefinite"
-                    ></animate>
-
-                    <animate
-                      attributeName="opacity"
-                      values="1;0"
-                      dur="1.5s"
-                      begin="0.5s"
-                      repeatCount="indefinite"
-                    ></animate>
-                  </circle>
-                </g>
-
-                <circle r="3" fill="rgb(var(--rgb-white))">
-                  <animateMotion
-                    path="M120 120 L280 280"
-                    dur="3s"
-                    repeatCount="indefinite"
-                  ></animateMotion>
-                </circle>
-
-                <circle r="3" fill="rgb(var(--rgb-white))">
-                  <animateMotion
-                    path="M280 120 L120 280"
-                    dur="4s"
-                    repeatCount="indefinite"
-                  ></animateMotion>
-                </circle>
-              </svg>
-            </div>
-
-            <div className="relative z-20 flex items-center gap-4">
-              <div className="p-5 bg-brand-green rounded-2xl shadow-[0_10px_30px_rgb(var(--rgb-brand-green)_/_0.3)]">
-                <p className="text-3xl font-black text-brand-dark leading-none">
-                  {"7+"}
-                </p>
-
-                <p className="text-[9px] font-black uppercase text-brand-dark/70 mt-1">
-                  {"Years Exp"}
-                </p>
-              </div>
-
-              <div className="p-5 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10">
-                <p className="text-3xl font-black text-white leading-none">
-                  {"260+"}
-                </p>
-
-                <p className="text-[9px] font-black uppercase text-brand-green mt-1">
-                  {"Global Trust"}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
-            <div className="group p-8 rounded-[2.5rem] bg-white/5 border border-white/5 hover:border-brand-green/40 hover:bg-white/[0.08] transition-all duration-500">
-              <div className="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center text-brand-green mb-8 group-hover:bg-brand-green group-hover:text-brand-dark transition-all duration-700 group-hover:rotate-[360deg]">
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  ></path>
-                </svg>
-              </div>
-
-              <h4 className="text-xl font-bold text-white mb-3 group-hover:text-brand-green">
-                {"Deep Industry Expertise"}
-              </h4>
-
-              <p className="text-slate-400 text-sm leading-relaxed">
-                {
-                  "7+ years of engineering knowledge applied to every project."
-                }
-              </p>
-            </div>
-
-            <div className="group p-8 rounded-[2.5rem] bg-white/5 border border-white/5 hover:border-brand-green/40 hover:bg-white/[0.08] transition-all duration-500">
-              <div className="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center text-brand-green mb-8 group-hover:bg-brand-green group-hover:text-brand-dark transition-all duration-700 group-hover:rotate-[360deg]">
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  ></path>
-                </svg>
-              </div>
-
-              <h4 className="text-xl font-bold text-white mb-3 group-hover:text-brand-green">
-                {"High Performance"}
-              </h4>
-
-              <p className="text-slate-400 text-sm leading-relaxed">
-                {
-                  "Page speed and security optimized for maximum conversions."
-                }
-              </p>
-            </div>
-
-            <div className="group p-8 rounded-[2.5rem] bg-white/5 border border-white/5 hover:border-brand-green/40 hover:bg-white/[0.08] transition-all duration-500">
-              <div className="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center text-brand-green mb-8 group-hover:bg-brand-green group-hover:text-brand-dark transition-all duration-700 group-hover:rotate-[360deg]">
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  ></path>
-                </svg>
-              </div>
-
-              <h4 className="text-xl font-bold text-white mb-3 group-hover:text-brand-green">
-                {"On-Time Delivery"}
-              </h4>
-
-              <p className="text-slate-400 text-sm leading-relaxed">
-                {
-                  "Strict adherence to deadlines with zero compromise on quality."
-                }
-              </p>
-            </div>
-
-            <div className="group p-8 rounded-[2.5rem] bg-white/5 border border-white/5 hover:border-brand-green/40 hover:bg-white/[0.08] transition-all duration-500">
-              <div className="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center text-brand-green mb-8 group-hover:bg-brand-green group-hover:text-brand-dark transition-all duration-700 group-hover:rotate-[360deg]">
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
-                  ></path>
-                </svg>
-              </div>
-
-              <h4 className="text-xl font-bold text-white mb-3 group-hover:text-brand-green">
-                {"Future-Proof Tech"}
-              </h4>
-
-              <p className="text-slate-400 text-sm leading-relaxed">
-                {
-                  "Scaling your business with the latest, most secure technology stacks."
-                }
-              </p>
-            </div>
-          </div>
+    <section id="why-me" className="pd-surface pd-surface--dark pd-sp-section pd-why">
+      <div className="pd-sp-wrap relative">
+        <div className="pd-why__head" data-reveal>
+          <SectionHeading
+            align="left"
+            tone="dark"
+            eyebrow="Strategic Partnership"
+            title="Why Partners Trust Me"
+            accent="With Their Vision"
+          />
         </div>
 
-        <div className="mt-16 flex flex-col md:flex-row items-center justify-between p-8 rounded-[2.5rem] bg-white/5 border border-white/10 backdrop-blur-md gap-8">
-          <div className="flex items-center gap-6">
-              <div className="flex -space-x-4">
-              <Image
-                width={48}
-                height={48}
-                sizes="48px"
-                alt=""
-                src="/assets/about/client_2_yxasft-665a43d7.png"
-                  className="w-12 h-12 rounded-full border-4 border-brand-dark"
-                loading="lazy"
-              />
-
-              <Image
-                width={48}
-                height={48}
-                sizes="48px"
-                alt=""
-                src="/assets/about/client_1_uosiht-40d6d777.webp"
-                  className="w-12 h-12 rounded-full border-4 border-brand-dark"
-                loading="lazy"
-              />
-
-              <Image
-                width={48}
-                height={48}
-                sizes="48px"
-                alt=""
-                src="/assets/about/WhatsApp_Image_2026-03-31_at_11-38-22_AM_ukxpfv-21f64a11.jpg"
-                  className="w-12 h-12 rounded-full border-4 border-brand-dark"
-                loading="lazy"
-              />
-
-              <div className="w-12 h-12 rounded-full bg-brand-green border-4 border-brand-dark flex items-center justify-center text-[10px] font-black text-brand-dark">
-                {"260+"}
-              </div>
+        <SpotlightArea className="pd-why__grid">
+          <article className="pd-why__lead" data-spotlight data-reveal>
+            <EngineArt />
+            <div className="pd-why__lead-copy">
+              <p className="pd-why__kicker">My approach</p>
+              <h3 className="pd-why__lead-title">
+                Driving Success <br />
+                Through <em>Innovation.</em>
+              </h3>
+              <p className="pd-why__quote">
+                &ldquo;I don&apos;t just build websites; I build the digital engine that scales
+                your business vision.&rdquo;
+              </p>
             </div>
+            <ul className="pd-why__stats">
+              <li className="pd-why__stat pd-why__stat--solid">
+                <span className="pd-why__stat-value">7+</span>
+                <span className="pd-why__stat-label">Years Exp</span>
+              </li>
+              <li className="pd-why__stat">
+                <span className="pd-why__stat-value">260+</span>
+                <span className="pd-why__stat-label">Global Trust</span>
+              </li>
+            </ul>
+          </article>
 
-            <p className="text-white/60 text-sm font-medium italic">
-              {'"Exceptional quality that exceeds industry standards."'}
+          {reasons.map((reason, index) => (
+            <article
+              key={reason.title}
+              className="pd-why__card"
+              data-spotlight
+              data-reveal
+              style={reveal(index % 2)}
+            >
+              <div className="pd-why__card-top">
+                <span className="pd-why__icon">
+                  <Icon>{reason.icon}</Icon>
+                </span>
+                <span className="pd-why__num" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <h3 className="pd-why__title">{reason.title}</h3>
+              <p className="pd-why__text">{reason.text}</p>
+            </article>
+          ))}
+        </SpotlightArea>
+
+        <div className="pd-why__band" data-reveal>
+          <div className="pd-why__band-copy">
+            <ul className="pd-why__faces" aria-hidden="true">
+              {faces.map((src) => (
+                <li key={src}>
+                  <Image src={src} alt="" width={46} height={46} sizes="46px" loading="lazy" />
+                </li>
+              ))}
+              <li className="pd-why__faces-more">260+</li>
+            </ul>
+            <p className="pd-why__band-text">
+              <strong>Trusted by 260+ clients</strong>
+              Exceptional quality that exceeds industry standards.
             </p>
           </div>
-
           <Link href="/services/" className="pd-btn">
             <span>Build Your Vision</span>
             <ButtonIcon />
           </Link>
         </div>
       </div>
-    </WhyChooseUsMotion>
+    </section>
   );
 }

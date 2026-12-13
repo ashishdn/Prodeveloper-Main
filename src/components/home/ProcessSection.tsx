@@ -26,7 +26,7 @@ export default function ProcessSection() {
           }
           cta={
             <>
-              <Link href="#contact" className="pd-btn">
+              <Link href="/#contact" className="pd-btn">
                 <span>Start Your Project</span>
                 <ButtonIcon />
               </Link>

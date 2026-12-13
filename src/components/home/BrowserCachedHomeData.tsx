@@ -36,13 +36,19 @@ export default function BrowserCachedHomeData({
   showServices = true,
   showProjects = true,
   showFeedback = true,
+  services,
   afterProjects,
+  feedbackTone,
 }: {
   showServices?: boolean;
   showProjects?: boolean;
   showFeedback?: boolean;
+  /** Rendered in place of the built-in services section (the home page passes the API categories). */
+  services?: ReactNode;
   /** Rendered between the projects and the testimonials (the home page puts its process section here). */
   afterProjects?: ReactNode;
+  /** Surface of the testimonials (dark by default). */
+  feedbackTone?: "dark" | "light";
 } = {}) {
   const [data, setData] = useState<HomePageData | null>(null);
 
@@ -75,7 +81,8 @@ export default function BrowserCachedHomeData({
 
   return (
     <>
-      {showServices && (
+      {services}
+      {showServices && !services && (
         <ServicesSection
           initialServices={data?.services ?? []}
           source="featured"
@@ -88,6 +95,7 @@ export default function BrowserCachedHomeData({
       {showFeedback && (
         <TestimonialsSection
           initialData={data?.feedback ?? { items: [], total: 0 }}
+          tone={feedbackTone}
         />
       )}
     </>

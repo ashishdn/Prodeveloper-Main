@@ -48,7 +48,7 @@ const navigation: NavigationItem[] = [
   { label: "Services", href: "/services/", mega: "services" },
   { label: "Solutions", href: "/solutions/", mega: "solutions" },
   { label: "Work", href: "/work/" },
-  { label: "Case Studies", href: "/#portfolio" },
+  { label: "Case Studies", href: "/case-studies/" },
   { label: "Insights", href: "/insights/" },
 ];
 

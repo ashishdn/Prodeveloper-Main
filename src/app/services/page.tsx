@@ -1,8 +1,11 @@
 import PageHero from "@/components/PageHero";
-import ServicesSection from "@/components/ServicesSection";
+import { Suspense } from "react";
+import ApiServicesSection, { ApiServicesSkeleton } from "@/components/services/categories/ApiServicesSection";
 import type { Metadata } from "next";
 import BrowserCachedHomeData from "@/components/home/BrowserCachedHomeData";
 import IndustriesWeServe from "@/components/services/IndustriesWeServe";
+import ProcessSection from "@/components/home/ProcessSection";
+import HomeFaq from "@/components/home/HomeFaq";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -10,6 +13,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services/" },
 };
 
+// Section order and background rhythm, top to bottom:
+// Hero (dark) > Service categories (white) > Process (soft)
+// > Industries (dark) > Testimonials (white) > FAQ (soft) > Footer (dark).
 export default function ServicesPage() {
   return (
     <>
@@ -31,13 +37,15 @@ export default function ServicesPage() {
           },
         ]}
       />
-      <ServicesSection
-        initialServices={[]}
-        source="all"
-        initialCount={12}
-      />
+      {/* Service categories from the Exprovia API: each card opens its
+          category page, and from there every single service. */}
+      <Suspense fallback={<ApiServicesSkeleton count={4} />}>
+        <ApiServicesSection />
+      </Suspense>
+      <ProcessSection />
       <IndustriesWeServe />
-      <BrowserCachedHomeData showServices={false} showProjects={false} />
+      <BrowserCachedHomeData showServices={false} showProjects={false} feedbackTone="light" />
+      <HomeFaq />
     </>
   );
 }

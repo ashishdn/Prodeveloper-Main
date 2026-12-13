@@ -8,6 +8,11 @@
 @import "../styles/sections/service-detail.css";
 @import "../styles/sections/service-page.css";
 @import "../styles/sections/solutions.css";
+/* Exprovia API pages: service categories and case studies. */
+@import "../styles/sections/service-categories.css";
+@import "../styles/sections/case-studies.css";
+/* About page "why partners trust me" cards and the FAQ page topic groups. */
+@import "../styles/sections/about-page.css";
 @import "../styles/sections/mission.css";
 @import "../styles/sections/process.css";
 @import "../styles/sections/about.css";

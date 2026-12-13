@@ -181,7 +181,11 @@ function Portrait() {
   );
 }
 
-export default function AboutSection() {
+/**
+ * home: the home page block, linking on to /about-us/.
+ * page: the same block on the About page itself, linking to my work instead.
+ */
+export default function AboutSection({ variant = "home" }: { variant?: "home" | "page" }) {
   return (
     <section
       id="about"
@@ -242,14 +246,21 @@ export default function AboutSection() {
             </ul>
 
             <div className="pd-about__actions" data-reveal style={reveal(2)}>
-              <a href="#contact" className="pd-btn">
+              <Link href="/#contact" className="pd-btn">
                 <span>Let&apos;s work together</span>
                 <ButtonIcon direction="down" />
-              </a>
-              <Link href="/about-us/" className="pd-btn pd-btn--dark">
-                <span>More about me</span>
-                <ButtonIcon />
               </Link>
+              {variant === "page" ? (
+                <Link href="/work/" className="pd-btn pd-btn--dark">
+                  <span>See my work</span>
+                  <ButtonIcon />
+                </Link>
+              ) : (
+                <Link href="/about-us/" className="pd-btn pd-btn--dark">
+                  <span>More about me</span>
+                  <ButtonIcon />
+                </Link>
+              )}
             </div>
           </div>
         </div>

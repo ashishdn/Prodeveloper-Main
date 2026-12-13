@@ -48,9 +48,12 @@ function ArrowRight() {
 export default function FaqHelpCard({
   className = "",
   revealIndex = 0,
+  more = { href: "/faq/", label: "View all FAQs" },
 }: {
   className?: string;
   revealIndex?: number;
+  /** The text link next to the button. */
+  more?: { href: string; label: string };
 }) {
   return (
     <SpotlightArea className={`pd-faq__help ${className}`}>
@@ -89,8 +92,8 @@ export default function FaqHelpCard({
             <span>Ask me anything</span>
             <ButtonIcon direction="down" />
           </Link>
-          <Link href="/faq/" className="pd-faq__more">
-            <span>View all FAQs</span>
+          <Link href={more.href} className="pd-faq__more">
+            <span>{more.label}</span>
             <ArrowRight />
           </Link>
         </div>

@@ -14,6 +14,7 @@ type FooterItem = FooterLink & { icon: string; note?: string };
 const exploreLinks: FooterLink[] = [
   { label: "About Me", href: "/about-us/" },
   { label: "My Work", href: "/work/" },
+  { label: "Case Studies", href: "/case-studies/" },
   { label: "Client Feedback", href: "/client-feedback/" },
   { label: "Insights", href: "/insights/" },
   { label: "Blog", href: "/blog/" },
