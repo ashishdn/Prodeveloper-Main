@@ -6,10 +6,12 @@ export type ServiceCardData = {
   href: string;
   description: string;
   image?: string;
-  /** What the service covers: the CMS "trust indicators", in title case. */
-  highlights?: string[];
-  /** The CMS process step titles, in order. */
-  steps?: string[];
+  /** The full description (up to 60 words). */
+  summary?: string;
+  /** The CMS trust indicators as label + text ("Build" / "WordPress Development"). */
+  pillars?: { label: string; text: string }[];
+  /** The CMS process steps with their short explanations (up to 32 words). */
+  process?: { title: string; text: string }[];
 };
 
 // The CMS writes the indicator labels in capitals ("UI/UX & THEME DESIGN");
@@ -20,7 +22,7 @@ const KEEP: Record<string, string> = {
   OPENCART: "OpenCart", PRESTASHOP: "PrestaShop", BIGCOMMERCE: "BigCommerce",
   GODADDY: "GoDaddy", HUBSPOT: "HubSpot", "NEXT.JS": "Next.js",
 };
-const titleCase = (text: string) =>
+export const titleCase = (text: string) =>
   text
     .split(/\s+/)
     .map((word) => {
@@ -30,35 +32,43 @@ const titleCase = (text: string) =>
     })
     .join(" ");
 
-const unique = (items: string[]) =>
-  items.filter((item, index) => item && items.indexOf(item) === index);
-
-export function isFullStackService(service: Pick<ServiceCardData, "href">) {
-  return service.href.includes("full-stack");
-}
+const clip = (words: string[], max: number) =>
+  `${words.slice(0, max).join(" ")}${words.length > max ? "..." : ""}`;
 
 export function toServiceCard(service: ServiceResponse): ServiceCardData {
-  const description = plainText(
+  const words = plainText(
     service.service_data?.description || service.content.rendered,
-  );
-  const words = description.split(/\s+/);
-  const highlights = unique(
-    (service.service_data?.trust_indicators ?? []).map((item) =>
-      titleCase(plainText(item.sub_heading ?? "").trim()),
-    ),
-  ).slice(0, 4);
-  const steps = unique(
-    (service.service_data?.process_steps ?? []).map((step) =>
-      plainText(step.title ?? "").trim(),
-    ),
-  ).slice(0, 6);
+  ).split(/\s+/).filter(Boolean);
+
+  const pillars = (service.service_data?.trust_indicators ?? [])
+    .map((item) => ({
+      label: titleCase(plainText(item.heading ?? "").trim()),
+      text: titleCase(plainText(item.sub_heading ?? "").trim()),
+    }))
+    .filter((item) => item.label && item.text)
+    .slice(0, 4);
+
+  const seen = new Set<string>();
+  const process = (service.service_data?.process_steps ?? [])
+    .map((step) => ({
+      title: plainText(step.title ?? "").trim(),
+      text: clip(plainText(step.text ?? "").split(/\s+/).filter(Boolean), 32),
+    }))
+    .filter((step) => {
+      if (!step.title || seen.has(step.title)) return false;
+      seen.add(step.title);
+      return true;
+    })
+    .slice(0, 6);
 
   return {
     title: plainText(service.title.rendered),
-    href: `/services/${service.slug}/`,
-    description: `${words.slice(0, 15).join(" ")}${words.length > 15 ? "..." : ""}`,
+    // The WordPress service pages are gone: cards lead to the services overview.
+    href: "/services/",
+    description: clip(words, 15),
     image: service.service_data?.image || undefined,
-    ...(highlights.length ? { highlights } : {}),
-    ...(steps.length ? { steps } : {}),
+    ...(words.length ? { summary: clip(words, 60) } : {}),
+    ...(pillars.length ? { pillars } : {}),
+    ...(process.length ? { process } : {}),
   };
 }

@@ -9,6 +9,7 @@ import {
   type Ref,
 } from "react";
 import type { MegaMenu, ServicesMenuIcon } from "@/data/services-menu";
+import { ApiIcon } from "./services/page/ApiIcon";
 
 const iconPaths: Record<ServicesMenuIcon | "chevron" | "arrow", ReactNode> = {
   globe: (
@@ -86,6 +87,15 @@ export function MenuIcon({
   );
 }
 
+/** A menu group's icon: a built-in one, or an Exprovia API icon ("LuBot"). */
+function GroupIcon({ name, size }: { name: string; size: number }) {
+  return name in iconPaths ? (
+    <MenuIcon name={name as keyof typeof iconPaths} size={size} />
+  ) : (
+    <ApiIcon name={name} width={size} height={size} strokeWidth={2} />
+  );
+}
+
 /** Desktop mega menu panel, positioned under the floating header bar.
  *  Shared by the Services and Solutions menus (see src/data/*-menu.ts). */
 export function ServicesMegaPanel({
@@ -123,9 +133,15 @@ export function ServicesMegaPanel({
             <div key={group.title} className="pd_mega_group">
               <p className="pd_mega_head" id={`${headingId}-${index}`}>
                 <span className="pd_mega_icon">
-                  <MenuIcon name={group.icon} size={15} />
+                  <GroupIcon name={group.icon} size={15} />
                 </span>
-                {group.title}
+                {group.href ? (
+                  <Link href={group.href} className="pd_mega_head_link" onClick={onNavigate}>
+                    {group.title}
+                  </Link>
+                ) : (
+                  group.title
+                )}
               </p>
               <ul aria-labelledby={`${headingId}-${index}`}>
                 {group.links.map((link) => (
@@ -241,7 +257,7 @@ export function MobileServicesItem({
           {menu.groups.map((group) => (
             <div key={group.title} className="pd_side_group">
               <p className="pd_side_group_title">
-                <MenuIcon name={group.icon} size={15} />
+                <GroupIcon name={group.icon} size={15} />
                 {group.title}
               </p>
               <ul>

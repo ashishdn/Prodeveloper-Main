@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SiteHeader } from "@/components/Header";
+import HeaderWithMenus from "@/components/HeaderWithMenus";
 import SiteFooter from "@/components/Footer";
 import branding from "../data/branding.json";
 import BrowserCache from "@/components/BrowserCache";
@@ -71,7 +73,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <noscript>
           <style>{"[data-hero-wait] *{animation-play-state:running!important}"}</style>
         </noscript>
-        <SiteHeader />
+        {/* Same header with the built-in menus until the API menus are in. */}
+        <Suspense fallback={<SiteHeader />}>
+          <HeaderWithMenus />
+        </Suspense>
         <main id="main">{children}</main>
         <SiteFooter />
         <BrowserCache />

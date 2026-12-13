@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import BrowserCachedServiceDetail from "@/components/services/BrowserCachedServiceDetail";
-import ServiceHeroSkeleton from "@/components/services/ServiceHeroSkeleton";
-import { ServiceProcessSkeleton } from "@/components/services/ServiceProcess";
-import SelectedWorksSkeleton from "@/components/home/SelectedWorksSkeleton";
-import { FeedbackSummarySkeleton, ReviewStackSkeleton } from "@/components/home/FeedbackSkeleton";
-import BrowserCachedHomeData from "@/components/home/BrowserCachedHomeData";
-import { getServicePath } from "@/lib/service-details";
+import ServiceDetailSkeleton from "@/components/services/ServiceDetailSkeleton";
+import ApiServicePage from "@/components/services/page/ApiServicePage";
+import { findRelatedServices, findServicePage } from "@/lib/exprovia-api";
 
 type ServicePageProps = {
   params: Promise<{ serviceName: string }>;
@@ -16,48 +13,28 @@ export async function generateMetadata({
   params,
 }: ServicePageProps): Promise<Metadata> {
   const { serviceName } = await params;
-  const title = serviceName
-    .split(/[-_]+/)
-    .filter(Boolean)
-    .map((part) => {
-      if (part.toLowerCase() === "wordpress") return "WordPress";
-      if (part.toLowerCase() === "seo") return "SEO";
-      return part[0].toUpperCase() + part.slice(1);
-    })
-    .join(" ");
+  const page = await findServicePage(serviceName);
+  if (!page) return { title: "Service not found" };
 
   return {
-    title,
-    description: `Explore my ${title.toLowerCase()} service.`,
-    alternates: { canonical: getServicePath(serviceName) },
+    title: page.title,
+    description: page.description || `Explore my ${page.title.toLowerCase()} service.`,
+    alternates: { canonical: `/services/${serviceName}/` },
   };
 }
 
+// Only services the Exprovia API knows (src/lib/exprovia-api.ts) have a page;
+// any other slug is a 404.
 async function ServiceDetails({ params }: ServicePageProps) {
   const { serviceName } = await params;
-  return <>
-    <BrowserCachedServiceDetail slug={serviceName} />
-    <BrowserCachedHomeData showServices={false} />
-  </>;
+  const page = await findServicePage(serviceName);
+  if (!page) notFound();
+  return <ApiServicePage page={page} related={await findRelatedServices(serviceName)} />;
 }
 
 export default function ServiceDetailsPage({ params }: ServicePageProps) {
   return (
-    <Suspense
-      fallback={
-        <>
-          <ServiceHeroSkeleton />
-          <ServiceProcessSkeleton />
-          <SelectedWorksSkeleton />
-          <section className="pd-reviews px-6 py-20 md:py-28 lg:py-32">
-            <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-              <FeedbackSummarySkeleton />
-              <ReviewStackSkeleton />
-            </div>
-          </section>
-        </>
-      }
-    >
+    <Suspense fallback={<ServiceDetailSkeleton />}>
       <ServiceDetails params={params} />
     </Suspense>
   );

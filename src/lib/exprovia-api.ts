@@ -1,0 +1,191 @@
+import "server-only";
+
+import { cacheLife, cacheTag } from "next/cache";
+import { wordpressCachePolicy } from "@/lib/cache-policy";
+import type { MegaMenu } from "@/data/services-menu";
+import {
+  toInsight,
+  toInsightCards,
+  toServiceRefs,
+  toServicesMenu,
+  toSolutionGroups,
+  toSolutionPage,
+  toSolutionsMenu,
+  type Insight,
+  type InsightCard,
+  type ServiceRef,
+  type SolutionGroup,
+  type SolutionPage,
+} from "@/lib/exprovia-content";
+import {
+  toRelatedServices,
+  toServicePage,
+  type RelatedService,
+  type ServicePage,
+} from "@/lib/service-page";
+
+/**
+ * Exprovia public API (server only). BACKEND_API_URL and SITE_API_KEY come
+ * from .env.local; the key is sent as the x-site-key header and never reaches
+ * the browser.
+ */
+
+class ExproviaApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+  }
+}
+
+const SLUG = /^[a-z0-9-]{1,200}$/;
+
+function configured() {
+  const base = process.env.BACKEND_API_URL?.replace(/\/$/, "");
+  const key = process.env.SITE_API_KEY;
+  return base && key ? { base, key } : null;
+}
+
+/** The `data` of a response, or null for 404. Throws on other failures. */
+async function getData(path: string): Promise<unknown> {
+  const config = configured();
+  if (!config) return null;
+  const response = await fetch(`${config.base}/${path}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+    headers: { Accept: "application/json", "x-site-key": config.key },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new ExproviaApiError(`Exprovia API ${path} failed`, response.status);
+  const body: unknown = await response.json();
+  return body && typeof body === "object" ? (body as { data?: unknown }).data ?? null : null;
+}
+
+/**
+ * The service page for `slug`, or null when the API has no such page (or is
+ * not configured). An API failure throws, so it is not cached; callers fall
+ * back to the WordPress service page.
+ */
+export async function getServicePage(slug: string): Promise<ServicePage | null> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:service-pages", `api:service-page:${slug}`);
+  if (!SLUG.test(slug)) return null;
+  return toServicePage(await getData(`service-pages/${slug}`));
+}
+
+/** The other services in the same API category as `slug`. */
+export async function getRelatedServices(slug: string): Promise<RelatedService[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:service-categories");
+  return toRelatedServices(await getData("service-categories"), slug);
+}
+
+/** getServicePage, with any API failure treated as "no API page". */
+export async function findServicePage(slug: string): Promise<ServicePage | null> {
+  try {
+    return await getServicePage(slug);
+  } catch (error) {
+    console.error("[exprovia-api] service page unavailable:", slug, error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
+export async function findRelatedServices(slug: string): Promise<RelatedService[]> {
+  try {
+    return await getRelatedServices(slug);
+  } catch {
+    return [];
+  }
+}
+
+/** Logs an API failure and returns the fallback, so a page still renders. */
+async function safely<T>(label: string, load: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await load();
+  } catch (error) {
+    console.error(`[exprovia-api] ${label} unavailable:`, error instanceof Error ? error.message : error);
+    return fallback;
+  }
+}
+
+// ---------- Header menus ----------
+
+async function getServiceCategoriesMenu(): Promise<unknown> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:menus", "api:service-categories-menu");
+  return getData("service-categories/menu");
+}
+
+async function getSolutionsMenuData(): Promise<unknown> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:menus", "api:solutions-menu");
+  return getData("solutions/menu");
+}
+
+/** The live Services and Solutions mega menus; a menu the API cannot give is
+ *  left out, and the header keeps its built-in fallback for it. */
+export async function findMenus(): Promise<{ services?: MegaMenu; solutions?: MegaMenu }> {
+  const [services, solutions] = await Promise.all([
+    safely("services menu", async () => toServicesMenu(await getServiceCategoriesMenu()), null),
+    safely("solutions menu", async () => toSolutionsMenu(await getSolutionsMenuData()), null),
+  ]);
+  return { ...(services ? { services } : {}), ...(solutions ? { solutions } : {}) };
+}
+
+/** Every API service with a page, with its name and category. */
+export async function findServiceRefs(): Promise<ServiceRef[]> {
+  return safely("service list", async () => toServiceRefs(await getServiceCategoriesMenu()), []);
+}
+
+// ---------- Solutions ----------
+
+export async function getSolutionGroups(): Promise<SolutionGroup[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:solutions");
+  return toSolutionGroups(await getData("solutions"));
+}
+
+export async function getSolutionPage(slug: string): Promise<SolutionPage | null> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:solutions", `api:solution:${slug}`);
+  if (!SLUG.test(slug)) return null;
+  return toSolutionPage(await getData(`solutions/${slug}`));
+}
+
+export async function findSolutionGroups(): Promise<SolutionGroup[]> {
+  return safely("solutions", getSolutionGroups, []);
+}
+
+export async function findSolutionPage(slug: string): Promise<SolutionPage | null> {
+  return safely(`solution ${slug}`, () => getSolutionPage(slug), null);
+}
+
+// ---------- Insights ----------
+
+export async function getInsights(): Promise<InsightCard[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:insights");
+  return toInsightCards(await getData("insights"));
+}
+
+export async function getInsight(slug: string): Promise<Insight | null> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("api:insights", `api:insight:${slug}`);
+  if (!SLUG.test(slug)) return null;
+  return toInsight(await getData(`insights/${slug}`));
+}
+
+/** The insights list, or null when the API could not be reached. */
+export async function findInsights(): Promise<InsightCard[] | null> {
+  return safely("insights", getInsights, null);
+}
+
+export async function findInsight(slug: string): Promise<Insight | null> {
+  return safely(`insight ${slug}`, () => getInsight(slug), null);
+}

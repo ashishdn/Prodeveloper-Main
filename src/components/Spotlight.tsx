@@ -19,14 +19,17 @@ export function SpotlightArea({
   children,
   className,
   id,
+  as: Tag = "div",
 }: {
   children: ReactNode;
   className?: string;
   id?: string;
+  /** A list element when the cards are list items. */
+  as?: "div" | "ul" | "ol";
 }) {
   return (
-    <div id={id} className={className} onPointerMove={trackSpotlight}>
+    <Tag id={id} className={className} onPointerMove={trackSpotlight}>
       {children}
-    </div>
+    </Tag>
   );
 }

@@ -16,11 +16,14 @@ function isServiceCard(value: unknown): value is ServiceCardData {
   return isRecord(value) && typeof value.title === "string" &&
     typeof value.href === "string" && typeof value.description === "string" &&
     (value.image === undefined || typeof value.image === "string") &&
-    isOptionalStrings(value.highlights) && isOptionalStrings(value.steps);
+    (value.summary === undefined || typeof value.summary === "string") &&
+    isOptionalPairs(value.pillars, "label", "text") &&
+    isOptionalPairs(value.process, "title", "text");
 }
 
-function isOptionalStrings(value: unknown) {
-  return value === undefined || (Array.isArray(value) && value.every((item) => typeof item === "string"));
+function isOptionalPairs(value: unknown, a: string, b: string) {
+  return value === undefined || (Array.isArray(value) && value.every((item) =>
+    isRecord(item) && typeof item[a] === "string" && typeof item[b] === "string"));
 }
 
 function isProject(value: unknown): value is ProjectResponse {

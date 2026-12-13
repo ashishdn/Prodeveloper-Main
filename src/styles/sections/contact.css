@@ -60,10 +60,6 @@
 }
 
 @layer components {
-  /* Footer join: see FOOTER_JOIN_CSS in ContactSection.tsx (a page-scoped
-     <style>, because body:has(#contact) would re-check the whole page's
-     styles on every DOM change and stutter scrolling). */
-
   /* ---------- Surface ---------- */
   .pd-surface.pd-contact {
     --contact-ease: cubic-bezier(0.16, 1, 0.3, 1);

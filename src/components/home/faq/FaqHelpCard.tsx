@@ -85,10 +85,10 @@ export default function FaqHelpCard({
         </div>
 
         <div className="pd-faq__help-actions">
-          <a href="#contact" className="pd-btn pd-btn--sm">
+          <Link href="/#contact" className="pd-btn pd-btn--sm">
             <span>Ask me anything</span>
             <ButtonIcon direction="down" />
-          </a>
+          </Link>
           <Link href="/faq/" className="pd-faq__more">
             <span>View all FAQs</span>
             <ArrowRight />

@@ -3082,16 +3082,43 @@ html.lenis body {
     }
   }
 
+  /* ---------- Footer: brand + link columns ----------
+     Brand on the left; on the right Services (the API's services as icon
+     cards), Solutions (icon links) and Explore. Hover only changes colour,
+     border and glow: nothing moves or resizes. */
   .pd-footer__main {
     display: grid;
-    gap: 48px;
-    padding: 64px 0 48px;
+    gap: 52px;
+    padding: 64px 0 52px;
   }
-  @media (min-width: 1024px) {
+  /* Side by side only where the service cards still get their room. */
+  @media (min-width: 1280px) {
     .pd-footer__main {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 3fr);
-      gap: 64px;
-      padding: 80px 0 56px;
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 3fr);
+      gap: 48px;
+      padding: 84px 0 64px;
+    }
+  }
+  /* Tablets and small laptops (brand above the columns): the status and
+     "Start a project" sit to the right of the logo and text. */
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .pd-footer__brand {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 40px;
+      align-items: center;
+    }
+    .pd-footer__brand > :not(.pd-footer__brand-row) {
+      grid-column: 1;
+    }
+    .pd-footer__brand .pd-footer__logo {
+      justify-self: start;
+    }
+    .pd-footer__brand-row {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-items: flex-end;
+      margin-top: 0;
     }
   }
   .pd-footer__brand p {
@@ -3113,11 +3140,17 @@ html.lenis body {
     height: 52px;
     object-fit: contain;
   }
+  .pd-footer__brand-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 26px;
+  }
   .pd-footer__status {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    margin-top: 24px;
     padding: 9px 16px 9px 13px;
     border: 1px solid rgb(var(--rgb-brand-green) / 0.3);
     border-radius: 999px;
@@ -3125,6 +3158,7 @@ html.lenis body {
     color: rgb(var(--rgb-brand-light));
     font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
   }
   .pd-footer__status-dot {
     position: relative;
@@ -3142,24 +3176,201 @@ html.lenis body {
     opacity: 0;
     animation: pd-status-ping 2s ease-out infinite;
   }
+  .pd-footer__start,
+  .pd-footer__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgb(var(--rgb-brand-light));
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.3s ease;
+  }
+  .pd-footer__start svg,
+  .pd-footer__all svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+  .pd-footer__start {
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgb(var(--rgb-brand-light) / 0.35);
+    transition:
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .pd-footer__start:hover,
+  .pd-footer__start:focus-visible {
+    border-color: rgb(var(--rgb-white) / 0.7);
+    color: rgb(var(--rgb-white));
+  }
+  .pd-footer__all {
+    margin-top: 20px;
+    font-size: 13.5px;
+  }
+  .pd-footer__all:hover,
+  .pd-footer__all:focus-visible {
+    color: rgb(var(--rgb-white));
+  }
 
+  /* Columns: Services spans the full width on phones and tablets. */
   .pd-footer__columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 40px 24px;
+    gap: 44px 24px;
   }
-  @media (min-width: 768px) {
+  .pd-footer__col--services {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 1024px) {
     .pd-footer__columns {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 2.35fr) minmax(0, 0.95fr) minmax(0, 0.72fr);
+      gap: 44px;
+    }
+    .pd-footer__col--services {
+      grid-column: auto;
+    }
+  }
+  @media (min-width: 1280px) {
+    .pd-footer__columns {
+      padding-left: 48px;
+      border-left: 1px solid rgb(var(--rgb-white) / 0.07);
     }
   }
   .pd-footer__heading {
-    margin: 0 0 20px;
-    color: rgb(var(--rgb-white));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* Same height with or without the count badge, so headings line up. */
+    height: 22px;
+    margin: 0 0 22px;
+    color: rgb(var(--rgb-white) / 0.92);
     font-family: var(--font-body);
-    font-size: 15px;
+    font-size: 12.5px;
     font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    text-transform: uppercase;
   }
+  .pd-footer__heading::before {
+    content: "";
+    width: 18px;
+    height: 2px;
+    flex: none;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgb(var(--rgb-brand-light)), rgb(var(--rgb-brand-green)));
+  }
+  .pd-footer__badge {
+    padding: 4px 9px;
+    border: 1px solid rgb(var(--rgb-white) / 0.1);
+    border-radius: 999px;
+    background: rgb(var(--rgb-white) / 0.05);
+    color: rgb(var(--rgb-brand-light));
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
+  /* Services: one card per API category (its first service), with the
+     category's icon and name. */
+  .pd-footer__svc-grid {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 520px) {
+    .pd-footer__svc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pd-footer__svc {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    height: 100%;
+    padding: 12px 14px 12px 12px;
+    overflow: hidden;
+    border: 1px solid rgb(var(--rgb-white) / 0.07);
+    border-radius: 16px;
+    background: rgb(var(--rgb-white) / 0.025);
+    transition:
+      border-color 0.35s ease,
+      background-color 0.35s ease;
+  }
+  .pd-footer__svc::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(var(--rgb-brand-light) / 0.14),
+      transparent 70%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .pd-footer__svc:hover,
+  .pd-footer__svc:focus-visible {
+    border-color: rgb(var(--rgb-brand-green) / 0.45);
+    background-color: rgb(var(--rgb-white) / 0.045);
+  }
+  .pd-footer__svc:hover::before,
+  .pd-footer__svc:focus-visible::before {
+    opacity: 1;
+  }
+  .pd-footer__svc-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    place-items: center;
+    border: 1px solid rgb(var(--rgb-brand-green) / 0.28);
+    border-radius: 11px;
+    background: rgb(var(--rgb-brand-green) / 0.12);
+    color: rgb(var(--rgb-brand-light));
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease;
+  }
+  .pd-footer__svc-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .pd-footer__svc:hover .pd-footer__svc-icon,
+  .pd-footer__svc:focus-visible .pd-footer__svc-icon {
+    border-color: rgb(var(--rgb-brand-green));
+    background: rgb(var(--rgb-brand-green));
+    color: rgb(var(--rgb-white));
+  }
+  .pd-footer__svc-text {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+  }
+  .pd-footer__svc-name {
+    color: rgb(var(--rgb-white) / 0.9);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pd-footer__svc-note {
+    overflow: hidden;
+    color: rgb(var(--rgb-white) / 0.45);
+    font-size: 12px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Plain and icon links (Solutions, Explore). */
   .pd-footer__links {
     display: grid;
     gap: 13px;
@@ -3177,7 +3388,7 @@ html.lenis body {
     line-height: 1.45;
     transition: color 0.3s ease;
   }
-  .pd-footer__link svg {
+  .pd-footer__link > svg {
     position: absolute;
     top: 0.3em;
     right: -20px;
@@ -3185,35 +3396,63 @@ html.lenis body {
     height: 14px;
     color: rgb(var(--rgb-brand-light));
     opacity: 0;
-    transform: translate(-3px, 3px);
     /* The hidden arrow sits outside the label; without this it would widen
-       the link's hover area invisibly and, as it slides in, flicker the hover
-       for a pointer resting where it used to be. */
+       the link's hover area invisibly. It only fades in (no slide). */
     pointer-events: none;
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s ease;
+    transition: opacity 0.3s ease;
   }
   .pd-footer__link:hover,
   .pd-footer__link:focus-visible {
     color: rgb(var(--rgb-white));
   }
-  .pd-footer__link:hover svg,
-  .pd-footer__link:focus-visible svg {
+  .pd-footer__link:hover > svg,
+  .pd-footer__link:focus-visible > svg {
     opacity: 1;
-    transform: none;
+  }
+  .pd-footer__link--icon {
+    gap: 11px;
+  }
+  .pd-footer__link--icon > svg {
+    top: auto;
+  }
+  .pd-footer__link-icon {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    place-items: center;
+    border: 1px solid rgb(var(--rgb-white) / 0.08);
+    border-radius: 9px;
+    background: rgb(var(--rgb-white) / 0.04);
+    color: rgb(var(--rgb-brand-light));
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .pd-footer__link-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .pd-footer__link--icon:hover .pd-footer__link-icon,
+  .pd-footer__link--icon:focus-visible .pd-footer__link-icon {
+    border-color: rgb(var(--rgb-brand-green) / 0.5);
+    background: rgb(var(--rgb-brand-green) / 0.18);
+  }
+  .pd-footer__links--icons {
+    gap: 10px;
   }
 
   .pd-footer__bottom {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    /* Phones: copyright and links start on the left, under the columns. */
+    align-items: flex-start;
     gap: 18px;
     padding: 26px 0 32px;
     border-top: 1px solid rgb(var(--rgb-white) / 0.08);
     color: rgb(var(--rgb-white) / 0.5);
     font-size: 13.5px;
-    text-align: center;
+    text-align: left;
   }
   .pd-footer__bottom p {
     margin: 0;
@@ -3266,7 +3505,7 @@ html.lenis body {
     .pd-footer__bottom {
       flex-direction: row;
       justify-content: space-between;
-      text-align: left;
+      align-items: center;
     }
   }
 }

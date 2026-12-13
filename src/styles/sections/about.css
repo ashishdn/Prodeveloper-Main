@@ -646,9 +646,30 @@
     width: 17px;
     height: 17px;
   }
+  /* Hover matches the tiles: a solid green disc fades in inside the ring
+     and the heart turns white on it. Only opacity changes, nothing moves. */
+  .pd-about__stat-icon--ring::before {
+    content: "";
+    position: absolute;
+    inset: 15%;
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-green));
+    box-shadow: 0 10px 22px -8px rgb(var(--rgb-brand-green) / 0.85);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .pd-about__stat-icon--ring > svg:last-child {
+    position: relative;
+  }
   .pd-about__stat:hover .pd-about__stat-icon.pd-about__stat-icon--ring {
-    background: rgb(var(--rgb-brand-green) / 0.14);
+    background: transparent;
     box-shadow: none;
+  }
+  .pd-about__stat:hover .pd-about__stat-icon--ring::before {
+    opacity: 1;
+  }
+  .pd-about__stat:hover .pd-about__ring-track {
+    stroke: rgb(var(--rgb-brand-green) / 0.22);
   }
   .pd-about__ring {
     position: absolute;
@@ -664,6 +685,7 @@
   }
   .pd-about__ring-track {
     stroke: rgb(var(--rgb-brand-deepest) / 0.1);
+    transition: stroke 0.4s ease;
   }
   .pd-about__ring-arc {
     stroke: rgb(var(--rgb-brand-green));

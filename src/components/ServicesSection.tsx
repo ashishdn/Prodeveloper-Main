@@ -11,8 +11,6 @@ type ServicesSectionProps = {
   source: ServiceCardSource;
   useCachedData?: boolean;
   initialCount?: number;
-  /** Home: the Full Stack card on its own full-width row. */
-  featureFullStack?: boolean;
   viewAll?: {
     href: string;
     label: string;
@@ -25,14 +23,12 @@ export default function ServicesSection({
   source,
   useCachedData = true,
   initialCount = 6,
-  featureFullStack = false,
 }: ServicesSectionProps) {
   return (
     <section
       id="services"
       className="pd-surface pd-surface--white pd-services px-6 py-16 md:py-24 lg:py-40"
     >
-
       <div className="max-w-7xl mx-auto relative">
         <SectionHeading
           eyebrow={serviceData.badge}
@@ -53,7 +49,6 @@ export default function ServicesSection({
           initialCount={initialCount}
           cardLinkLabel={serviceData.cardLinkLabel}
           placeholderCount={initialServices.length ? 0 : initialCount}
-          featureFullStack={featureFullStack}
         />}
 
         {viewAll && (

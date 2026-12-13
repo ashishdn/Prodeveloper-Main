@@ -4,8 +4,9 @@
    unlayered global :focus-visible outline in globals.css / brand.css. */
 
 /* Anchor clearance for the floating header. From 1024px the header is fixed
-   and, once the page has scrolled, its bar ends 74px below the top of the
-   viewport (10px gap + 64px bar), so anchor targets land right under it.
+   and its bar ends 92px below the top of the viewport (16px gap + 76px
+   bar, the same size at the top and while scrolled), so anchor targets land
+   right under it.
    Below 1024px the header scrolls away with the page and needs no clearance.
    Used by native anchors, focus scrolling, Next.js hash links and the JS
    smooth-scroll helper alike. */
@@ -14,7 +15,7 @@ html {
 }
 @media (min-width: 1024px) {
   html {
-    --pd-anchor-offset: 74px;
+    --pd-anchor-offset: 92px;
   }
 }
 
@@ -24,6 +25,21 @@ html {
 html.lenis body {
   min-height: 100vh;
   min-height: 100dvh;
+}
+
+/* Scroll shield (SmoothScroll.tsx): switched on while the wheel drives the
+   page, until the glide settles or the mouse moves. It takes the pointer so
+   cards sliding under a resting cursor do not light up and fade one after
+   another. It sits under the floating header (z-index 99999), so the menu
+   keeps working. Toggling it restyles this one element only. */
+.pd-scroll-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  pointer-events: none;
+}
+.pd-scroll-shield[data-on] {
+  pointer-events: auto;
 }
 
 /* A section focused after an anchor jump (tabindex="-1", so keyboard and

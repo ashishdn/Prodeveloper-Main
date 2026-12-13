@@ -26,27 +26,30 @@ import {
 } from "@/data/services-menu";
 import { solutionsMenu } from "@/data/solutions-menu";
 
-const MEGA_MENUS: Record<MegaMenuKey, MegaMenu> = {
+/** The built-in menus; the live ones from the Exprovia API replace them
+ *  (see HeaderWithMenus.tsx). */
+const FALLBACK_MENUS: Record<MegaMenuKey, MegaMenu> = {
   services: servicesMenu,
   solutions: solutionsMenu,
 };
-const MEGA_KEYS = Object.keys(MEGA_MENUS) as MegaMenuKey[];
+const MEGA_KEYS = Object.keys(FALLBACK_MENUS) as MegaMenuKey[];
+export type HeaderMenus = Partial<Record<MegaMenuKey, MegaMenu>>;
 const megaMenuId = (key: MegaMenuKey) => `${key}-mega-menu`;
 const MEGA_CLOSE_DELAY = 180;
 // Hover intent: the pointer has to rest on a menu item briefly before its
 // panel opens, so sweeping across the nav does not flash it open and shut.
 const MEGA_OPEN_DELAY = 120;
 
-// An item without an href (Solutions) has no page yet: its label opens the
-// menu instead of navigating.
+// An item without an href has no page of its own: its label opens the menu
+// instead of navigating.
 type NavigationItem = { label: string; href?: string; mega?: MegaMenuKey };
 
 const navigation: NavigationItem[] = [
   { label: "Services", href: "/services/", mega: "services" },
-  { label: "Solutions", mega: "solutions" },
+  { label: "Solutions", href: "/solutions/", mega: "solutions" },
   { label: "Work", href: "/work/" },
   { label: "Case Studies", href: "/#portfolio" },
-  { label: "Insights", href: "/blog/" },
+  { label: "Insights", href: "/insights/" },
 ];
 
 type MegaControls = {
@@ -61,19 +64,24 @@ type MegaControls = {
 
 function NavigationList({
   pathname,
+  menus,
   mobile = false,
   onNavigate,
   mega,
 }: {
   pathname: string;
+  menus: Record<MegaMenuKey, MegaMenu>;
   mobile?: boolean;
   onNavigate?: () => void;
   mega?: (key: MegaMenuKey) => MegaControls;
 }) {
-  const active = (href?: string) =>
-    href !== undefined &&
-    !href.includes("#") &&
-    pathname.replace(/\/$/, "") === href.replace(/\/$/, "");
+  // A section's own pages (/solutions/ecommerce-retail) keep its item lit.
+  const active = (href?: string) => {
+    if (href === undefined || href.includes("#")) return false;
+    const path = pathname.replace(/\/$/, "");
+    const target = href.replace(/\/$/, "");
+    return path === target || (target !== "" && path.startsWith(`${target}/`));
+  };
 
   return navigation.map(({ label, href, mega: menuKey }) => {
     const isActive = active(href);
@@ -82,7 +90,7 @@ function NavigationList({
       return (
         <MobileServicesItem
           key={label}
-          menu={MEGA_MENUS[menuKey]}
+          menu={menus[menuKey]}
           label={label}
           href={href}
           active={isActive}
@@ -92,12 +100,12 @@ function NavigationList({
 
     if (menuKey && mega) {
       const controls = mega(menuKey);
-      const name = MEGA_MENUS[menuKey].name;
+      const name = menus[menuKey].name;
       return (
         <li
           key={label}
           ref={controls.itemRef}
-          className={`pd_has_mega ${isActive ? "current-menu-item" : ""} ${controls.open ? "is-open" : ""}`}
+          className={`pd_nav_item pd_has_mega ${isActive ? "current-menu-item" : ""} ${controls.open ? "is-open" : ""}`}
           onPointerEnter={controls.onPointerEnter}
           onPointerLeave={controls.onPointerLeave}
         >
@@ -105,6 +113,7 @@ function NavigationList({
             <>
               <Link
                 href={href}
+                className="pd_nav_link"
                 onClick={controls.onNavigate}
                 aria-current={isActive ? "page" : undefined}
               >
@@ -146,9 +155,10 @@ function NavigationList({
     if (!href) return null;
 
     return (
-      <li key={label} className={isActive ? "current-menu-item" : ""}>
+      <li key={label} className={`pd_nav_item ${isActive ? "current-menu-item" : ""}`}>
         <Link
           href={href}
+          className="pd_nav_link"
           onClick={mobile ? onNavigate : undefined}
           aria-current={isActive ? "page" : undefined}
         >
@@ -160,10 +170,12 @@ function NavigationList({
 }
 
 function ActiveNavigation({
+  menus,
   mobile = false,
   onNavigate,
   mega,
 }: {
+  menus: Record<MegaMenuKey, MegaMenu>;
   mobile?: boolean;
   onNavigate?: () => void;
   mega?: (key: MegaMenuKey) => MegaControls;
@@ -172,6 +184,7 @@ function ActiveNavigation({
   return (
     <NavigationList
       pathname={pathname}
+      menus={menus}
       mobile={mobile}
       onNavigate={onNavigate}
       mega={mega}
@@ -179,7 +192,8 @@ function ActiveNavigation({
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ menus }: { menus?: HeaderMenus }) {
+  const megaMenus: Record<MegaMenuKey, MegaMenu> = { ...FALLBACK_MENUS, ...menus };
   const [menuOpen, setMenuOpen] = useState(false);
   // Which mega menu (Services or Solutions) is open, if any.
   const [megaOpen, setMegaOpen] = useState<MegaMenuKey | null>(null);
@@ -403,7 +417,7 @@ export function SiteHeader() {
                   width="1087"
                   height="356"
                   alt="Prodeveloper2"
-                  className="pd_logo_main"
+                  className="pd_logo_img pd_logo_main"
                 />
                 <Image
                   src={branding.logo}
@@ -411,16 +425,16 @@ export function SiteHeader() {
                   height="356"
                   alt=""
                   aria-hidden="true"
-                  className="pd_logo_alt"
+                  className="pd_logo_img pd_logo_alt"
                 />
               </Link>
             </div>
             <nav className="pd_nav_desktop" aria-label="Main navigation">
               <ul id="menu-menu-1" className="navigation">
                 <Suspense
-                  fallback={<NavigationList pathname="" mega={mega} />}
+                  fallback={<NavigationList pathname="" menus={megaMenus} mega={mega} />}
                 >
-                  <ActiveNavigation mega={mega} />
+                  <ActiveNavigation menus={megaMenus} mega={mega} />
                 </Suspense>
               </ul>
             </nav>
@@ -454,7 +468,7 @@ export function SiteHeader() {
           {MEGA_KEYS.map((key) => (
             <ServicesMegaPanel
               key={key}
-              menu={MEGA_MENUS[key]}
+              menu={megaMenus[key]}
               id={megaMenuId(key)}
               open={megaOpen === key}
               panelRef={(node) => {
@@ -504,12 +518,13 @@ export function SiteHeader() {
                   fallback={
                     <NavigationList
                       pathname=""
+                      menus={megaMenus}
                       mobile
                       onNavigate={close}
                     />
                   }
                 >
-                  <ActiveNavigation mobile onNavigate={close} />
+                  <ActiveNavigation menus={megaMenus} mobile onNavigate={close} />
                 </Suspense>
               </ul>
             </nav>

@@ -4,25 +4,14 @@ import ContactForm from "./contact/ContactForm";
 import ContactMethods from "./contact/ContactMethods";
 import { Icon, StarIcon, icons } from "./contact/icons";
 
-// Contact: the last home section, on the dark surface, running straight into
-// the dark footer (whose own CTA card is hidden on this page).
+// Contact: the last home section, on the dark surface. Its own block: it
+// does not change the footer, which looks the same on every page. Other
+// pages link here with /#contact.
 // Large screens: intro, "what happens next" and trust facts on the left, the
 // form card on the right. Smaller screens: intro, trust facts, form, steps.
 // Styles: src/styles/sections/contact.css
 
 const reveal = (index: number) => ({ "--reveal-i": index }) as CSSProperties;
-
-// Rendered only where this section is: the footer's CTA card would repeat this
-// call to action, and its faint grid fades in below the seam instead of
-// drawing a line where the two meet. (A page-scoped <style> rather than
-// body:has(#contact), which makes Chrome re-check every style on each DOM
-// change and stutters scrolling.)
-const FOOTER_JOIN_CSS = `
-.pd-footer__cta-wrap{display:none}
-footer.pd-footer::before{
-  -webkit-mask-image:linear-gradient(180deg,transparent,black 140px,transparent 70%);
-  mask-image:linear-gradient(180deg,transparent,black 140px,transparent 70%);
-}`;
 
 const nextSteps = [
   {
@@ -51,7 +40,6 @@ export default function ContactSection() {
       id="contact"
       className="pd-surface pd-surface--dark pd-contact px-6 pt-20 pb-16 md:pt-28 lg:pt-32 lg:pb-20"
     >
-      <style>{FOOTER_JOIN_CSS}</style>
       <div className="relative mx-auto max-w-7xl">
         <div className="pd-contact__layout">
           <div className="pd-contact__intro" data-reveal>

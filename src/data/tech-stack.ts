@@ -6,8 +6,8 @@
 // image, so logos with a lot of empty canvas can be drawn at the same optical
 // size as tight ones. `weight` nudges that size (solid badges read heavier,
 // thin wordmarks lighter). `matte` marks images with an opaque white
-// background, which the tiles blend away. Tools with a service page link to
-// it; the page is looked up in the services menu so it stays in sync.
+// background, which the tiles blend away. Tools with a matching service link
+// to the services overview (looked up in the services menu, so it stays in sync).
 
 // The Framer image in /public has a checkerboard baked into its "transparent"
 // background; this copy is the same logo, cropped and keyed to real alpha.
@@ -94,8 +94,10 @@ export const techCategories: TechCategory[] = [
 ];
 
 const serviceLinks = servicesMenuGroups.flatMap((group) => group.links);
-const service = (slug: string) =>
-  serviceLinks.find((link) => link.href === `/services/${slug}/`);
+const service = (slug: string) => {
+  const link = serviceLinks.find((item) => item.slug === slug);
+  return link ? { href: link.href, label: link.label } : undefined;
+};
 
 const home = (file: string) => `/assets/home/${file}`;
 const demo = (file: string) => `/assets/demo/services/${file}`;

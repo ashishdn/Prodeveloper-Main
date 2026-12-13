@@ -1,54 +1,144 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { BackToTop } from "./BackToTop";
 import { ButtonIcon } from "./ButtonIcon";
 import { SectionHeading } from "./SectionHeading";
 import { SpotlightArea } from "./Spotlight";
+import { ApiIcon } from "./services/page/ApiIcon";
+import { findMenus } from "@/lib/exprovia-api";
 
 type FooterLink = { label: string; href: string };
+type FooterItem = FooterLink & { icon: string; note?: string };
 
-const footerColumns: { title: string; links: FooterLink[] }[] = [
-  {
-    title: "Services",
-    links: [
-      { label: "WordPress Development", href: "/services/wordpress-website-development/" },
-      { label: "Shopify Development", href: "/services/shopify-website-development/" },
-      { label: "Webflow Development", href: "/services/webflow-website-development/" },
-      { label: "Wix Development", href: "/services/wix-website-development/" },
-      { label: "Next.js Web Apps", href: "/services/full-stack-web-application-development-next-js/" },
-      { label: "All Services", href: "/services/" },
-    ],
-  },
-  {
-    title: "Work",
-    links: [
-      { label: "Real Estate", href: "/work/?industry=real-estate" },
-      { label: "House Rental", href: "/work/?industry=house-rental" },
-      { label: "Digital Marketing", href: "/work/?industry=digital-marketing" },
-      { label: "Ecommerce", href: "/work/?industry=ecommerce" },
-      { label: "All Work", href: "/work/" },
-    ],
-  },
-  {
-    title: "Demo Showcase",
-    links: [
-      { label: "Ecommerce", href: "/demo-showcase/?filters=industry-type:ecommerce" },
-      { label: "Business", href: "/demo-showcase/?filters=industry-type:business,agency" },
-      { label: "Real Estate", href: "/demo-showcase/?filters=industry-type:real-state" },
-      { label: "Rental", href: "/demo-showcase/?filters=industry-type:rental" },
-      { label: "Speed Optimization", href: "/demo-showcase/?filters=functionality:speed-optimization" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About Me", href: "/about-us/" },
-      { label: "Client Feedback", href: "/client-feedback/" },
-      { label: "Blog", href: "/blog/" },
-      { label: "FAQ", href: "/faq/" },
-    ],
-  },
+const exploreLinks: FooterLink[] = [
+  { label: "About Me", href: "/about-us/" },
+  { label: "My Work", href: "/work/" },
+  { label: "Client Feedback", href: "/client-feedback/" },
+  { label: "Insights", href: "/insights/" },
+  { label: "Blog", href: "/blog/" },
+  { label: "FAQ", href: "/faq/" },
 ];
+
+/**
+ * Services and Solutions from the Exprovia API menus (the same data as the
+ * header): the first service of each category, shown with the category's
+ * icon and name, and the solution groups. Until they are in, or if the API
+ * is down, only the overview links show.
+ */
+async function ApiColumns() {
+  const { services, solutions } = await findMenus();
+  const groups = services?.groups ?? [];
+  const serviceItems: FooterItem[] = groups
+    .filter((group) => group.links[0])
+    .map((group) => ({ ...group.links[0], icon: group.icon, note: group.title }))
+    .slice(0, 6);
+  const solutionItems: FooterItem[] = (solutions?.groups ?? [])
+    .map((group) => ({ label: group.title, href: group.href ?? group.links[0]?.href ?? "", icon: group.icon }))
+    .filter((item) => item.href)
+    .slice(0, 5);
+  const total = groups.reduce((sum, group) => sum + group.links.length, 0);
+  return (
+    <ApiColumnsView
+      services={serviceItems}
+      solutions={solutionItems}
+      serviceCount={total ? `${total} services` : undefined}
+    />
+  );
+}
+
+function ApiColumnsView({
+  services = [],
+  solutions = [],
+  serviceCount,
+}: {
+  services?: FooterItem[];
+  solutions?: FooterItem[];
+  serviceCount?: string;
+}) {
+  return (
+    <>
+      <div className="pd-footer__col pd-footer__col--services">
+        <FooterHeading title="Services" badge={serviceCount} />
+        {services.length > 0 && (
+          <SpotlightArea as="ul" className="pd-footer__svc-grid">
+            {services.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="pd-footer__svc" data-spotlight>
+                  <span className="pd-footer__svc-icon">
+                    <ApiIcon name={item.icon} />
+                  </span>
+                  <span className="pd-footer__svc-text">
+                    <span className="pd-footer__svc-name">{item.label}</span>
+                    {item.note && <span className="pd-footer__svc-note">{item.note}</span>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </SpotlightArea>
+        )}
+        <AllLink href="/services/" label="All services" />
+      </div>
+      <div className="pd-footer__col">
+        <FooterHeading title="Solutions" />
+        {solutions.length > 0 && (
+          <ul className="pd-footer__links pd-footer__links--icons">
+            {solutions.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="pd-footer__link pd-footer__link--icon">
+                  <span className="pd-footer__link-icon">
+                    <ApiIcon name={item.icon} />
+                  </span>
+                  <span>{item.label}</span>
+                  <LinkArrow />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <AllLink href="/solutions/" label="All solutions" />
+      </div>
+    </>
+  );
+}
+
+function FooterHeading({ title, badge }: { title: string; badge?: string }) {
+  return (
+    <h3 className="pd-footer__heading">
+      <span>{title}</span>
+      {badge && <span className="pd-footer__badge">{badge}</span>}
+    </h3>
+  );
+}
+
+function AllLink({ href, label }: FooterLink) {
+  return (
+    <Link href={href} className="pd-footer__all">
+      <span>{label}</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" />
+      </svg>
+    </Link>
+  );
+}
+
+function ExploreColumn() {
+  return (
+    <div className="pd-footer__col">
+      <FooterHeading title="Explore" />
+      <ul className="pd-footer__links">
+        {exploreLinks.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="pd-footer__link">
+              <span>{link.label}</span>
+              <LinkArrow />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const trustPoints = [
   { value: "4.9/5", label: "average rating" },
@@ -117,28 +207,25 @@ export default function SiteFooter() {
               A full-stack developer crafting fast, secure, and scalable digital
               experiences for modern businesses.
             </p>
-            <span className="pd-footer__status">
-              <span className="pd-footer__status-dot" aria-hidden="true" />
-              Open for new projects
-            </span>
+            <div className="pd-footer__brand-row">
+              <span className="pd-footer__status">
+                <span className="pd-footer__status-dot" aria-hidden="true" />
+                Open for new projects
+              </span>
+              <Link href="/#contact" className="pd-footer__start">
+                <span>Start a project</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </Link>
+            </div>
           </div>
 
           <nav className="pd-footer__columns" aria-label="Footer">
-            {footerColumns.map((column) => (
-              <div key={column.title}>
-                <h3 className="pd-footer__heading">{column.title}</h3>
-                <ul className="pd-footer__links">
-                  {column.links.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} className="pd-footer__link">
-                        <span>{link.label}</span>
-                        <LinkArrow />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <Suspense fallback={<ApiColumnsView />}>
+              <ApiColumns />
+            </Suspense>
+            <ExploreColumn />
           </nav>
         </div>
 

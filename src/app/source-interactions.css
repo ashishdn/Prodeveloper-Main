@@ -32,23 +32,24 @@
 /* ---------- Floating site header and the Services mega menu ---------- */
 
 /* ---------- Floating header bar ---------- */
-/* Compact / solid look while scrolled: html[data-header="sticky"], set by
+/* Solid look while scrolled: html[data-header="sticky"], set by
    HEADER_STATE_SCRIPT (src/lib/header-state.ts) before the first paint.
-   On load (scroll restored after a reload) it switches without animating. */
+   On load (scroll restored after a reload) it switches without animating.
+   The switch only cross-fades colours, border, shadow and the logo: the
+   bar keeps its size and place, so nothing in it (logo, menu text, button)
+   moves while the page scrolls. */
 html[data-header-instant] .pd_header,
 html[data-header-instant] .pd_header * {
   transition: none !important;
 }
 .pd_header {
-  --pd-header-gap: 16px;
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  padding: var(--pd-header-gap) 24px 0;
+  padding: 16px 24px 0;
   z-index: 99999;
   pointer-events: none;
-  transition: padding 0.35s ease;
 }
 .pd_header > * {
   pointer-events: auto;
@@ -58,10 +59,6 @@ html[data-header-instant] .pd_header * {
     position: fixed;
   }
 }
-html[data-header="sticky"] .pd_header {
-  --pd-header-gap: 10px;
-}
-
 .pd_container {
   position: relative;
   /* Same width as the page content (max-w-7xl). */
@@ -81,8 +78,7 @@ html[data-header="sticky"] .pd_header {
   transition:
     background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
     border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    padding 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 html[data-header="sticky"] .pd_header .pd_container {
   background: rgb(var(--rgb-white) / 0.92);
@@ -91,21 +87,12 @@ html[data-header="sticky"] .pd_header .pd_container {
     0 18px 50px -22px rgb(var(--rgb-slate-900) / 0.28),
     0 2px 6px -2px rgb(var(--rgb-slate-900) / 0.06);
 }
-html[data-header="sticky"] .pd_header .pd_container {
-  padding-top: 7px;
-  padding-bottom: 7px;
-}
 
 .pd_logo img {
   height: 54px;
   width: auto;
   display: block;
-  transition:
-    height 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-html[data-header="sticky"] .pd_header .pd_logo img {
-  height: 48px;
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 /* The light-background logo is a second copy that cross-fades in, so the
    colour change is a smooth fade instead of an animated filter flash. */
@@ -155,7 +142,7 @@ html[data-header="sticky"] .pd_header .pd_logo img.pd_logo_main {
   transition: color 0.3s;
   position: relative;
 }
-html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation a {
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation .pd_nav_link {
   color: rgb(var(--rgb-slate-900));
 }
 .pd_nav_desktop a::after {
@@ -193,8 +180,16 @@ html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation a {
   color: rgb(var(--rgb-white) / 0.85);
   transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
-/* The chevron never rotates: flipping it on every hover in / out read as
-   the icon shaking. The open state shows through colour alone. */
+/* The chevron stays still (no turn, no transform): a small icon that is
+   animated or offset by a fraction of a pixel is redrawn on a different
+   pixel row from frame to frame, which reads as shaking. The label's glyphs
+   sit low in its line box, so the icon is lowered by a whole 3px to share
+   the label's visual middle (measured from pixels, within 0.2px). */
+.pd_mega_toggle svg {
+  display: block;
+  position: relative;
+  top: 3px;
+}
 html[data-header="sticky"] .pd_header .pd_mega_toggle {
   color: rgb(var(--rgb-slate-700));
 }
@@ -206,7 +201,7 @@ html[data-header="sticky"] .pd_header .pd_mega_toggle {
 .pd_has_mega.is-open .pd_mega_toggle {
   color: rgb(var(--rgb-brand-light));
 }
-html[data-header="sticky"] .pd_header .pd_has_mega.is-open > a,
+html[data-header="sticky"] .pd_header .pd_has_mega.is-open > .pd_nav_link,
 html[data-header="sticky"] .pd_header .pd_has_mega.is-open .pd_mega_toggle {
   color: rgb(var(--rgb-brand-hover));
 }
@@ -293,25 +288,25 @@ html[data-header="sticky"] .pd_header .pd_nav_desktop ul.navigation {
   border-color: rgb(var(--rgb-slate-200));
   background: rgb(var(--rgb-slate-50));
 }
-html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li > a,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > .pd_nav_item > .pd_nav_link,
 html[data-header="sticky"] .pd_header .pd_nav_desktop .pd_mega_trigger {
   color: rgb(var(--rgb-slate-700)) !important;
 }
-html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li:hover,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > .pd_nav_item:hover,
 html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.is-open,
 html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.current-menu-item {
   background: rgb(var(--rgb-white));
   box-shadow: 0 1px 3px rgb(var(--rgb-slate-900) / 0.08);
 }
-html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li:hover > a,
-html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.is-open > a,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > .pd_nav_item:hover > .pd_nav_link,
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > .pd_nav_item.is-open > .pd_nav_link,
 html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li:hover .pd_mega_trigger,
 html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.is-open .pd_mega_trigger,
 html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li:hover .pd_mega_toggle,
 html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.is-open .pd_mega_toggle {
   color: rgb(var(--rgb-slate-900)) !important;
 }
-html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > li.current-menu-item > a {
+html[data-header="sticky"] .pd_header .pd_nav_desktop .navigation > .pd_nav_item.current-menu-item > .pd_nav_link {
   color: rgb(var(--rgb-brand-hover)) !important;
 }
 @media (max-width: 1280px) {
@@ -362,7 +357,7 @@ html[data-header="sticky"] .pd_header .pd_bar {
     display: block;
   }
   .pd_header {
-    --pd-header-gap: 12px;
+    padding-top: 12px;
     padding-left: 12px;
     padding-right: 12px;
   }
@@ -389,7 +384,7 @@ html[data-header="sticky"] .pd_header .pd_bar {
   right: 24px;
   isolation: isolate;
   max-width: 1280px;
-  max-height: calc(100dvh - var(--pd-header-gap) - 110px);
+  max-height: calc(100dvh - 126px);
   margin: 0 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -492,6 +487,20 @@ html[data-header="sticky"] .pd_header .pd_bar {
     rgb(var(--rgb-brand-green) / 0.08)
   );
   color: var(--mega-accent);
+}
+.pd_mega_head_link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+.pd_mega_head_link:hover,
+.pd_mega_head_link:focus-visible {
+  color: var(--mega-accent);
+}
+.pd_mega_head_link:focus-visible {
+  outline: 2px solid var(--mega-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 .pd_mega_group ul {
   display: grid;

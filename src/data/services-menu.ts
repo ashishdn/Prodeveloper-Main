@@ -1,4 +1,6 @@
-// Content for the Services mega menu in the site header.
+// Fallback content for the Services mega menu in the site header. The live
+// menu comes from the Exprovia API (service-categories/menu, see
+// src/lib/exprovia-api.ts); these groups show only when the API is down.
 // Every link points at an existing /services/<slug> page. Edit the groups,
 // promo card or help bar here; the header picks the changes up automatically.
 
@@ -10,18 +12,29 @@ export type ServicesMenuIcon =
   | "code"
   | "shield";
 
-export type ServicesMenuLink = { label: string; href: string };
+export type ServicesMenuLink = {
+  label: string;
+  href: string;
+  /** The service's old page slug (fallback list only, see tech-stack.ts). */
+  slug?: string;
+};
 
 export type ServicesMenuGroup = {
   title: string;
-  icon: ServicesMenuIcon;
+  /** A ServicesMenuIcon, or an Exprovia API icon name ("LuBot"). */
+  icon: ServicesMenuIcon | (string & {});
+  /** Optional page for the group heading ("/solutions/#industries"). */
+  href?: string;
   links: ServicesMenuLink[];
 };
 
 // Text-only links keep the panel short; the group icon carries the visual cue.
+// Only the Exprovia API services have pages now, so this fallback list (shown
+// while the API menu is unavailable) leads to the services overview.
 const service = (label: string, slug: string): ServicesMenuLink => ({
   label,
-  href: `/services/${slug}/`,
+  href: "/services/",
+  slug,
 });
 
 export const servicesMenuGroups: ServicesMenuGroup[] = [

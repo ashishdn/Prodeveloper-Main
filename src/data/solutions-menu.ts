@@ -1,7 +1,7 @@
-// Content for the Solutions mega menu in the site header.
-// DEMO CONTENT: the links below are placeholders that open the contact form
-// on the home page. Replace each `href` (SOON) with the real page when it
-// exists; the header picks the changes up automatically.
+// Fallback for the Solutions mega menu in the site header. The live groups
+// come from the Exprovia API (solutions/menu, see src/lib/exprovia-api.ts);
+// the placeholder groups below show only when the API is down, and open the
+// contact form. The promo, footer links and help text are used either way.
 
 import type { MegaMenu, ServicesMenuLink } from "./services-menu";
 
@@ -80,8 +80,8 @@ export const solutionsMenu: MegaMenu = {
     href: SOON,
   },
   all: {
-    label: "Discuss your project",
-    href: SOON,
+    label: "All solutions",
+    href: "/solutions/",
   },
   help: {
     text: "Looking for a specific platform? Browse every service I offer.",
