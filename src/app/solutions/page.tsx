@@ -36,12 +36,15 @@ async function Solutions() {
 
 function SolutionsFallback() {
   return (
-    <PageHero
-      badge="Solutions"
-      title="Solutions for your"
-      outline="Industry and Goals."
-      description="Choose your industry or the result you are after to see the problems we solve, what we build and how we deliver it."
-    />
+    <>
+      <PageHero
+        badge="Solutions"
+        title="Solutions for your"
+        outline="Industry and Goals."
+        description="Choose your industry or the result you are after to see the problems we solve, what we build and how we deliver it."
+      />
+      <section className="pd-surface pd-surface--white pd-sp-section" aria-busy="true" />
+    </>
   );
 }
 

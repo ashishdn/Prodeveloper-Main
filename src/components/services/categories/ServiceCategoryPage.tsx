@@ -3,6 +3,7 @@ import { ButtonIcon } from "@/components/ButtonIcon";
 import InViewFlag from "@/components/InViewFlag";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SpotlightArea } from "@/components/Spotlight";
+import ResponsiveImage from "@/components/insights/ResponsiveImage";
 import { ApiIcon } from "@/components/services/page/ApiIcon";
 import { CheckIcon, splitAccent } from "@/components/services/page/parts";
 import type { ServiceCategory } from "@/lib/exprovia-content";
@@ -27,7 +28,7 @@ export default function ServiceCategoryPage({
 
   return (
     <>
-      <section className="hero-bg pd-svd-hero">
+      <section className="hero-bg pd-svd-hero pd-cat-hero">
         <InViewFlag />
         <div className="pd-svd-hero__glow" aria-hidden="true" />
         <div className="pd-svd-hero__inner">
@@ -72,9 +73,7 @@ export default function ServiceCategoryPage({
           <aside className="pd-svd-panel" aria-label={`${category.name} at a glance`}>
             {category.imageUrl && (
               <div className="pd-cat-hero__art">
-                {/* Category artwork comes from the API's image host. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={category.imageUrl} alt="" decoding="async" />
+                <ResponsiveImage src={category.imageUrl} alt="" sizes="(min-width: 1024px) 520px, 100vw" widths={[480, 800, 1200]} eager />
               </div>
             )}
             <div className="pd-svd-panel__top">

@@ -417,6 +417,7 @@ export function SiteHeader({ menus }: { menus?: HeaderMenus }) {
                   width="1087"
                   height="356"
                   alt="Prodeveloper2"
+                  sizes="180px"
                   className="pd_logo_img pd_logo_main"
                 />
                 <Image
@@ -425,6 +426,7 @@ export function SiteHeader({ menus }: { menus?: HeaderMenus }) {
                   height="356"
                   alt=""
                   aria-hidden="true"
+                  sizes="180px"
                   className="pd_logo_img pd_logo_alt"
                 />
               </Link>
@@ -500,6 +502,7 @@ export function SiteHeader({ menus }: { menus?: HeaderMenus }) {
                     alt="Prodeveloper2 home"
                     width="1087"
                     height="356"
+                    sizes="180px"
                   />
                 </Link>
               </div>

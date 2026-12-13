@@ -4,6 +4,7 @@ import { ButtonIcon } from "@/components/ButtonIcon";
 import InViewFlag from "@/components/InViewFlag";
 import { SectionHeading } from "@/components/SectionHeading";
 import InsightBody from "@/components/insights/InsightBody";
+import ResponsiveImage from "@/components/insights/ResponsiveImage";
 import { CheckIcon, splitAccent } from "@/components/services/page/parts";
 import { formatDate, type CaseStudy, type CaseStudyCard, type CaseStudySection } from "@/lib/exprovia-content";
 import { CaseStudyGrid } from "./CaseStudyCards";
@@ -97,9 +98,7 @@ export default function CaseStudyView({ study, more }: { study: CaseStudy; more:
           <aside className="pd-svd-panel" aria-label="Project at a glance">
             {study.imageUrl && (
               <div className="pd-cat-hero__art pd-cs-cover">
-                {/* Case study images can come from any host the API uses. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={study.imageUrl} alt="" decoding="async" />
+                <ResponsiveImage src={study.imageUrl} alt="" sizes="(min-width: 1024px) 520px, 100vw" widths={[480, 800, 1200]} eager />
               </div>
             )}
             {facts.length > 0 && (
@@ -167,8 +166,7 @@ export default function CaseStudyView({ study, more }: { study: CaseStudy; more:
             <ul className="pd-cs-gallery">
               {study.gallery.map((src, index) => (
                 <li key={src} data-reveal style={reveal(index, 2)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" loading="lazy" decoding="async" />
+                  <ResponsiveImage src={src} alt="" sizes="(min-width: 768px) 50vw, 100vw" />
                 </li>
               ))}
             </ul>

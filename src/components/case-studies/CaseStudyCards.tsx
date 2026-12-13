@@ -4,6 +4,7 @@ import { ButtonIcon } from "@/components/ButtonIcon";
 import { SpotlightArea } from "@/components/Spotlight";
 import { ArrowIcon } from "@/components/services/page/parts";
 import type { CaseStudyCard } from "@/lib/exprovia-content";
+import ResponsiveImage from "@/components/insights/ResponsiveImage";
 
 const reveal = (index: number) => ({ "--reveal-i": index % 3 }) as CSSProperties;
 
@@ -17,9 +18,7 @@ export function CaseStudyGrid({ studies }: { studies: CaseStudyCard[] }) {
           <article key={study.slug} className="pd-sp-card pd-insight-card pd-cs-card" data-spotlight data-reveal style={reveal(index)}>
             {study.imageUrl && (
               <span className="pd-insight-card__media">
-                {/* Case study images can come from any host the API uses. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={study.imageUrl} alt="" loading="lazy" decoding="async" />
+                <ResponsiveImage src={study.imageUrl} alt="" sizes="(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 100vw" />
               </span>
             )}
             <div className="pd-insight-card__body">

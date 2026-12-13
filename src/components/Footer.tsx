@@ -17,7 +17,6 @@ const exploreLinks: FooterLink[] = [
   { label: "Case Studies", href: "/case-studies/" },
   { label: "Client Feedback", href: "/client-feedback/" },
   { label: "Insights", href: "/insights/" },
-  { label: "Blog", href: "/blog/" },
   { label: "FAQ", href: "/faq/" },
 ];
 
@@ -201,6 +200,7 @@ export default function SiteFooter() {
                 height="356"
                 src="/assets/home/ProDeveloper-Photoroom-Photoroom-c922420e.png"
                 alt=""
+                sizes="220px"
                 loading="lazy"
               />
             </Link>

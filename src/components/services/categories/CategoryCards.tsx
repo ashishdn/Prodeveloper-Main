@@ -4,6 +4,7 @@ import { SpotlightArea } from "@/components/Spotlight";
 import { ApiIcon } from "@/components/services/page/ApiIcon";
 import type { CategoryService, ServiceCategory } from "@/lib/exprovia-content";
 import { stepNumber } from "@/lib/service-details";
+import ResponsiveImage from "@/components/insights/ResponsiveImage";
 
 /*
  * Service category and service cards from the Exprovia API, in the same dark
@@ -37,9 +38,13 @@ export function CategoryCard({ category, index }: { category: ServiceCategory; i
   return (
     <article className="service-item pd-svc pd-cat" data-spotlight>
       {category.imageUrl && (
-        // Category artwork comes from the API's image host.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="pd-cat__art" src={category.imageUrl} alt="" loading="lazy" decoding="async" />
+        <ResponsiveImage
+          className="pd-cat__art"
+          src={category.imageUrl}
+          alt=""
+          sizes="(min-width: 1280px) 400px, (min-width: 768px) 46vw, 100vw"
+          widths={[400, 640, 800, 1200]}
+        />
       )}
 
       <div className="pd-svc__head">

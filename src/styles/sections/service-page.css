@@ -39,6 +39,11 @@
       padding-block: 128px;
     }
   }
+  /* An empty section held while its data loads: tall enough that the footer
+     does not show and then jump down when the content streams in. */
+  .pd-sp-section[aria-busy="true"]:empty {
+    min-height: 100vh;
+  }
   .pd-sp-wrap {
     max-width: 1280px;
     margin-inline: auto;

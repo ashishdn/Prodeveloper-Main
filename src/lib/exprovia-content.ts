@@ -258,27 +258,52 @@ export function toSolutionPage(value: unknown): SolutionPage | null {
 }
 
 // ---------- Insights ----------
-// No article has been published through the API yet, so the field names
-// below follow the API's other content (slug, title or name, summary or
-// excerpt...) and accept the usual alternatives. Check them against the
-// first real article.
+// Field names checked against the live API (50 articles, December 2026).
+// A list item: slug, title, excerpt, category (a slug), color, cover
+// { src, alt }, publishedAt, readMinutes, author { name, role, avatarUrl }.
+// One article adds seo, takeaways, faqs, related (slugs) and body: a list of
+// blocks (paragraph, heading, list, table, image, code, callout) whose text
+// uses **bold** and [links](url) (rendered by components/insights/InsightText).
+
+export type InsightImage = { src: string; alt: string };
+
+export type InsightAuthor = { name: string; role: string; avatarUrl?: string };
 
 export type InsightCard = {
   slug: string;
   title: string;
   summary: string;
-  imageUrl?: string;
+  image?: InsightImage;
+  /** Category slug, e.g. "web-development". */
   category: string;
+  /** Category for people, e.g. "Web Development". */
+  categoryLabel: string;
+  /** The category's accent colour from the API (#rrggbb). */
+  color?: string;
   date: string;
-  readingTime: string;
-  author: string;
+  readMinutes: number | null;
+  author: InsightAuthor | null;
+  featured: boolean;
 };
 
+export type InsightBlock =
+  | { type: "paragraph"; text: string }
+  | { type: "heading"; level: 2 | 3; id: string; text: string }
+  | { type: "list"; ordered: boolean; items: string[] }
+  | { type: "table"; header: string[]; rows: string[][] }
+  | { type: "image"; src: string; alt: string; caption: string }
+  | { type: "code"; language: string; code: string }
+  | { type: "callout"; title: string; text: string };
+
 export type Insight = InsightCard & {
-  /** HTML or plain text, as the API sends it. */
-  body: string;
-  tags: string[];
-  seo: { title: string; description: string };
+  blocks: InsightBlock[];
+  /** Older format: the whole body as one HTML or text string. */
+  html: string;
+  takeaways: string[];
+  faqs: { question: string; answer: string }[];
+  /** Slugs of related articles. */
+  related: string[];
+  seo: { title: string; description: string; keywords: string[] };
 };
 
 const first = (raw: Record<string, unknown>, keys: string[]) => {
@@ -302,28 +327,126 @@ const httpUrl = (value: string) => {
   }
 };
 
+const INSIGHT_CATEGORIES: Record<string, string> = {
+  "web-development": "Web Development",
+  "ai-agents": "AI Agents",
+  "mobile-desktop": "Mobile & Desktop",
+  "saas-product": "SaaS & Product",
+  "engineering-delivery": "Engineering & Delivery",
+  "automation-integrations": "Automation & Integrations",
+};
+const ACRONYMS = new Set(["ai", "api", "crm", "saas", "seo", "ui", "ux", "cms"]);
+
+/** "web-development" as "Web Development" (known categories have a set name). */
+export function insightCategoryLabel(slug: string) {
+  if (INSIGHT_CATEGORIES[slug]) return INSIGHT_CATEGORIES[slug];
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((word) => (ACRONYMS.has(word) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1)))
+    .join(" ");
+}
+
+/**
+ * A Cloudinary image at a given width, in the browser's best format
+ * (f_auto, q_auto). Other hosts are returned as they are.
+ */
+export function sizedImage(src: string, width: number) {
+  return src.replace(
+    /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?![a-z]{1,3}_[^/]*\/)/,
+    `$1f_auto,q_auto,c_limit,w_${width}/`,
+  );
+}
+
+function insightImage(value: unknown, fallbackAlt: string): InsightImage | undefined {
+  const raw = obj(value);
+  const src = httpUrl(typeof value === "string" ? str(value) : str(raw.src) || str(raw.url));
+  return src ? { src, alt: str(raw.alt) || fallbackAlt } : undefined;
+}
+
+function insightAuthor(value: unknown): InsightAuthor | null {
+  if (typeof value === "string") return str(value) ? { name: str(value), role: "" } : null;
+  const raw = obj(value);
+  const name = str(raw.name);
+  if (!name) return null;
+  const avatarUrl = httpUrl(str(raw.avatarUrl));
+  return { name, role: str(raw.role), ...(avatarUrl ? { avatarUrl } : {}) };
+}
+
 function insightCard(value: unknown): InsightCard | null {
   const raw = obj(value);
   const slug = slugOf(raw.slug);
   const title = first(raw, ["title", "name", "heading"]);
   if (!slug || !title) return null;
-  const minutes = raw.readingTime ?? raw.readTime ?? raw.readingMinutes;
+  const category = slugOf(raw.category) || slugOf(obj(raw.category).slug);
+  const color = str(raw.color);
+  const minutes = Number(raw.readMinutes ?? raw.readingMinutes ?? raw.readTime ?? raw.readingTime);
   return {
     slug,
     title,
-    summary: first(raw, ["summary", "excerpt", "description", "intro"]),
-    imageUrl: httpUrl(first(raw, ["imageUrl", "coverImage", "image", "thumbnail", "featuredImage"])),
-    category: first(raw, ["category", "categoryName", "topic"]),
-    date: first(raw, ["publishedAt", "date", "createdAt", "updatedAt"]),
-    readingTime: typeof minutes === "number" ? `${minutes} min read` : str(minutes),
-    author: first(raw, ["author", "authorName"]),
+    summary: first(raw, ["excerpt", "summary", "description", "intro"]),
+    image: insightImage(raw.cover ?? raw.coverImage ?? raw.image ?? raw.imageUrl, title),
+    category,
+    categoryLabel: category ? insightCategoryLabel(category) : first(raw, ["category"]),
+    ...(/^#[0-9a-f]{6}$/i.test(color) ? { color } : {}),
+    date: first(raw, ["publishedAt", "date", "createdAt"]),
+    readMinutes: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null,
+    author: insightAuthor(raw.author),
+    featured: raw.featured === true,
   };
 }
 
-/** The insights listing. The API may wrap the list ({ items: [...] }). */
+/** The insights listing, newest first. The API may wrap the list ({ items: [...] }). */
 export function toInsightCards(value: unknown): InsightCard[] {
   const list = Array.isArray(value) ? value : arr(obj(value).items ?? obj(value).articles ?? obj(value).posts);
-  return list.map(insightCard).filter((card): card is InsightCard => Boolean(card));
+  return list
+    .map(insightCard)
+    .filter((card): card is InsightCard => Boolean(card))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+const anchorId = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+
+function insightBlock(value: unknown): InsightBlock | null {
+  const raw = obj(value);
+  const text = str(raw.text);
+  switch (raw.type) {
+    case "paragraph":
+      return text ? { type: "paragraph", text } : null;
+    case "heading":
+      return text
+        ? { type: "heading", level: raw.level === 3 ? 3 : 2, id: anchorId(str(raw.id) || text), text }
+        : null;
+    case "list": {
+      const items = strs(raw.items);
+      return items.length ? { type: "list", ordered: raw.ordered === true, items } : null;
+    }
+    case "table": {
+      const header = arr(raw.header).map((cell) => str(cell));
+      const rows = arr(raw.rows)
+        .map((row) => arr(row).map((cell) => str(cell)))
+        .filter((row) => row.some(Boolean));
+      return rows.length ? { type: "table", header, rows } : null;
+    }
+    case "image": {
+      const src = httpUrl(str(raw.src) || str(raw.url));
+      return src ? { type: "image", src, alt: str(raw.alt), caption: str(raw.caption) } : null;
+    }
+    case "code": {
+      // Kept as sent: indentation and line breaks matter here.
+      const code = typeof raw.code === "string" ? raw.code.replace(/^\n+|\s+$/g, "") : "";
+      return code ? { type: "code", language: str(raw.language).toLowerCase(), code } : null;
+    }
+    case "callout":
+      return text ? { type: "callout", title: str(raw.title), text } : null;
+    default:
+      return text ? { type: "paragraph", text } : null;
+  }
 }
 
 export function toInsight(value: unknown): Insight | null {
@@ -331,13 +454,33 @@ export function toInsight(value: unknown): Insight | null {
   if (!card) return null;
   const raw = obj(value);
   const seo = obj(raw.seo);
+  const seen = new Set<string>();
+  const blocks = arr(raw.body)
+    .map(insightBlock)
+    .filter((block): block is InsightBlock => Boolean(block))
+    // The cover is shown in the hero; most articles repeat it in the body.
+    .filter((block) => !(block.type === "image" && block.src === card.image?.src && !block.caption))
+    // Headings are anchors for the contents list: every id once.
+    .map((block) => {
+      if (block.type !== "heading") return block;
+      let id = block.id || "section";
+      for (let n = 2; seen.has(id); n += 1) id = `${block.id}-${n}`;
+      seen.add(id);
+      return { ...block, id };
+    });
   return {
     ...card,
-    body: first(raw, ["content", "body", "html", "text"]),
-    tags: arr(raw.tags)
-      .map((tag) => (typeof tag === "string" ? str(tag) : str(obj(tag).name)))
+    blocks,
+    html: typeof raw.body === "string" ? raw.body : first(raw, ["content", "html"]),
+    takeaways: strs(raw.takeaways),
+    faqs: arr(raw.faqs)
+      .map(obj)
+      .map((faq) => ({ question: str(faq.question), answer: str(faq.answer) }))
+      .filter((faq) => faq.question && faq.answer),
+    related: arr(raw.related)
+      .map((item) => slugOf(typeof item === "string" ? item : obj(item).slug))
       .filter(Boolean),
-    seo: { title: str(seo.title), description: str(seo.description) },
+    seo: { title: str(seo.title), description: str(seo.description), keywords: strs(seo.keywords) },
   };
 }
 

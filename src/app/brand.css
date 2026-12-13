@@ -1031,10 +1031,6 @@ html:not([data-header="sticky"]) .pd-header-hero-bg .pd_header .pd_container {
   padding: 0 !important;
   margin: 0 !important;
 }
-.custom-blog-container {
-  font-family: var(--font-ui) !important;
-  background-color: rgb(var(--rgb-surface));
-}
 .gradient-text {
   background: linear-gradient(
     90deg,

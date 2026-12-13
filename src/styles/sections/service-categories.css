@@ -131,6 +131,16 @@
   }
 
   /* ---------- Category page hero ---------- */
+  /* The shared hero has no bottom padding (service pages run their panel
+     into the next section); a category page ends here, so it gets room. */
+  .pd-cat-hero {
+    padding-bottom: 72px;
+  }
+  @media (min-width: 1024px) {
+    .pd-cat-hero {
+      padding-bottom: 104px;
+    }
+  }
   .pd-cat-hero__tagline {
     margin: 16px 0 0;
     color: rgb(var(--rgb-brand-light));
