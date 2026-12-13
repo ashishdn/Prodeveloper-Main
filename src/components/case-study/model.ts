@@ -29,6 +29,8 @@ export type CaseStudyModel = {
   /** Small label above the title: industries, else the card kicker. */
   eyebrow: string;
   description: string;
+  /** A short paragraph on the project, written from its own data only. */
+  summary: string;
   liveUrl?: string;
   domain?: string;
   techs: ProjectTech[];
@@ -89,6 +91,19 @@ const featureNotes: { match: RegExp; icon: CaseIconName; text: string }[] = [
 function joinList(items: string[]) {
   if (items.length < 2) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** One paragraph from the project data: industry, platform, features, launch. */
+function summarize(name: string, industries: string[], techs: string[], features: string[], domain?: string) {
+  const sentences = [
+    industries.length
+      ? `${name} is a ${joinList(industries)} website.`
+      : `${name} is a client website.`,
+  ];
+  if (techs.length) sentences.push(`It runs on ${joinList(techs)}.`);
+  if (features.length) sentences.push(`The build covers ${joinList(features)}.`);
+  if (domain) sentences.push(`The finished site is live at ${domain}.`);
+  return sentences.join(" ");
 }
 
 export function getProjectImage(project: ProjectResponse): CaseStudyImage | null {
@@ -156,6 +171,7 @@ export function buildCaseStudy(data: ProjectCaseStudyData): CaseStudyModel {
     subtitle: subtitle || undefined,
     eyebrow: industries.length ? industries.slice(0, 2).join(" · ") : card.kicker,
     description: card.description,
+    summary: summarize(card.name, industries, card.techs.map((tech) => tech.label), [...new Set(featureNames)], liveUrl ? card.domain : undefined),
     liveUrl,
     domain: card.domain,
     techs: card.techs,

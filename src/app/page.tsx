@@ -7,6 +7,7 @@ import ProcessSection from "@/components/home/ProcessSection";
 import TechStackSection from "@/components/home/TechStackSection";
 import HomeFaq from "@/components/home/HomeFaq";
 import ContactSection from "@/components/home/ContactSection";
+import HomeReviews, { HomeReviewsSkeleton } from "@/components/reviews/HomeReviews";
 import ApiServicesSection, { ApiServicesSkeleton } from "@/components/services/categories/ApiServicesSection";
 import serviceData from "@/data/services.json";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: { absolute: "Prodeveloper_2" } };
 
 // Section order and background rhythm (dark / light), top to bottom:
 // Hero (dark) > About + Stats (soft) > Services (light) > Selected Works (dark)
-// > Process (soft) > Testimonials (white) > Tech Stack (white)
+// > Process (soft) > Reviews (dark) > Tech Stack (white)
 // > FAQ (soft) > Contact (dark).
 export default function Home() {
   return (
@@ -29,6 +30,12 @@ export default function Home() {
           </Suspense>
         }
         afterProjects={<ProcessSection />}
+        feedback={
+          // Featured client reviews from the Exprovia API.
+          <Suspense fallback={<HomeReviewsSkeleton />}>
+            <HomeReviews />
+          </Suspense>
+        }
       />
       <TechStackSection />
       <HomeFaq />

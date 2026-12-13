@@ -8,6 +8,8 @@ import {
   toCaseStudyCards,
   toInsight,
   toInsightCards,
+  toReviewSummary,
+  toReviews,
   toServiceCategories,
   toServiceCategory,
   toServiceRefs,
@@ -19,6 +21,8 @@ import {
   type CaseStudyCard,
   type Insight,
   type InsightCard,
+  type Review,
+  type ReviewSummary,
   type ServiceCategory,
   type ServiceRef,
   type SolutionGroup,
@@ -249,4 +253,47 @@ export async function findCaseStudies(): Promise<CaseStudyCard[] | null> {
 
 export async function findCaseStudy(slug: string): Promise<CaseStudy | null> {
   return safely(`case study ${slug}`, () => getCaseStudy(slug), null);
+}
+
+// ---------- Reviews ----------
+// All three share the "reviews" cache tag: the dashboard invalidates it
+// (POST /api/revalidate) whenever a review changes.
+
+export async function getReviews(): Promise<Review[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("reviews");
+  return toReviews(await getData("reviews"));
+}
+
+export async function getFeaturedReviews(): Promise<Review[]> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("reviews");
+  return toReviews(await getData("reviews/featured")).slice(0, 6);
+}
+
+export async function getReviewSummary(): Promise<ReviewSummary | null> {
+  "use cache";
+  cacheLife(wordpressCachePolicy);
+  cacheTag("reviews");
+  return toReviewSummary(await getData("reviews/summary"));
+}
+
+/**
+ * Reviews for the reviews page, or null when the API failed (401 no key,
+ * 403 wrong key / site off, ...). A missing endpoint (404) gives [].
+ * Either way the page hides the section instead of breaking.
+ */
+export async function findReviews(): Promise<Review[] | null> {
+  return safely("reviews", getReviews, null);
+}
+
+/** Featured reviews (at most 6); [] on any failure, which hides the section. */
+export async function findFeaturedReviews(): Promise<Review[]> {
+  return safely("featured reviews", getFeaturedReviews, []);
+}
+
+export async function findReviewSummary(): Promise<ReviewSummary | null> {
+  return safely("review summary", getReviewSummary, null);
 }

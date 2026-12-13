@@ -197,3 +197,528 @@
     background: rgb(var(--rgb-white) / 0.08);
   }
 }
+
+/* ==========================================================================
+   Client reviews from the Exprovia API (src/components/reviews).
+   Home / services / about: featured cards + "Learn more" popup.
+   /client-feedback: every review, featured first.
+   Hover only changes colour, border, shadow and opacity: nothing moves.
+   ========================================================================== */
+
+@layer components {
+  /* ---------- Section head: heading left, rating + button right ---------- */
+  .pd-rv-head {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-bottom: 44px;
+  }
+  .pd-rv-head__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  @media (min-width: 1024px) {
+    .pd-rv-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+    .pd-rv-head > :first-child {
+      max-width: 620px;
+    }
+    .pd-rv-head__side {
+      flex: none;
+      align-items: flex-end;
+    }
+  }
+
+  .pd-rv-summary {
+    max-width: 100%;
+  }
+  .pd-rv-faces {
+    display: flex;
+    flex: none;
+    margin-left: 4px;
+  }
+  .pd-rv-faces .pd-rv-avatar {
+    width: 36px;
+    height: 36px;
+    margin-left: -10px;
+    font-size: 13px;
+    box-shadow: 0 0 0 2px rgb(var(--rgb-white));
+  }
+  .pd-rv-faces .pd-rv-avatar:first-child {
+    margin-left: 0;
+  }
+  .pd-reviews-dark .pd-rv-faces .pd-rv-avatar {
+    box-shadow: 0 0 0 2px rgb(var(--rgb-brand-deep));
+  }
+
+  /* ---------- Avatar: photo, or the initial on its tone ---------- */
+  .pd-rv-avatar {
+    --rv-tone: var(--rgb-brand-green);
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-surface));
+    color: rgb(var(--rgb-white));
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 0 0 2px rgb(var(--rgb-white)), 0 0 0 3px rgb(var(--rgb-brand-border));
+  }
+  .pd-rv-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pd-rv-avatar--initial {
+    background: var(
+      --rv-color,
+      linear-gradient(135deg, rgb(var(--rv-tone) / 0.85), rgb(var(--rv-tone)))
+    );
+  }
+  .pd-rv-avatar[data-tone="s"] {
+    --rv-tone: 13 148 136; /* teal */
+  }
+  .pd-rv-avatar[data-tone="t"] {
+    --rv-tone: 217 119 6; /* amber */
+  }
+  .pd-reviews-dark .pd-rv-avatar {
+    box-shadow: 0 0 0 2px rgb(var(--rgb-brand-deep)), 0 0 0 3px rgb(var(--rgb-white) / 0.16);
+  }
+
+  /* ---------- Card ---------- */
+  .pd-rv-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    margin: 0;
+    padding: 26px 26px 22px;
+    border: 1px solid rgb(var(--rgb-brand-border));
+    border-radius: 24px;
+    background: rgb(var(--rgb-white));
+    box-shadow:
+      0 1px 2px rgb(var(--rgb-brand-dark) / 0.04),
+      0 18px 40px -32px rgb(var(--rgb-brand-dark) / 0.45);
+    transition:
+      border-color 0.4s ease,
+      box-shadow 0.5s ease;
+  }
+  .pd-rv-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-green) / 0.09),
+      transparent 65%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .pd-rv-card:not(.pd-rv-card--skeleton):hover {
+    border-color: rgb(var(--rgb-brand-green) / 0.45);
+    box-shadow:
+      0 1px 2px rgb(var(--rgb-brand-dark) / 0.05),
+      0 30px 54px -34px rgb(var(--rgb-brand-dark) / 0.55);
+  }
+  .pd-rv-card:not(.pd-rv-card--skeleton):hover::before {
+    opacity: 1;
+  }
+
+  .pd-rv-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .pd-rv-card__mark {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    fill: rgb(var(--rgb-brand-green) / 0.25);
+    transition: fill 0.4s ease;
+  }
+  .pd-rv-card:hover .pd-rv-card__mark {
+    fill: rgb(var(--rgb-brand-green));
+  }
+
+  /* The author line sits on the card's bottom edge (equal-height rows);
+     the 22px below the quote / button keeps it clear of the text. */
+  .pd-rv-card__quote {
+    margin: 18px 0 22px;
+    color: rgb(var(--rgb-slate-600));
+    font-family: var(--font-body);
+    font-size: 15.5px;
+    font-weight: 500;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .pd-rv-card__quote p {
+    margin: 0;
+    white-space: pre-line;
+  }
+  .pd-rv-card__quote:has(+ .pd-rv-card__more) {
+    margin-bottom: 0;
+  }
+  .pd-rv-card__quote--short {
+    color: rgb(var(--rgb-brand-deepest));
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+  .pd-rv-card--lg {
+    padding: 32px 32px 26px;
+  }
+  .pd-rv-card--lg .pd-rv-card__quote {
+    font-size: 16.5px;
+  }
+  .pd-rv-card--lg .pd-rv-card__quote--short {
+    font-size: 22px;
+  }
+
+  .pd-rv-card__more {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 6px;
+    margin: 14px 0 22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgb(var(--rgb-brand-green));
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition:
+      color 0.25s ease,
+      text-decoration-color 0.25s ease;
+  }
+  .pd-rv-card__more svg {
+    width: 16px;
+    height: 16px;
+  }
+  .pd-rv-card__more:hover {
+    color: rgb(var(--rgb-brand-hover));
+    text-decoration-color: currentColor;
+  }
+  .pd-rv-card__more:focus-visible {
+    outline: 2px solid rgb(var(--rgb-brand-green));
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .pd-rv-card__author {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid rgb(var(--rgb-brand-border));
+  }
+  .pd-rv-card__who {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .pd-rv-card__name {
+    color: rgb(var(--rgb-brand-deepest));
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .pd-rv-card__project {
+    color: rgb(var(--rgb-slate-500));
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* ---------- Home: featured grid (API order, equal rows) ---------- */
+  .pd-rv-featured {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 768px) {
+    .pd-rv-featured {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pd-rv-featured {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- Reviews page: masonry that keeps API order ---------- */
+  .pd-rv-group + .pd-rv-group {
+    margin-top: 64px;
+  }
+  .pd-rv-group__title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 22px;
+    color: rgb(var(--rgb-brand-deepest));
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .pd-rv-group__title::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: rgb(var(--rgb-brand-border));
+  }
+
+  .pd-rv-masonry {
+    display: grid;
+    gap: 20px;
+  }
+  .pd-rv-masonry__col {
+    display: contents;
+  }
+  .pd-rv-masonry .pd-rv-card {
+    order: var(--rv-o, 0);
+  }
+  /* Tablets: the three-up list is two equal-height rows; the featured pair
+     already gets real columns. */
+  @media (min-width: 768px) {
+    .pd-rv-masonry--3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .pd-rv-masonry--2 {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+    }
+    .pd-rv-masonry--2 .pd-rv-masonry__col {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      flex-direction: column;
+      gap: 24px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pd-rv-masonry--3 {
+      display: flex;
+      align-items: flex-start;
+    }
+    .pd-rv-masonry--3 .pd-rv-masonry__col {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      flex-direction: column;
+      gap: 24px;
+    }
+  }
+
+  /* ---------- Dark surface (home) ---------- */
+  .pd-reviews-dark .pd-rv-card {
+    border-color: rgb(var(--rgb-white) / 0.1);
+    background: linear-gradient(180deg, rgb(var(--rgb-white) / 0.07), rgb(var(--rgb-white) / 0.025));
+    box-shadow: 0 30px 60px -40px rgb(var(--rgb-black) / 0.7);
+  }
+  .pd-reviews-dark .pd-rv-card:not(.pd-rv-card--skeleton):hover {
+    border-color: rgb(var(--rgb-brand-green) / 0.45);
+    box-shadow:
+      0 36px 64px -36px rgb(var(--rgb-black) / 0.8),
+      0 0 0 1px rgb(var(--rgb-brand-green) / 0.15);
+  }
+  .pd-reviews-dark .pd-rv-card::before {
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(var(--rgb-brand-green) / 0.14),
+      transparent 65%
+    );
+  }
+  .pd-reviews-dark .pd-rv-card__quote {
+    color: rgb(var(--rgb-white) / 0.78);
+  }
+  .pd-reviews-dark .pd-rv-card__quote--short,
+  .pd-reviews-dark .pd-rv-card__name {
+    color: rgb(var(--rgb-white));
+  }
+  .pd-reviews-dark .pd-rv-card__project {
+    color: rgb(var(--rgb-white) / 0.6);
+  }
+  .pd-reviews-dark .pd-rv-card__author {
+    border-top-color: rgb(var(--rgb-white) / 0.12);
+  }
+  .pd-reviews-dark .pd-rv-card__mark {
+    fill: rgb(var(--rgb-brand-light) / 0.3);
+  }
+  .pd-reviews-dark .pd-rv-card:hover .pd-rv-card__mark {
+    fill: rgb(var(--rgb-brand-light));
+  }
+  .pd-reviews-dark .pd-rv-card__more {
+    color: rgb(var(--rgb-brand-light));
+  }
+  .pd-reviews-dark .pd-rv-card__more:hover {
+    color: rgb(var(--rgb-white));
+  }
+
+  /* ---------- Popup (<dialog>) ---------- */
+  .pd-rv-dialog {
+    width: min(640px, calc(100vw - 24px));
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--rgb-brand-deepest));
+  }
+  .pd-rv-dialog[open] {
+    display: flex;
+    animation: pd-rv-dialog-in 0.28s ease;
+  }
+  .pd-rv-dialog::backdrop {
+    background: rgb(var(--rgb-brand-deepest) / 0.72);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .pd-rv-dialog__panel {
+    position: relative;
+    display: flex;
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgb(var(--rgb-brand-border));
+    border-radius: 26px;
+    background: rgb(var(--rgb-white));
+    box-shadow: 0 40px 100px -30px rgb(var(--rgb-black) / 0.6);
+  }
+  .pd-rv-dialog__body {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+    padding: 34px 34px 28px;
+  }
+  .pd-rv-dialog__quote {
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: rgb(var(--rgb-slate-700));
+    font-family: var(--font-body);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+  .pd-rv-dialog__quote p {
+    margin: 0;
+    white-space: pre-line;
+  }
+  .pd-rv-dialog__quote,
+  .pd-rv-dialog .pd-rv-card__author {
+    margin: 0;
+  }
+  /* The popup is a white panel even inside the dark home section. */
+  .pd-rv-dialog .pd-rv-card__name,
+  .pd-reviews-dark .pd-rv-dialog .pd-rv-card__name {
+    color: rgb(var(--rgb-brand-deepest));
+  }
+  .pd-reviews-dark .pd-rv-dialog .pd-rv-card__project {
+    color: rgb(var(--rgb-slate-500));
+  }
+  .pd-reviews-dark .pd-rv-dialog .pd-rv-card__author {
+    border-top-color: rgb(var(--rgb-brand-border));
+  }
+  .pd-reviews-dark .pd-rv-dialog .pd-rv-avatar {
+    box-shadow: 0 0 0 2px rgb(var(--rgb-white)), 0 0 0 3px rgb(var(--rgb-brand-border));
+  }
+  .pd-reviews-dark .pd-rv-dialog .pd-stars svg:not([data-on]) {
+    fill: rgb(var(--rgb-slate-200));
+  }
+  .pd-rv-dialog__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid rgb(var(--rgb-brand-border));
+    border-radius: 999px;
+    background: rgb(var(--rgb-white));
+    color: rgb(var(--rgb-brand-deepest));
+    cursor: pointer;
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .pd-rv-dialog__close svg {
+    width: 18px;
+    height: 18px;
+  }
+  .pd-rv-dialog__close:hover {
+    border-color: rgb(var(--rgb-brand-green));
+    background: rgb(var(--rgb-brand-green));
+    color: rgb(var(--rgb-white));
+  }
+  .pd-rv-dialog__close:focus-visible {
+    outline: 2px solid rgb(var(--rgb-brand-green));
+    outline-offset: 3px;
+  }
+  @media (max-width: 640px) {
+    .pd-rv-card,
+    .pd-rv-card--lg {
+      padding: 22px 20px 18px;
+    }
+    .pd-rv-card--lg .pd-rv-card__quote--short,
+    .pd-rv-card__quote--short {
+      font-size: 18px;
+    }
+    .pd-rv-dialog__body {
+      padding: 28px 22px 22px;
+    }
+    .pd-rv-dialog__quote {
+      font-size: 16px;
+    }
+  }
+
+  @keyframes pd-rv-dialog-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pd-rv-dialog[open] {
+      animation: none;
+    }
+  }
+}

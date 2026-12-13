@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import ApiServicesSection, { ApiServicesSkeleton } from "@/components/services/categories/ApiServicesSection";
 import type { Metadata } from "next";
 import BrowserCachedHomeData from "@/components/home/BrowserCachedHomeData";
+import HomeReviews, { HomeReviewsSkeleton } from "@/components/reviews/HomeReviews";
 import IndustriesWeServe from "@/components/services/IndustriesWeServe";
 import ProcessSection from "@/components/home/ProcessSection";
 import HomeFaq from "@/components/home/HomeFaq";
@@ -44,7 +45,15 @@ export default function ServicesPage() {
       </Suspense>
       <ProcessSection />
       <IndustriesWeServe />
-      <BrowserCachedHomeData showServices={false} showProjects={false} feedbackTone="light" />
+      <BrowserCachedHomeData
+        showServices={false}
+        showProjects={false}
+        feedback={
+          <Suspense fallback={<HomeReviewsSkeleton tone="light" />}>
+            <HomeReviews tone="light" />
+          </Suspense>
+        }
+      />
       <HomeFaq />
     </>
   );

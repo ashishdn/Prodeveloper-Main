@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import PageHero from "@/components/PageHero";
 import AboutSection from "@/components/home/AboutSection";
 import TechStackSection from "@/components/home/TechStackSection";
 import MissionVision from "@/components/home/MissionVision";
 import BrowserCachedHomeData from "@/components/home/BrowserCachedHomeData";
+import HomeReviews, { HomeReviewsSkeleton } from "@/components/reviews/HomeReviews";
 import HomeFaq from "@/components/home/HomeFaq";
 import WhyChooseUs from "@/components/about/WhyChooseUs";
 
@@ -34,7 +36,15 @@ export default function AboutUsPage() {
       <TechStackSection />
       <WhyChooseUs />
       <MissionVision />
-      <BrowserCachedHomeData showServices={false} showProjects={false} feedbackTone="light" />
+      <BrowserCachedHomeData
+        showServices={false}
+        showProjects={false}
+        feedback={
+          <Suspense fallback={<HomeReviewsSkeleton tone="light" />}>
+            <HomeReviews tone="light" />
+          </Suspense>
+        }
+      />
       <HomeFaq />
     </>
   );

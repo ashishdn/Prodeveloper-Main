@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 export type PageHeroStat = {
-  value: string | number;
+  /** Text, or a node such as a figure that streams in. */
+  value: ReactNode;
   label: string;
 };
 

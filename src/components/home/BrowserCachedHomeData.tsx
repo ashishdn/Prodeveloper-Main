@@ -38,6 +38,7 @@ export default function BrowserCachedHomeData({
   showFeedback = true,
   services,
   afterProjects,
+  feedback,
   feedbackTone,
 }: {
   showServices?: boolean;
@@ -47,6 +48,8 @@ export default function BrowserCachedHomeData({
   services?: ReactNode;
   /** Rendered between the projects and the testimonials (the home page puts its process section here). */
   afterProjects?: ReactNode;
+  /** Rendered in place of the built-in testimonials (the API reviews). */
+  feedback?: ReactNode;
   /** Surface of the testimonials (dark by default). */
   feedbackTone?: "dark" | "light";
 } = {}) {
@@ -92,7 +95,8 @@ export default function BrowserCachedHomeData({
       )}
       {showProjects && <SelectedWorks projects={data?.projects ?? []} />}
       {afterProjects}
-      {showFeedback && (
+      {showFeedback && feedback}
+      {showFeedback && !feedback && (
         <TestimonialsSection
           initialData={data?.feedback ?? { items: [], total: 0 }}
           tone={feedbackTone}

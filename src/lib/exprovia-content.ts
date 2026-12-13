@@ -664,3 +664,68 @@ export function toCaseStudy(value: unknown): CaseStudy | null {
     seo: { title: str(seo.title), description: str(seo.description) },
   };
 }
+
+// ---------- Reviews ----------
+
+export type ReviewTone = "p" | "s" | "t";
+
+export type Review = {
+  id: string;
+  name: string;
+  /** The short line under the name; null when the API has none. */
+  project: string | null;
+  quote: string;
+  /** 1 to 5. */
+  rating: number;
+  avatarUrl?: string;
+  /** Background of the initial when there is no photo. */
+  tone?: ReviewTone;
+  /** Optional hex colour for the initial, set in the dashboard. */
+  color?: string;
+  featured: boolean;
+};
+
+export type ReviewSummary = { average: number; count: number };
+
+function review(value: unknown): Review | null {
+  const raw = obj(value);
+  const name = str(raw.name);
+  const quote = str(raw.quote);
+  if (!name || !quote) return null;
+  const rating = Math.round(Number(raw.rating));
+  const avatar = httpUrl(str(raw.avatarUrl));
+  const tone = str(raw.tone);
+  const color = str(raw.color);
+  return {
+    id: str(raw.id) || `${name}-${quote.slice(0, 24)}`,
+    name,
+    project: str(raw.project) || null,
+    quote,
+    rating: Number.isFinite(rating) ? Math.min(5, Math.max(1, rating)) : 5,
+    ...(avatar ? { avatarUrl: avatar } : {}),
+    ...(tone === "p" || tone === "s" || tone === "t" ? { tone } : {}),
+    ...(/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(color) ? { color } : {}),
+    featured: raw.featured === true,
+  };
+}
+
+/** Reviews in the order the API sends them (set in the dashboard). */
+export function toReviews(value: unknown): Review[] {
+  const seen = new Set<string>();
+  const reviews: Review[] = [];
+  for (const item of arr(value).map(review)) {
+    if (!item || seen.has(item.id)) continue;
+    seen.add(item.id);
+    reviews.push(item);
+  }
+  return reviews;
+}
+
+/** The summary, or null when there is no average or no live review. */
+export function toReviewSummary(value: unknown): ReviewSummary | null {
+  const raw = obj(value);
+  const average = raw.average === null ? NaN : Number(raw.average);
+  const count = Math.floor(Number(raw.count));
+  if (!Number.isFinite(average) || average <= 0 || !Number.isFinite(count) || count <= 0) return null;
+  return { average: Math.min(5, average), count };
+}

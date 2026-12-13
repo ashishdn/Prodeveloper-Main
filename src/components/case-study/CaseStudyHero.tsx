@@ -1,18 +1,31 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ButtonIcon } from "@/components/ButtonIcon";
 import { CaseIcon } from "./icons";
 import type { CaseStudyModel } from "./model";
 
-const MAX_FEATURES = 4;
+const MAX_LOGOS = 4;
 
-// Dark page hero: breadcrumb, title and actions on the left, a glass
-// "project snapshot" panel with the facts on the right (below on mobile).
-export default function CaseStudyHero({ study }: { study: CaseStudyModel }) {
-  const moreFeatures = study.features.length - MAX_FEATURES;
+// Dark page hero: breadcrumb, title and the two actions (case study, live
+// site) on the left, the homepage in a browser window on the right (below on
+// phones), then a strip with the project facts.
+export default function CaseStudyHero({
+  study,
+  caseStudyHref,
+}: {
+  study: CaseStudyModel;
+  caseStudyHref: string;
+}) {
+  const image = study.image;
+  const extraTechs = study.techs.length - MAX_LOGOS;
+  // Upscaling a narrow screenshot more than ~2x turns it soft.
+  const frame = image
+    ? ({ "--frame-max": `${Math.round(Math.min(640, Math.max(420, image.width * 1.6)))}px` } as CSSProperties)
+    : undefined;
 
   return (
-    <section className="hero-bg pd-case-hero px-6 pt-32 pb-20 md:pt-40 md:pb-28">
+    <section className="hero-bg pd-case-hero px-6 pt-32 pb-16 md:pt-40 md:pb-24">
       <div className="pd-case-hero__glow" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl">
         <nav aria-label="Breadcrumb" className="pd-case-crumbs">
@@ -22,7 +35,7 @@ export default function CaseStudyHero({ study }: { study: CaseStudyModel }) {
               <CaseIcon name="chevronRight" className="pd-case-crumbs__sep" />
             </li>
             <li>
-              <Link href="/work">Work</Link>
+              <Link href="/work/">Work</Link>
               <CaseIcon name="chevronRight" className="pd-case-crumbs__sep" />
             </li>
             <li>
@@ -31,7 +44,7 @@ export default function CaseStudyHero({ study }: { study: CaseStudyModel }) {
           </ol>
         </nav>
 
-        <div className="pd-case-hero__grid">
+        <div className={`pd-case-hero__grid ${image ? "" : "pd-case-hero__grid--solo"}`}>
           <div className="pd-case-hero__copy pd-heading--dark">
             <span className="pd-eyebrow">
               <span className="pd-eyebrow__dot" aria-hidden="true" />
@@ -42,96 +55,120 @@ export default function CaseStudyHero({ study }: { study: CaseStudyModel }) {
             <p className="pd-case-hero__lede">{study.description}</p>
 
             <div className="pd-case-hero__actions">
+              <Link href={caseStudyHref} className="pd-btn">
+                <span>View Case Study</span>
+                <ButtonIcon />
+              </Link>
               {study.liveUrl && (
                 <a
                   href={study.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pd-btn"
+                  className="pd-btn pd-btn--light"
                   aria-label={`Visit live site: ${study.name} (opens in a new tab)`}
                 >
                   <span>Visit Live Site</span>
                   <ButtonIcon />
                 </a>
               )}
-              <Link href="/#contact" className="pd-btn pd-btn--light">
-                <span>Start a similar project</span>
-                <ButtonIcon />
-              </Link>
             </div>
+            <a href="#screens" className="pd-case-hero__jump">
+              <CaseIcon name="image" />
+              See the project screens
+            </a>
           </div>
 
-          <aside className="pd-case-facts" aria-label="Project snapshot">
-            <p className="pd-case-facts__label">
-              <CaseIcon name="info" />
-              Project snapshot
-            </p>
-            <dl className="pd-case-facts__list">
-              {study.techs.length > 0 && (
-                <div className="pd-case-facts__row">
-                  <dt>Platform</dt>
-                  <dd>
-                    <ul className="pd-case-chips" aria-label="Built with">
-                      {study.techs.map((tech) => (
-                        <li key={tech.label} className="pd-case-chip pd-case-chip--tech">
-                          <span className="pd-case-chip__logo">
-                            {tech.logo ? (
-                              <Image src={tech.logo} alt="" width={16} height={16} sizes="16px" />
-                            ) : (
-                              <CaseIcon name="code" strokeWidth={2.2} />
-                            )}
-                          </span>
-                          {tech.label}
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
+          {image && (
+            <div className="pd-case-hero__visual" style={frame}>
+              <figure className="pd-case-browser pd-case-browser--hero">
+                <div className="pd-case-browser__bar">
+                  <span className="pd-case-browser__dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="pd-case-browser__url">
+                    <CaseIcon name="lock" />
+                    <span>{study.domain ?? study.name}</span>
+                  </span>
+                  <span className="pd-case-browser__open" aria-hidden="true" />
                 </div>
-              )}
-              {study.industries.length > 0 && (
-                <div className="pd-case-facts__row">
-                  <dt>Industry</dt>
-                  <dd className="pd-case-facts__text">{study.industries.join(", ")}</dd>
+                <div className="pd-case-browser__viewport">
+                  <Image
+                    src={image.src}
+                    width={image.width}
+                    height={image.height}
+                    sizes="(max-width: 1023px) 92vw, 640px"
+                    alt={`Homepage of the ${study.name} website`}
+                    className="pd-case-browser__shot"
+                    priority
+                  />
                 </div>
-              )}
-              {study.features.length > 0 && (
-                <div className="pd-case-facts__row">
-                  <dt>Key features</dt>
-                  <dd>
-                    <ul className="pd-case-chips">
-                      {study.features.slice(0, MAX_FEATURES).map((feature) => (
-                        <li key={feature} className="pd-case-chip">
-                          {feature}
-                        </li>
-                      ))}
-                      {moreFeatures > 0 && (
-                        <li className="pd-case-chip pd-case-chip--more">+{moreFeatures} more</li>
-                      )}
-                    </ul>
-                  </dd>
-                </div>
-              )}
+              </figure>
               {study.liveUrl && study.domain && (
-                <div className="pd-case-facts__row">
-                  <dt>Live website</dt>
-                  <dd>
-                    <a
-                      href={study.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="pd-case-facts__link"
-                    >
-                      <CaseIcon name="globe" />
-                      <span>{study.domain}</span>
-                      <CaseIcon name="external" className="pd-case-facts__ext" />
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </dd>
-                </div>
+                <span className="pd-case-hero__live" aria-hidden="true">
+                  <span className="pd-case-hero__live-dot" />
+                  Live
+                </span>
               )}
-            </dl>
-          </aside>
+            </div>
+          )}
         </div>
+
+        <dl className="pd-case-strip" aria-label="Project facts">
+          <div className="pd-case-strip__item">
+            <dt>Client</dt>
+            <dd className="pd-case-strip__value">{study.name}</dd>
+          </div>
+          {study.industries.length > 0 && (
+            <div className="pd-case-strip__item">
+              <dt>Industry</dt>
+              <dd className="pd-case-strip__value">{study.industries.join(", ")}</dd>
+            </div>
+          )}
+          {study.techs.length > 0 && (
+            <div className="pd-case-strip__item">
+              <dt>Built with</dt>
+              <dd>
+                <ul className="pd-case-strip__logos">
+                  {study.techs.slice(0, MAX_LOGOS).map((tech) => (
+                    <li key={tech.label} title={tech.label}>
+                      <span className="pd-case-chip__logo">
+                        {tech.logo ? (
+                          <Image src={tech.logo} alt="" width={16} height={16} sizes="16px" />
+                        ) : (
+                          <CaseIcon name="code" strokeWidth={2.2} />
+                        )}
+                      </span>
+                      <span className="pd-case-strip__tech">{tech.label}</span>
+                    </li>
+                  ))}
+                  {extraTechs > 0 && <li className="pd-case-strip__more">+{extraTechs}</li>}
+                </ul>
+              </dd>
+            </div>
+          )}
+          {study.liveUrl && study.domain ? (
+            <div className="pd-case-strip__item">
+              <dt>Live website</dt>
+              <dd>
+                <a href={study.liveUrl} target="_blank" rel="noopener noreferrer" className="pd-case-facts__link">
+                  <CaseIcon name="globe" />
+                  <span>{study.domain}</span>
+                  <CaseIcon name="external" className="pd-case-facts__ext" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </dd>
+            </div>
+          ) : (
+            study.features.length > 0 && (
+              <div className="pd-case-strip__item">
+                <dt>Scope</dt>
+                <dd className="pd-case-strip__value">{study.features.length} key features</dd>
+              </div>
+            )
+          )}
+        </dl>
       </div>
     </section>
   );

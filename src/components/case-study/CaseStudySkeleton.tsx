@@ -21,7 +21,7 @@ export default function CaseStudySkeleton() {
           </div>
         </div>
       </section>
-      <section className="pd-surface pd-surface--soft px-6 py-20 md:py-28">
+      <section className="pd-surface pd-surface--white px-6 py-20 md:py-28">
         <div className="relative mx-auto max-w-4xl">
           <span className="pd-case-skel mx-auto block h-8 w-40 rounded-full" />
           <span className="pd-case-skel mx-auto mt-6 block h-12 w-full max-w-md" />

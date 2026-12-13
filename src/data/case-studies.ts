@@ -27,7 +27,14 @@
  *       // or images uploaded to https://prodeveloper2.com/wp-content/uploads/...
  *       "/assets/case-studies/oliver-1.webp",
  *     ],
+ *     // The case study post for this project on /case-studies/. Leave it out
+ *     // when the post uses the same slug as the project.
+ *     caseStudy: "olivers-travels",
  *   },
+ *
+ * Every project page has a "View case study" button. It opens
+ * /case-studies/<caseStudy or the project slug>/, so the button works as
+ * soon as that case study is published.
  */
 
 export type CaseStudyContent = {
@@ -41,11 +48,19 @@ export type CaseStudyContent = {
   results?: string[];
   /** Extra screenshots: paths in /public or prodeveloper2.com upload URLs. */
   gallery?: string[];
+  /** Slug of the case study post on /case-studies/ (defaults to the project slug). */
+  caseStudy?: string;
 };
 
 export const caseStudies: Record<string, CaseStudyContent> = {
   // Add entries here, keyed by project slug (see the example above).
 };
+
+/** The /case-studies/ page the project's "View case study" button opens. */
+export function getCaseStudyHref(slug: string): string {
+  const target = getCaseStudyContent(slug)?.caseStudy?.trim().replace(/^\/+|\/+$/g, "") || slug;
+  return `/case-studies/${encodeURIComponent(target)}/`;
+}
 
 /** The written content for one project, or undefined when there is none. */
 export function getCaseStudyContent(slug: string): CaseStudyContent | undefined {

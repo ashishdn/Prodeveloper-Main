@@ -68,8 +68,9 @@ export default function SelectedWorkCard({
       : []),
   ];
   const extra = chips.length - MAX_CHIPS;
-  // Client projects open their case study page (with a small link to the live
-  // site beside the button); demos keep opening the live demo.
+  // Client projects open their project page (/work/<slug>, which links on to
+  // the case study), with a small link to the live site beside the button;
+  // demos keep opening the live demo.
   const caseStudy = kind === "project" ? getProjectCaseStudyHref(project) : undefined;
   const hasLiveSite = Boolean(href) && href !== project.link;
 
@@ -174,9 +175,9 @@ export default function SelectedWorkCard({
               <Link
                 href={caseStudy}
                 className="pd-btn pd-btn--sm"
-                aria-label={`View case study: ${card.name}`}
+                aria-label={`View details: ${card.name}`}
               >
-                <span>View Case Study</span>
+                <span>View Details</span>
                 <ButtonIcon />
               </Link>
               {hasLiveSite && (

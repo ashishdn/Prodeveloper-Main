@@ -59,6 +59,22 @@ const contentAliases: Record<string, ContentType> = {
   "project-categories": "project-categories",
 };
 
+/**
+ * Exprovia API cache tags a webhook may name directly, e.g. {"tag": "reviews"}
+ * or {"tags": ["reviews", "api:insights"]}: "reviews" and any "api:..." tag.
+ */
+const apiTag = /^(?:reviews|api:[a-z0-9][a-z0-9:_-]{0,150})$/i;
+
+function requestedTags(payload: { tag?: unknown; tags?: unknown }): string[] | null {
+  const raw = payload.tags ?? payload.tag;
+  if (raw === undefined) return null;
+  const list = Array.isArray(raw) ? raw : [raw];
+  if (!list.length || list.length > 20) return [];
+  return list.every((tag): tag is string => typeof tag === "string" && apiTag.test(tag))
+    ? [...new Set(list)]
+    : [];
+}
+
 function matchesSecret(request: Request, secret: string) {
   const authorization = request.headers.get("authorization") ?? "";
   const supplied = authorization.startsWith("Bearer ")
@@ -86,7 +102,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Payload too large" }, { status: 413 });
   }
 
-  let payload: { post_type?: unknown; type?: unknown; taxonomy?: unknown };
+  let payload: { post_type?: unknown; type?: unknown; taxonomy?: unknown; tag?: unknown; tags?: unknown };
   try {
     const body = await request.text();
     if (Buffer.byteLength(body) > 4096) {
@@ -99,6 +115,15 @@ export async function POST(request: Request) {
     payload = parsed as typeof payload;
   } catch {
     return Response.json({ error: "Invalid JSON payload" }, { status: 400 });
+  }
+
+  const tags = requestedTags(payload);
+  if (tags) {
+    if (!tags.length) {
+      return Response.json({ error: "Unsupported cache tag" }, { status: 400 });
+    }
+    for (const tag of tags) revalidateTag(tag, "max");
+    return Response.json({ revalidated: true, tags });
   }
 
   const candidate = payload.post_type ?? payload.taxonomy ?? payload.type;
