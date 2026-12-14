@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ButtonIcon } from "@/components/ButtonIcon";
 import { SectionHeading } from "@/components/SectionHeading";
+import { RatingScore } from "@/components/reviews/LiveRating";
+import { plus, siteStats } from "@/data/site-stats";
 
 // The footer's own CTA card would repeat this call to action right below it,
 // so it is hidden on this page, and the footer's faint grid fades in below the
@@ -13,8 +15,8 @@ footer.pd-footer::before{
 }`;
 
 const trustPoints = [
-  { value: "700+", label: "Projects delivered" },
-  { value: "4.9/5", label: "Average rating" },
+  { value: plus(siteStats.projects), label: "Projects delivered" },
+  { value: <><RatingScore />/5</>, label: "Average rating" },
   { value: "24/7", label: "Support" },
 ];
 

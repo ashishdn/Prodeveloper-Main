@@ -8,6 +8,7 @@ import {
   toCaseStudyCards,
   toInsight,
   toInsightCards,
+  summarizeReviews,
   toReviewSummary,
   toReviews,
   toServiceCategories,
@@ -273,11 +274,17 @@ export async function getFeaturedReviews(): Promise<Review[]> {
   return toReviews(await getData("reviews/featured")).slice(0, 6);
 }
 
+/**
+ * The rating summary, worked out from every live review (the same list the
+ * reviews page shows), so the score and count always match the reviews.
+ * Falls back to the API's own reviews/summary when the list is unavailable.
+ */
 export async function getReviewSummary(): Promise<ReviewSummary | null> {
   "use cache";
   cacheLife(wordpressCachePolicy);
   cacheTag("reviews");
-  return toReviewSummary(await getData("reviews/summary"));
+  const reviews = await getReviews().catch(() => []);
+  return summarizeReviews(reviews) ?? toReviewSummary(await getData("reviews/summary"));
 }
 
 /**

@@ -2293,6 +2293,16 @@ html.lenis body {
   .pd-stars svg[data-on] {
     fill: #f5b301;
   }
+  /* A partly filled star: the lit star, clipped to --star-fill, over an unlit one. */
+  .pd-star-part {
+    position: relative;
+    display: inline-flex;
+  }
+  .pd-star-part svg[data-on] {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--star-fill, 0%)) 0 0);
+  }
 
   /* Shared round avatar: photo, or a gradient tile with the first letter. */
   .pd-avatar {

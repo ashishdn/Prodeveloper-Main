@@ -5,7 +5,7 @@ import Skeleton from "@/components/Skeleton";
 import { StarRow } from "@/components/home/FeedbackCard";
 import { findFeaturedReviews, findReviewSummary } from "@/lib/exprovia-api";
 import type { Review, ReviewSummary } from "@/lib/exprovia-content";
-import FeaturedReviewGrid from "./FeaturedReviewGrid";
+import ReviewGrid from "./ReviewGrid";
 import { ReviewAvatar } from "./ReviewCard";
 import { formatAverage, summaryLine } from "./review-utils";
 
@@ -73,7 +73,7 @@ export default async function HomeReviews({ tone = "dark" }: { tone?: Tone }) {
           </div>
         </div>
 
-        <FeaturedReviewGrid reviews={reviews} />
+        <ReviewGrid reviews={reviews} />
       </div>
     </section>
   );

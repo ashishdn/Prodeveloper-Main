@@ -6,6 +6,8 @@ import { ButtonIcon } from "./ButtonIcon";
 import { SectionHeading } from "./SectionHeading";
 import { SpotlightArea } from "./Spotlight";
 import { ApiIcon } from "./services/page/ApiIcon";
+import { RatingScore } from "./reviews/LiveRating";
+import { plus, siteStats } from "@/data/site-stats";
 import { findMenus } from "@/lib/exprovia-api";
 
 type FooterLink = { label: string; href: string };
@@ -141,8 +143,8 @@ function ExploreColumn() {
 }
 
 const trustPoints = [
-  { value: "4.9/5", label: "average rating" },
-  { value: "260+", label: "global clients" },
+  { value: <><RatingScore />/5</>, label: "average rating" },
+  { value: plus(siteStats.clients), label: "global clients" },
   { value: "99%", label: "retention rate" },
 ];
 

@@ -2,22 +2,20 @@ import Skeleton from "@/components/Skeleton";
 import { SectionHeading } from "@/components/SectionHeading";
 import { findReviewSummary, findReviews } from "@/lib/exprovia-api";
 import { ReviewSummaryCard } from "./HomeReviews";
-import ReviewMasonry from "./ReviewMasonry";
+import ReviewGrid from "./ReviewGrid";
 
-/** Cards shown at first in the long list; "Show more reviews" adds as many again. */
-const BATCH = 24;
+/** Cards shown at first; each "Load more reviews" adds LOAD_STEP more. */
+const FIRST = 20;
+const LOAD_STEP = 10;
 
 /**
- * Every live review from the Exprovia API, whole: featured ones first and
- * large, then the rest, each group in API order. Hidden when the API refuses.
+ * Every live review from the Exprovia API in API order (no featured group),
+ * as on the home page: long reviews show a preview and "Learn more" opens the
+ * whole review in a popup. Hidden when the API refuses.
  */
 export default async function AllReviews() {
   const [reviews, summary] = await Promise.all([findReviews(), findReviewSummary()]);
   if (!reviews?.length) return null;
-
-  const items = reviews.map((review, index) => ({ review, index }));
-  const featured = items.filter(({ review }) => review.featured);
-  const rest = items.filter(({ review }) => !review.featured);
 
   return (
     <section id="reviews" className="pd-surface pd-surface--white pd-rv-section px-6 py-20 md:py-28">
@@ -28,7 +26,7 @@ export default async function AllReviews() {
             eyebrow="Client Reviews"
             title="What Clients"
             accent="Say"
-            description="Reviews from the founders, marketers and teams I've designed and built websites for, shown in full."
+            description="Reviews from the founders, marketers and teams I've designed and built websites for. Open any review to read it in full."
           />
           {summary && (
             <div className="pd-rv-head__side">
@@ -37,19 +35,7 @@ export default async function AllReviews() {
           )}
         </div>
 
-        {featured.length > 0 && (
-          <div className="pd-rv-group">
-            <h3 className="pd-rv-group__title">Featured reviews</h3>
-            <ReviewMasonry items={featured} count={2} size="lg" />
-          </div>
-        )}
-
-        {rest.length > 0 && (
-          <div className="pd-rv-group">
-            {featured.length > 0 && <h3 className="pd-rv-group__title">More client reviews</h3>}
-            <ReviewMasonry items={rest} count={3} size="md" batch={BATCH} />
-          </div>
-        )}
+        <ReviewGrid reviews={reviews} initial={FIRST} step={LOAD_STEP} />
       </div>
     </section>
   );

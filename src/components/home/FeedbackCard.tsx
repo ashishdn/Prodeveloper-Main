@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { plainText } from "@/lib/plain-text";
 import type { FeedbackResponse } from "@/services/feedback";
 
@@ -10,15 +11,36 @@ export const avatarGradients = [
   "linear-gradient(135deg, #f472b6, #be185d)",
 ];
 
-export function StarRow({ rating, className = "" }: { rating: number; className?: string }) {
-  const filled = Math.round(rating);
+/** Cut (never rounded up) to one decimal: 4.96 → 4.9, so 5.0 means every review is 5 stars. */
+export const toTenth = (value: number) => Math.floor(value * 10 + 1e-9) / 10;
+
+function Star({ on }: { on?: boolean }) {
   return (
-    <span className={`pd-stars ${className}`} role="img" aria-label={`${rating} out of 5 stars`}>
-      {Array.from({ length: 5 }, (_, star) => (
-        <svg key={star} viewBox="0 0 20 20" aria-hidden="true" data-on={star < filled || undefined}>
-          <path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z" />
-        </svg>
-      ))}
+    <svg viewBox="0 0 20 20" aria-hidden="true" data-on={on || undefined}>
+      <path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z" />
+    </svg>
+  );
+}
+
+/**
+ * Five stars filled to `rating` (0-5), cut to one decimal like the score
+ * beside it: 4.7 is four full stars and one 70% full (a lit star clipped
+ * over an unlit one).
+ */
+export function StarRow({ rating, className = "" }: { rating: number; className?: string }) {
+  const value = Math.min(5, Math.max(0, toTenth(rating)));
+  return (
+    <span className={`pd-stars ${className}`} role="img" aria-label={`${value} out of 5 stars`}>
+      {Array.from({ length: 5 }, (_, star) => {
+        const fill = Math.min(1, Math.max(0, value - star));
+        if (fill === 0 || fill === 1) return <Star key={star} on={fill === 1} />;
+        return (
+          <span key={star} className="pd-star-part" style={{ "--star-fill": `${Math.round(fill * 100)}%` } as CSSProperties}>
+            <Star />
+            <Star on />
+          </span>
+        );
+      })}
     </span>
   );
 }

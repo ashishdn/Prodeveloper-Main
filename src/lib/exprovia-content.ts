@@ -687,6 +687,13 @@ export type Review = {
 
 export type ReviewSummary = { average: number; count: number };
 
+/** Average and count worked out from the reviews themselves; null for none. */
+export function summarizeReviews(reviews: Review[]): ReviewSummary | null {
+  if (!reviews.length) return null;
+  const total = reviews.reduce((sum, item) => sum + item.rating, 0);
+  return { average: total / reviews.length, count: reviews.length };
+}
+
 function review(value: unknown): Review | null {
   const raw = obj(value);
   const name = str(raw.name);

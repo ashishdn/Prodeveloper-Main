@@ -471,71 +471,22 @@
     }
   }
 
-  /* ---------- Reviews page: masonry that keeps API order ---------- */
-  .pd-rv-group + .pd-rv-group {
-    margin-top: 64px;
+  /* Cards added by "Load more reviews" fade in, a little staggered. */
+  .pd-rv-card[data-new] {
+    animation: pd-rv-card-in 0.6s ease both;
+    animation-delay: calc(min(var(--rv-o, 0), 9) * 45ms);
   }
-  .pd-rv-group__title {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 0 0 22px;
-    color: rgb(var(--rgb-brand-deepest));
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+  @keyframes pd-rv-card-in {
+    from {
+      opacity: 0;
+    }
   }
-  .pd-rv-group__title::after {
-    content: "";
-    height: 1px;
-    flex: 1;
-    background: rgb(var(--rgb-brand-border));
+  @media (prefers-reduced-motion: reduce) {
+    .pd-rv-card[data-new] {
+      animation: none;
+    }
   }
 
-  .pd-rv-masonry {
-    display: grid;
-    gap: 20px;
-  }
-  .pd-rv-masonry__col {
-    display: contents;
-  }
-  .pd-rv-masonry .pd-rv-card {
-    order: var(--rv-o, 0);
-  }
-  /* Tablets: the three-up list is two equal-height rows; the featured pair
-     already gets real columns. */
-  @media (min-width: 768px) {
-    .pd-rv-masonry--3 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-    }
-    .pd-rv-masonry--2 {
-      display: flex;
-      align-items: flex-start;
-      gap: 24px;
-    }
-    .pd-rv-masonry--2 .pd-rv-masonry__col {
-      display: flex;
-      min-width: 0;
-      flex: 1;
-      flex-direction: column;
-      gap: 24px;
-    }
-  }
-  @media (min-width: 1024px) {
-    .pd-rv-masonry--3 {
-      display: flex;
-      align-items: flex-start;
-    }
-    .pd-rv-masonry--3 .pd-rv-masonry__col {
-      display: flex;
-      min-width: 0;
-      flex: 1;
-      flex-direction: column;
-      gap: 24px;
-    }
-  }
 
   /* ---------- Dark surface (home) ---------- */
   .pd-reviews-dark .pd-rv-card {
@@ -769,7 +720,7 @@
 }
 
 @layer components {
-  /* "Show more reviews" under the long list on /client-feedback. */
+  /* "Load more reviews" under the list on /client-feedback. */
   .pd-rv-more {
     display: flex;
     flex-direction: column;
@@ -783,5 +734,28 @@
     font-size: 14px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+  }
+  .pd-rv-more__count strong {
+    color: rgb(var(--rgb-brand-deepest));
+    font-weight: 800;
+  }
+  /* How much of the list is showing; scaled, so it never changes layout. */
+  .pd-rv-more__bar {
+    display: block;
+    width: min(260px, 70%);
+    height: 4px;
+    margin-top: -6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(var(--rgb-brand-border));
+  }
+  .pd-rv-more__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgb(var(--rgb-brand-green)), rgb(var(--rgb-brand-hover)));
+    transform: scaleX(var(--rv-p, 0));
+    transform-origin: left;
+    transition: transform 0.6s ease;
   }
 }

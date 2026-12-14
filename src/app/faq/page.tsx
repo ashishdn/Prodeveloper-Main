@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/SectionHeading";
 import FaqAccordion, { type FaqEntry } from "@/components/home/faq/FaqAccordion";
 import FaqHelpCard from "@/components/home/faq/FaqHelpCard";
 import { faqItems } from "@/data/faqs";
+import { plus, siteStats } from "@/data/site-stats";
 
 export const metadata: Metadata = {
   title: { absolute: "FAQ | Prodeveloper_2" },
@@ -104,7 +105,7 @@ export default function FaqPage() {
         outline="Transparency in Delivery."
         description="Get detailed insights into my development workflow, security protocols, and commitment to project excellence. I believe in clear communication as the foundation of every successful partnership."
         stats={[
-          { value: "7+", label: "Years Experience" },
+          { value: plus(siteStats.years), label: "Years Experience" },
           { value: "Global", label: "Client Base" },
           { value: "100%", label: "Satisfaction" },
           { value: "24/7", label: "Support" },

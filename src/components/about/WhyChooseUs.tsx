@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ButtonIcon } from "@/components/ButtonIcon";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SpotlightArea } from "@/components/Spotlight";
+import { plus, siteStats } from "@/data/site-stats";
 
 // About page "Why partners trust me" (dark surface): a statement card with
 // two numbers, four reasons and a trust band. Same glass cards and cursor
@@ -32,7 +33,7 @@ function Icon({ children }: { children: ReactNode }) {
 const reasons: { title: string; text: string; icon: ReactNode }[] = [
   {
     title: "Deep Industry Expertise",
-    text: "7+ years of engineering knowledge applied to every project.",
+    text: `${plus(siteStats.years)} years of engineering knowledge applied to every project.`,
     icon: (
       <>
         <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
@@ -146,11 +147,11 @@ export default function WhyChooseUs() {
             </div>
             <ul className="pd-why__stats">
               <li className="pd-why__stat pd-why__stat--solid">
-                <span className="pd-why__stat-value">7+</span>
+                <span className="pd-why__stat-value">{plus(siteStats.years)}</span>
                 <span className="pd-why__stat-label">Years Exp</span>
               </li>
               <li className="pd-why__stat">
-                <span className="pd-why__stat-value">260+</span>
+                <span className="pd-why__stat-value">{plus(siteStats.clients)}</span>
                 <span className="pd-why__stat-label">Global Trust</span>
               </li>
             </ul>
@@ -186,10 +187,10 @@ export default function WhyChooseUs() {
                   <Image src={src} alt="" width={46} height={46} sizes="46px" loading="lazy" />
                 </li>
               ))}
-              <li className="pd-why__faces-more">260+</li>
+              <li className="pd-why__faces-more">{plus(siteStats.clients)}</li>
             </ul>
             <p className="pd-why__band-text">
-              <strong>Trusted by 260+ clients</strong>
+              <strong>Trusted by {plus(siteStats.clients)} clients</strong>
               Exceptional quality that exceeds industry standards.
             </p>
           </div>

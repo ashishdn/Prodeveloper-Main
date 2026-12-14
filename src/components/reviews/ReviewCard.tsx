@@ -54,21 +54,26 @@ export default function ReviewCard({
   size = "md",
   preview = false,
   onMore,
-  order,
+  batchOrder,
 }: {
   review: Review;
   index: number;
   size?: "md" | "lg";
   preview?: boolean;
   onMore?: () => void;
-  /** Place in the list, for the masonry's one-column fallback. */
-  order?: number;
+  /** Place in a batch just loaded with "Load more": the card fades in, staggered. */
+  batchOrder?: number;
 }) {
   const { text, cut } = preview ? previewQuote(review.quote) : { text: review.quote, cut: false };
   const short = review.quote.length <= 110;
 
   return (
-    <figure className={`pd-rv-card pd-rv-card--${size}`} data-spotlight style={order === undefined ? undefined : ({ "--rv-o": order } as CSSProperties)}>
+    <figure
+      className={`pd-rv-card pd-rv-card--${size}`}
+      data-spotlight
+      data-new={batchOrder === undefined ? undefined : ""}
+      style={batchOrder === undefined ? undefined : ({ "--rv-o": batchOrder } as CSSProperties)}
+    >
       <div className="pd-rv-card__top">
         <StarRow rating={review.rating} />
         <QuoteMark />

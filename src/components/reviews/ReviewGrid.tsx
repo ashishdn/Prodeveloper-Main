@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { ButtonIcon } from "@/components/ButtonIcon";
 import { StarRow } from "@/components/home/FeedbackCard";
 import { SpotlightArea } from "@/components/Spotlight";
 import type { Review } from "@/lib/exprovia-content";
@@ -8,11 +9,28 @@ import { getLenis } from "@/lib/smooth-scroll";
 import ReviewCard, { ReviewAuthor } from "./ReviewCard";
 
 /**
- * The featured reviews on the home page, in API order. Long reviews are cut
- * to a preview; "Learn more" opens the whole review in a popup that closes
- * on ×, Esc or a click outside, and holds the page still while open.
+ * Review cards in API order (the home page's featured reviews, and every
+ * review on /client-feedback). Long reviews are cut to a preview; "Learn
+ * more" opens the whole review in a popup that closes on ×, Esc or a click
+ * outside, and holds the page still while open.
+ *
+ * With `initial`, only that many cards show at first and "Load more reviews"
+ * adds `step` more each time; cards already shown never move.
  */
-export default function FeaturedReviewGrid({ reviews }: { reviews: Review[] }) {
+export default function ReviewGrid({
+  reviews,
+  initial,
+  step = 10,
+}: {
+  reviews: Review[];
+  initial?: number;
+  step?: number;
+}) {
+  const [shown, setShown] = useState(initial ?? reviews.length);
+  // Where the latest batch starts, so only the new cards fade in.
+  const [batchStart, setBatchStart] = useState(Infinity);
+  const visible = reviews.slice(0, shown);
+  const left = reviews.length - visible.length;
   const [open, setOpen] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -67,10 +85,41 @@ export default function FeaturedReviewGrid({ reviews }: { reviews: Review[] }) {
   return (
     <>
       <SpotlightArea className="pd-rv-featured">
-        {reviews.map((review, index) => (
-          <ReviewCard key={review.id} review={review} index={index} preview onMore={() => show(index)} />
+        {visible.map((review, index) => (
+          <ReviewCard
+            key={review.id}
+            review={review}
+            index={index}
+            preview
+            onMore={() => show(index)}
+            batchOrder={index >= batchStart ? index - batchStart : undefined}
+          />
         ))}
       </SpotlightArea>
+
+      {initial !== undefined && reviews.length > initial && (
+        <div className="pd-rv-more">
+          <p className="pd-rv-more__count" aria-live="polite">
+            Showing <strong>{visible.length}</strong> of {reviews.length} reviews
+          </p>
+          <span className="pd-rv-more__bar" aria-hidden="true">
+            <span style={{ "--rv-p": visible.length / reviews.length } as CSSProperties} />
+          </span>
+          {left > 0 && (
+            <button
+              type="button"
+              className="pd-btn pd-btn--dark"
+              onClick={() => {
+                setBatchStart(shown);
+                setShown((value) => Math.min(reviews.length, value + step));
+              }}
+            >
+              <span>Load {Math.min(step, left)} more reviews</span>
+              <ButtonIcon direction="down" />
+            </button>
+          )}
+        </div>
+      )}
 
       <dialog
         ref={dialogRef}

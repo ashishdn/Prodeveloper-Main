@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { SectionHeading } from "@/components/SectionHeading";
+import { RatingScore } from "@/components/reviews/LiveRating";
+import { plus, siteStats } from "@/data/site-stats";
 import ContactForm from "./contact/ContactForm";
 import ContactMethods from "./contact/ContactMethods";
 import { Icon, StarIcon, icons } from "./contact/icons";
@@ -28,9 +30,9 @@ const nextSteps = [
   },
 ];
 
-const trustPoints: { value: string; label: string; icon: ReactNode; star?: boolean }[] = [
-  { value: "4.9/5", label: "Average rating", icon: <StarIcon />, star: true },
-  { value: "260+", label: "Happy clients", icon: <Icon>{icons.users}</Icon> },
+const trustPoints: { value: ReactNode; label: string; icon: ReactNode; star?: boolean }[] = [
+  { value: <><RatingScore />/5</>, label: "Average rating", icon: <StarIcon />, star: true },
+  { value: plus(siteStats.clients), label: "Happy clients", icon: <Icon>{icons.users}</Icon> },
   { value: "24/7", label: "Support", icon: <Icon>{icons.headset}</Icon> },
 ];
 

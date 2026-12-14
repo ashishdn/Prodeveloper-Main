@@ -4,8 +4,9 @@ import Link from "next/link";
 import { ButtonIcon } from "@/components/ButtonIcon";
 import InViewFlag from "@/components/InViewFlag";
 import { SectionHeading } from "@/components/SectionHeading";
+import { RatingScore, RatingStars } from "@/components/reviews/LiveRating";
 import branding from "@/data/branding.json";
-import { StarRow } from "./FeedbackCard";
+import { plus, siteStats } from "@/data/site-stats";
 import { StatsCountUp } from "./about/StatsCountUp";
 
 // About me + stats: portrait in a glowing frame, a short first-person intro,
@@ -49,7 +50,7 @@ type Stat = {
 
 const stats: Stat[] = [
   {
-    value: 7,
+    value: siteStats.years,
     suffix: "+",
     label: "Years experience",
     icon: (
@@ -60,7 +61,7 @@ const stats: Stat[] = [
     ),
   },
   {
-    value: 700,
+    value: siteStats.projects,
     suffix: "+",
     label: "Projects delivered",
     icon: (
@@ -72,7 +73,7 @@ const stats: Stat[] = [
     ),
   },
   {
-    value: 260,
+    value: siteStats.clients,
     suffix: "+",
     label: "Happy clients",
     icon: (
@@ -165,10 +166,10 @@ function Portrait() {
 
       <div className="pd-about__badge pd-about__badge--rating">
         <span className="pd-about__score" aria-hidden="true">
-          4.9
+          <RatingScore />
         </span>
         <span className="pd-about__badge-text">
-          <StarRow rating={4.9} />
+          <RatingStars />
           <span className="pd-about__badge-label">Average client rating</span>
         </span>
       </div>
@@ -209,9 +210,10 @@ export default function AboutSection({ variant = "home" }: { variant?: "home" | 
           <div className="pd-about__body">
             <div className="pd-about__copy" data-reveal>
               <p className="pd-about__lead">
-                I&apos;m the developer behind <strong>ProDeveloper</strong>. For
-                more than 7 years I&apos;ve designed and built websites and web
-                apps for businesses around the world: 700+ projects for 260+
+                I&apos;m the developer behind <strong>ProDeveloper</strong>. For{" "}
+                {plus(siteStats.years)} years I&apos;ve designed and built websites
+                and web apps for businesses around the world:{" "}
+                {plus(siteStats.projects)} projects for {plus(siteStats.clients)}{" "}
                 clients on WordPress, Shopify, Webflow, Wix and custom Next.js.
               </p>
               <p>

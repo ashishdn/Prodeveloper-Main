@@ -8,11 +8,14 @@ import { ApiIcon } from "@/components/services/page/ApiIcon";
 import { CheckIcon, splitAccent } from "@/components/services/page/parts";
 import type { ServiceCategory } from "@/lib/exprovia-content";
 import { CategoryLinks, CategoryServiceCard } from "./CategoryCards";
+import { CategoryFaq, CategoryOverview } from "./CategoryDetails";
 
 /**
  * A service category page (/services/<category>/) from the Exprovia API:
- * Hero (dark) > its services (white, the dark service cards, each leading to
- * the single service page) > other categories (soft) > call to action.
+ * Hero (dark) > overview of the category (white) > its services (soft, the
+ * dark service cards, each leading to the single service page) > FAQ (white)
+ * > other categories (soft) > call to action. The overview and FAQ text is
+ * written per category in src/data/category-content.ts.
  * Styles: .pd-svd-* (service-detail.css), .pd-sp-* (service-page.css),
  * .pd-sol-* (solutions.css), .pd-cat-* (service-categories.css).
  */
@@ -102,7 +105,9 @@ export default function ServiceCategoryPage({
         </div>
       </section>
 
-      <section id="services" className="pd-surface pd-surface--white pd-services px-6 py-16 md:py-24 lg:py-32">
+      <CategoryOverview category={category} />
+
+      <section id="services" className="pd-surface pd-surface--soft pd-services px-6 py-16 md:py-24 lg:py-32">
         <div className="relative mx-auto max-w-7xl">
           <SectionHeading
             eyebrow={category.name}
@@ -118,6 +123,8 @@ export default function ServiceCategoryPage({
           </SpotlightArea>
         </div>
       </section>
+
+      <CategoryFaq category={category} />
 
       <section className="pd-surface pd-surface--soft pd-sp-section">
         <div className="pd-sp-wrap">

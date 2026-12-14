@@ -1,3 +1,4 @@
+import { toTenth } from "@/components/home/FeedbackCard";
 import type { Review, ReviewSummary, ReviewTone } from "@/lib/exprovia-content";
 
 /** Cards on the home page show about this many characters of a long review. */
@@ -17,8 +18,8 @@ export function previewQuote(quote: string, limit = PREVIEW_LENGTH): { text: str
   return { text: `${cut}…`, cut: true };
 }
 
-/** Always one decimal: 5 → "5.0". */
-export const formatAverage = (average: number) => average.toFixed(1);
+/** One decimal, never rounded up: 5 → "5.0", 4.96 → "4.9". */
+export const formatAverage = (average: number) => toTenth(average).toFixed(1);
 
 /** "5.0 average across 39 reviews." */
 export function summaryLine(summary: ReviewSummary) {
