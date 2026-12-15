@@ -17,8 +17,9 @@ const pad = (value: number) => String(value).padStart(2, "0");
  * by purpose (tools.ts) and laid out as one flow in the order a visitor
  * meets them: building the pages, capturing and following up enquiries,
  * selling, support and trust, then measuring, search, speed and security.
- * Each tool has a line on what it does (stack-notes.ts). Hidden when the
- * project lists none.
+ * Each stage is a card in a 3-column grid (2 on tablets, 1 on phones) so the
+ * whole set fits on one screen; each tool has a line on what it does
+ * (stack-notes.ts). Hidden when the project lists none.
  */
 export default function CaseStudyTools({ study, surface }: { study: CaseStudyModel; surface: Surface }) {
   if (!study.tools.length) return null;
@@ -40,23 +41,21 @@ export default function CaseStudyTools({ study, surface }: { study: CaseStudyMod
         <ol className="pd-case-tflow" aria-label={`Plugins and integrations on ${study.name}`}>
           {flow.map((group, index) => (
             <li key={group.id} className="pd-case-tflow__step" data-reveal style={reveal(index)}>
-              <div className="pd-case-tflow__node" aria-hidden="true">
-                <span className="pd-case-tflow__icon">
-                  <CaseIcon name={group.icon} />
-                </span>
-              </div>
               <article className="pd-case-tflow__card">
                 <header className="pd-case-tflow__head">
+                  <div className="pd-case-tflow__top">
+                    <span className="pd-case-tflow__icon" aria-hidden="true">
+                      <CaseIcon name={group.icon} />
+                    </span>
+                    <span className="pd-case-tflow__count">
+                      {group.tools.length} {group.tools.length === 1 ? "tool" : "tools"}
+                    </span>
+                  </div>
                   <p className="pd-case-tflow__stage">
                     <span>{pad(index + 1)}</span>
                     {group.stage}
                   </p>
-                  <h3 className="pd-case-tflow__title">
-                    {group.title}
-                    <span className="pd-case-tflow__count">
-                      {group.tools.length} {group.tools.length === 1 ? "tool" : "tools"}
-                    </span>
-                  </h3>
+                  <h3 className="pd-case-tflow__title">{group.title}</h3>
                   <p className="pd-case-tflow__text">{group.text}</p>
                 </header>
                 <ul className="pd-case-tflow__tools">

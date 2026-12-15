@@ -2600,58 +2600,29 @@
     }
   }
 
-  /* ---------- Plugins & integrations: one flow, in the visitor's order ---------- */
+  /* ---------- Plugins & integrations: stage cards, 3 per row ---------- */
+  /* Flex rather than grid so a short last row sits centred. */
   .pd-case-tflow {
-    position: relative;
-    display: grid;
-    max-width: 1040px;
-    gap: 20px;
-    margin: 52px auto 0;
+    --tflow-gap: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--tflow-gap);
+    margin: 48px 0 0;
     padding: 0;
     list-style: none;
   }
-  .pd-case-tflow::before {
-    content: "";
-    position: absolute;
-    top: 24px;
-    bottom: 24px;
-    left: 21px;
-    width: 2px;
-    border-radius: 2px;
-    background: linear-gradient(
-      180deg,
-      rgb(var(--rgb-brand-green) / 0.6),
-      rgb(var(--rgb-brand-border)) 85%
-    );
-  }
   .pd-case-tflow__step {
-    position: relative;
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    align-items: start;
-    gap: 14px;
-  }
-  .pd-case-tflow__node {
-    position: relative;
-    z-index: 1;
-    padding-top: 18px;
-  }
-  .pd-case-tflow__icon {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 999px;
-    background: rgb(var(--rgb-brand-dark));
-    color: rgb(var(--rgb-brand-green));
-  }
-  .pd-case-tflow__icon svg {
-    width: 19px;
-    height: 19px;
+    display: flex;
+    min-width: 0;
+    flex: 0 1 100%;
   }
   .pd-case-tflow__card {
+    display: flex;
+    width: 100%;
     min-width: 0;
-    padding: 20px;
+    flex-direction: column;
+    padding: 22px;
     border: 1px solid rgb(var(--rgb-brand-border));
     border-radius: 22px;
     background: rgb(var(--rgb-white));
@@ -2668,13 +2639,33 @@
       0 1px 2px rgb(var(--rgb-brand-dark) / 0.05),
       0 28px 50px -34px rgb(var(--rgb-brand-dark) / 0.5);
   }
+  .pd-case-tflow__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .pd-case-tflow__icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: rgb(var(--rgb-brand-dark));
+    color: rgb(var(--rgb-brand-green));
+  }
+  .pd-case-tflow__icon svg {
+    width: 18px;
+    height: 18px;
+  }
   .pd-case-tflow__stage {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin: 0;
     color: rgb(var(--rgb-brand-hover));
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1.4;
     letter-spacing: 0.14em;
@@ -2685,14 +2676,10 @@
     font-variant-numeric: tabular-nums;
   }
   .pd-case-tflow__title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
-    margin: 6px 0 0;
+    margin: 4px 0 0;
     color: rgb(var(--rgb-slate-900));
     font-family: var(--font-body);
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 800;
     line-height: 1.3;
     letter-spacing: -0.015em;
@@ -2706,19 +2693,19 @@
     font-family: var(--font-ui);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0;
+    white-space: nowrap;
   }
   .pd-case-tflow__text {
-    margin: 6px 0 0;
+    margin: 4px 0 0;
     color: rgb(var(--rgb-slate-500));
-    font-size: 14.5px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.55;
   }
   .pd-case-tflow__tools {
     display: grid;
-    gap: 14px 26px;
-    margin: 18px 0 0;
-    padding: 18px 0 0;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 16px 0 0;
     border-top: 1px dashed rgb(var(--rgb-brand-border));
     list-style: none;
   }
@@ -2726,16 +2713,16 @@
     display: flex;
     min-width: 0;
     align-items: flex-start;
-    gap: 12px;
+    gap: 11px;
   }
   .pd-case-tflow__mark {
     display: grid;
     flex: none;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border: 1px solid rgb(var(--rgb-brand-border));
-    border-radius: 10px;
+    border-radius: 9px;
     background: rgb(var(--rgb-brand-surface));
     color: rgb(var(--rgb-brand-hover));
   }
@@ -2747,52 +2734,43 @@
     height: 14px;
   }
   .pd-case-tflow__mark img {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
     object-fit: contain;
   }
   .pd-case-tflow__tool-body {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
   }
   .pd-case-tflow__tool-name {
     color: rgb(var(--rgb-slate-900));
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 700;
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
   .pd-case-tflow__tool-note {
     color: rgb(var(--rgb-slate-500));
-    font-size: 13.5px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.45;
     text-wrap: pretty;
   }
   @media (min-width: 640px) {
-    .pd-case-tflow__tools {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .pd-case-tflow__step {
+      flex-basis: calc((100% - var(--tflow-gap)) / 2);
     }
   }
-  @media (min-width: 768px) {
-    .pd-case-tflow::before {
-      left: 27px;
+  @media (min-width: 1024px) {
+    .pd-case-tflow {
+      --tflow-gap: 20px;
     }
     .pd-case-tflow__step {
-      grid-template-columns: 56px minmax(0, 1fr);
-      gap: 22px;
-    }
-    .pd-case-tflow__icon {
-      width: 56px;
-      height: 56px;
-    }
-    .pd-case-tflow__icon svg {
-      width: 22px;
-      height: 22px;
+      flex-basis: calc((100% - 2 * var(--tflow-gap)) / 3);
     }
     .pd-case-tflow__card {
-      padding: 26px 30px;
+      padding: 24px 26px;
     }
   }
 
