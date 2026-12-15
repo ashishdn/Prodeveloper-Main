@@ -49,6 +49,8 @@ export type CaseStudyModel = {
   /** Every plugin and integration on the site, and the same names grouped by purpose. */
   tools: string[];
   toolGroups: ToolGroup[];
+  /** True when at least two stack layers (platform, theme, techs, tools) have data: the page shows #stack. */
+  hasStack: boolean;
   /** Questions answered from the data above only. */
   faq: CaseStudyFaq[];
   image: CaseStudyImage | null;
@@ -297,6 +299,7 @@ export function buildCaseStudy(data: ProjectCaseStudyData): CaseStudyModel {
     themes,
     tools,
     toolGroups,
+    hasStack: [platforms, themes, card.techs, tools].filter((list) => list.length).length > 1,
     faq: faqFor(facts),
     image: getProjectImage(project),
   };

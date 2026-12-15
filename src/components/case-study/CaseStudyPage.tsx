@@ -30,7 +30,6 @@ export default function CaseStudyPage({ data }: { data: ProjectCaseStudyData }) 
   const previous = data.previous ? buildNeighbour(data.previous) : null;
   const next = data.next ? buildNeighbour(data.next) : null;
   const related = data.related.map(buildNeighbour);
-  const hasStack = [study.platforms, study.themes, study.techs, study.tools].filter((list) => list.length).length > 1;
 
   let index = 0;
   const surface = (): Surface => (index++ % 2 === 0 ? "white" : "soft");
@@ -39,7 +38,7 @@ export default function CaseStudyPage({ data }: { data: ProjectCaseStudyData }) 
     <>
       <CaseStudyHero study={study} caseStudyHref={caseStudyHref} />
       <CaseStudyOverview study={study} overview={story?.overview} caseStudyHref={caseStudyHref} surface={surface()} />
-      {hasStack && <CaseStudyStack study={study} surface={surface()} />}
+      {study.hasStack && <CaseStudyStack study={study} surface={surface()} />}
       {study.tools.length > 0 && <CaseStudyTools study={study} surface={surface()} />}
       {hasStory && story && <CaseStudyStory story={story} name={study.name} surface={surface()} />}
       {(study.image || gallery.length > 0) && <CaseStudyScreens study={study} gallery={gallery} surface={surface()} />}
