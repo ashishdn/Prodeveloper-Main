@@ -9,9 +9,10 @@ const INTERVAL = 3000;
 
 /*
  * The hero screenshot as a slideshow in a browser frame: the slides change on
- * their own (no buttons), and the dots underneath show where you are. It
- * pauses while the pointer is over it, while the tab is hidden and for anyone
- * who prefers reduced motion. One slide: no dots, no timer.
+ * their own, and the dots underneath show where you are; click a dot to jump
+ * to that slide (the timer then starts again from that slide). It pauses
+ * while the pointer or keyboard focus is on it, while the tab is hidden and
+ * for anyone who prefers reduced motion. One slide: no dots, no timer.
  */
 export default function HeroSlides({
   slides,
@@ -35,13 +36,16 @@ export default function HeroSlides({
       if (!document.hidden) setActive((index) => (index + 1) % count);
     }, INTERVAL);
     return () => window.clearInterval(timer);
-  }, [count, paused]);
+    // `active` restarts the timer after every change, so a clicked slide gets its full time.
+  }, [count, paused, active]);
 
   return (
     <div
       className="pd-case-slides"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       style={{ "--slide-ms": `${INTERVAL}ms` } as CSSProperties}
     >
       <figure className="pd-case-browser pd-case-browser--hero">
@@ -88,9 +92,19 @@ export default function HeroSlides({
       )}
 
       {count > 1 && (
-        <div className="pd-case-slides__dots" aria-hidden="true" data-paused={paused ? "" : undefined}>
+        <div className="pd-case-slides__dots" data-paused={paused ? "" : undefined}>
           {slides.map((slide, index) => (
-            <i key={`${slide.src}-${slide.position}`} data-active={index === active ? "" : undefined} />
+            <button
+              key={`${slide.src}-${slide.position}`}
+              type="button"
+              className="pd-case-slides__dot"
+              data-active={index === active ? "" : undefined}
+              aria-current={index === active ? "true" : undefined}
+              aria-label={`Show screen ${index + 1} of ${count}`}
+              onClick={() => setActive(index)}
+            >
+              <i />
+            </button>
           ))}
         </div>
       )}
