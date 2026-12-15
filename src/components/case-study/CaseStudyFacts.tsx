@@ -1,172 +1,185 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { getProjectTech, type ProjectTech } from "@/lib/project-card";
 import { CaseIcon, type CaseIconName } from "./icons";
-import type { CaseStudyModel } from "./model";
+import type { CaseStudyModel, FactItem } from "./model";
 
 /*
- * The facts strip under the project hero. Each cell answers one question
- * (what sector, which platform, how big, what else it uses, where it lives)
- * and keeps one height however long a list grows: a few items, then
- * "+N more" linking to the full list further down the page.
+ * The facts under the project hero, in two rows: who it is for, what it runs
+ * on and how big it is; then what it is built with and what it does. Long
+ * lists show the first few and link to the full list further down the page,
+ * so the strip keeps its shape however much a project uses.
  */
 
-const MAX_TERMS = 2;
-const MAX_CHIPS = 3;
+const MAX_INDUSTRIES = 4;
+const MAX_BUILT = 6;
+const MAX_FEATURES = 6;
 // WordPress size_list values, smallest to largest.
 const SIZE_SCALE = ["One Page", "Small", "Medium", "Large", "Enterprise"];
 
 const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** A platform name with its logo when one is known ("Next JS" is looked up as "Next.JS"). */
-function platformTech(name: string): ProjectTech {
-  return getProjectTech(name) ?? getProjectTech(name.replace(/\s+js$/i, ".JS")) ?? { label: name };
-}
-
-function More({ hidden, href, label }: { hidden: string[]; href?: string; label: string }) {
-  if (!hidden.length) return null;
-  const text = `+${hidden.length} more`;
+function Cell({
+  icon,
+  label,
+  wide,
+  children,
+}: {
+  icon: CaseIconName;
+  label: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <>
-      <span className="sr-only">, {hidden.join(", ")}</span>
-      {href ? (
-        <a href={href} className="pd-case-facts2__more" title={hidden.join(", ")}>
-          <span aria-hidden="true">{text}</span>
-          <span className="sr-only">({label})</span>
-        </a>
-      ) : (
-        <span className="pd-case-facts2__more" title={hidden.join(", ")} aria-hidden="true">
-          {text}
-        </span>
-      )}
-    </>
-  );
-}
-
-function Chips({ items, href, label }: { items: ProjectTech[]; href?: string; label: string }) {
-  const shown = items.slice(0, MAX_CHIPS);
-  return (
-    <ul className="pd-case-facts2__chips">
-      {shown.map((item) => (
-        <li key={item.label}>
-          {item.logo && (
-            <span className="pd-case-facts2__logo" aria-hidden="true">
-              <Image src={item.logo} alt="" width={16} height={16} sizes="16px" />
-            </span>
-          )}
-          {item.label}
-        </li>
-      ))}
-      {items.length > shown.length && (
-        <li className="pd-case-facts2__chip-more">
-          <More hidden={items.slice(MAX_CHIPS).map((item) => item.label)} href={href} label={label} />
-        </li>
-      )}
-    </ul>
-  );
-}
-
-function Cell({ icon, label, children, note }: { icon: CaseIconName; label: string; children: ReactNode; note?: ReactNode }) {
-  return (
-    <div className="pd-case-facts2__cell">
+    <div className="pd-case-facts2__cell" data-wide={wide ? "" : undefined}>
       <dt>
         <span className="pd-case-facts2__icon" aria-hidden="true">
           <CaseIcon name={icon} />
         </span>
         {label}
       </dt>
-      <dd>
-        <div className="pd-case-facts2__value">{children}</div>
-        {note && <p className="pd-case-facts2__note">{note}</p>}
-      </dd>
+      <dd>{children}</dd>
     </div>
   );
 }
 
+function Mark({ item }: { item: FactItem }) {
+  return (
+    <span className="pd-case-facts2__mark" data-logo={item.logo ? "" : undefined} aria-hidden="true">
+      {item.logo ? (
+        <Image src={item.logo} alt="" width={18} height={18} sizes="18px" />
+      ) : (
+        <CaseIcon name={item.icon} />
+      )}
+    </span>
+  );
+}
+
+/** "See all 14" (a link to the full list) after the first few items. */
+function SeeAll({ total, href, label }: { total: number; href: string; label: string }) {
+  return (
+    <a href={href} className="pd-case-facts2__all">
+      See all {total}
+      <span className="sr-only"> {label}</span>
+      <CaseIcon name="arrowRight" />
+    </a>
+  );
+}
+
 export default function CaseStudyFacts({ study }: { study: CaseStudyModel }) {
-  const stackHref = study.hasStack ? "#stack" : undefined;
-  const platforms = study.platforms.map(platformTech);
-
-  // Techs already named under Platform are not repeated, unless that empties the cell.
-  const platformKeys = new Set(study.platforms.map(key));
-  const ownTechs = study.techs.filter((tech) => !platformKeys.has(key(tech.label)));
-  const techs = ownTechs.length ? ownTechs : platforms.length ? [] : study.techs;
-
   const level = Math.max(-1, ...study.sizes.map((size) => SIZE_SCALE.findIndex((step) => key(step) === key(size))));
-  const toolsNote =
-    study.tools.length > 0 ? (
-      <a href="#integrations" className="pd-case-facts2__link">
-        {study.tools.length} {study.tools.length === 1 ? "plugin or integration" : "plugins & integrations"}
-        <CaseIcon name="arrowRight" />
-      </a>
-    ) : undefined;
+  const built = study.builtWith.slice(0, MAX_BUILT);
+  const features = study.featureItems.slice(0, MAX_FEATURES);
+  const platformSummary = study.platformItems.find((item) => item.summary)?.summary;
 
   return (
     <dl className="pd-case-facts2" aria-label="Project facts">
       {study.industries.length > 0 ? (
         <Cell icon="target" label={study.industries.length === 1 ? "Industry" : "Industries"}>
-          {study.industries.slice(0, MAX_TERMS).join(", ")}
-          <More hidden={study.industries.slice(MAX_TERMS)} label="more industries" />
+          <ul className="pd-case-facts2__tags">
+            {study.industries.slice(0, MAX_INDUSTRIES).map((industry) => (
+              <li key={industry}>{industry}</li>
+            ))}
+            {study.industries.length > MAX_INDUSTRIES && (
+              <li className="pd-case-facts2__tag-more" title={study.industries.slice(MAX_INDUSTRIES).join(", ")}>
+                +{study.industries.length - MAX_INDUSTRIES} more
+                <span className="sr-only">: {study.industries.slice(MAX_INDUSTRIES).join(", ")}</span>
+              </li>
+            )}
+          </ul>
+          {study.subtitle && (
+            <p className="pd-case-facts2__note">
+              Built for <strong>{study.subtitle}</strong>
+            </p>
+          )}
         </Cell>
       ) : (
         <Cell icon="user" label="Client">
-          {study.name}
+          <p className="pd-case-facts2__value">{study.name}</p>
+          {study.subtitle && <p className="pd-case-facts2__note">{study.subtitle}</p>}
         </Cell>
       )}
 
-      {platforms.length > 0 && (
-        <Cell
-          icon="layout"
-          label="Platform"
-          note={study.themes.length > 0 ? `Theme: ${study.themes.join(", ")}` : undefined}
-        >
-          <Chips items={platforms} href={stackHref} label="see the full tech stack" />
+      {study.platformItems.length > 0 && (
+        <Cell icon="globe" label={study.platformItems.length === 1 ? "Platform" : "Platforms"}>
+          <ul className="pd-case-facts2__platforms">
+            {study.platformItems.map((item) => (
+              <li key={item.label}>
+                <Mark item={item} />
+                {item.label}
+              </li>
+            ))}
+          </ul>
+          {platformSummary && <p className="pd-case-facts2__note">{platformSummary}</p>}
+          {study.themes.length > 0 && (
+            <p className="pd-case-facts2__theme">
+              <CaseIcon name="layout" />
+              <span>
+                Theme: <strong>{study.themes.join(", ")}</strong>
+              </span>
+            </p>
+          )}
         </Cell>
       )}
 
       {study.sizes.length > 0 && (
         <Cell icon="gauge" label="Project size">
-          <span className="pd-case-facts2__size">{study.sizes.join(" / ")}</span>
+          <p className="pd-case-facts2__size">{study.sizes.join(" / ")}</p>
           {level >= 0 && (
-            <span
-              className="pd-case-facts2__meter"
-              role="img"
-              aria-label={`Size ${level + 1} of ${SIZE_SCALE.length}: ${SIZE_SCALE.join(", ")}`}
-            >
-              {SIZE_SCALE.map((step, index) => (
-                <i key={step} data-on={index <= level ? "" : undefined} title={step} />
-              ))}
-            </span>
-          )}
-          {level >= 0 && (
-            <span className="pd-case-facts2__scale" aria-hidden="true">
-              <span>{SIZE_SCALE[0]}</span>
-              <span>{SIZE_SCALE[SIZE_SCALE.length - 1]}</span>
-            </span>
+            <>
+              <span
+                className="pd-case-facts2__meter"
+                role="img"
+                aria-label={`Size ${level + 1} of ${SIZE_SCALE.length}: ${SIZE_SCALE.join(", ")}`}
+              >
+                {SIZE_SCALE.map((step, index) => (
+                  <i key={step} data-on={index <= level ? "" : undefined} title={step} />
+                ))}
+              </span>
+              <span className="pd-case-facts2__scale" aria-hidden="true">
+                <span>{SIZE_SCALE[0]}</span>
+                <span>{SIZE_SCALE[SIZE_SCALE.length - 1]}</span>
+              </span>
+            </>
           )}
         </Cell>
       )}
 
-      {(techs.length > 0 || toolsNote) && (
-        <Cell icon="code" label={techs.length ? "Built with" : "Tools"} note={techs.length ? toolsNote : undefined}>
-          {techs.length ? <Chips items={techs} href={stackHref} label="see the full tech stack" /> : toolsNote}
+      {built.length > 0 && (
+        <Cell icon="code" label="Built with" wide>
+          <ul className="pd-case-facts2__built">
+            {built.map((item) => (
+              <li key={item.label}>
+                <Mark item={item} />
+                <span>{item.label}</span>
+              </li>
+            ))}
+          </ul>
+          {study.builtWith.length > built.length && (
+            <SeeAll
+              total={study.builtWith.length}
+              href={study.hasStack ? "#stack" : "#integrations"}
+              label="technologies, plugins and integrations"
+            />
+          )}
         </Cell>
       )}
 
-      {study.liveUrl && study.domain ? (
-        <Cell icon="globe" label="Live website">
-          <a href={study.liveUrl} target="_blank" rel="noopener noreferrer" className="pd-case-facts2__site">
-            <span>{study.domain}</span>
-            <CaseIcon name="external" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+      {features.length > 0 && (
+        <Cell icon="sparkles" label="Features" wide>
+          <ul className="pd-case-facts2__features">
+            {features.map((item) => (
+              <li key={item.label}>
+                <span className="pd-case-facts2__feature-icon" aria-hidden="true">
+                  <CaseIcon name={item.icon} />
+                </span>
+                {item.label}
+              </li>
+            ))}
+          </ul>
+          {study.featureItems.length > features.length && (
+            <SeeAll total={study.featureItems.length} href="#overview" label="features" />
+          )}
         </Cell>
-      ) : (
-        study.features.length > 0 && (
-          <Cell icon="check" label="Scope">
-            {study.features.length} key features
-          </Cell>
-        )
       )}
     </dl>
   );

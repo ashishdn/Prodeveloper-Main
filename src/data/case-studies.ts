@@ -27,6 +27,8 @@
  *       // or images uploaded to https://prodeveloper2.com/wp-content/uploads/...
  *       "/assets/case-studies/oliver-1.webp",
  *     ],
+ *     // Redesigns only: the old site, shown as "before" next to the new one.
+ *     before: "/assets/case-studies/oliver-before.webp",
  *     // The case study post for this project on /case-studies/. Leave it out
  *     // when the post uses the same slug as the project.
  *     caseStudy: "olivers-travels",
@@ -46,8 +48,19 @@ export type CaseStudyContent = {
   solution?: string;
   /** Factual outcomes, one per line. */
   results?: string[];
-  /** Extra screenshots: paths in /public or prodeveloper2.com upload URLs. */
+  /** Extra screenshots for the hero slideshow: paths in /public or prodeveloper2.com upload URLs. */
   gallery?: string[];
+  /**
+   * For a redesign: a screenshot of the old site (path in /public or a
+   * prodeveloper2.com upload URL). The project page then shows a before /
+   * after comparison with the current screenshot.
+   */
+  before?: string;
+  /**
+   * Marks the project as a redesign (true) or not (false). Leave it out to
+   * go by the WordPress data: a "WordPress Redesign" industry or tag.
+   */
+  redesign?: boolean;
   /** Slug of the case study post on /case-studies/ (defaults to the project slug). */
   caseStudy?: string;
 };

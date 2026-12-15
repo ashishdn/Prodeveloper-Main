@@ -1,18 +1,29 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { SectionHeading } from "@/components/SectionHeading";
-import { SpotlightArea } from "@/components/Spotlight";
+import { getProjectTech } from "@/lib/project-card";
 import { CaseIcon } from "./icons";
 import type { CaseStudyModel } from "./model";
 import type { Surface } from "./CaseStudySections";
+import { logoFor } from "./logos";
+import { toolNote } from "./stack-notes";
+import { toolFlow } from "./tools";
 
 const reveal = (index: number) => ({ "--reveal-i": index % 3 }) as CSSProperties;
+const pad = (value: number) => String(value).padStart(2, "0");
 
 /*
  * Every plugin and integration on the site (WordPress plugin_list), grouped
- * by what the tool is for (see tools.ts). Hidden when the project lists none.
+ * by purpose (tools.ts) and laid out as one flow in the order a visitor
+ * meets them: building the pages, capturing and following up enquiries,
+ * selling, support and trust, then measuring, search, speed and security.
+ * Each tool has a line on what it does (stack-notes.ts). Hidden when the
+ * project lists none.
  */
 export default function CaseStudyTools({ study, surface }: { study: CaseStudyModel; surface: Surface }) {
   if (!study.tools.length) return null;
+  const flow = toolFlow(study.toolGroups);
+
   return (
     <section
       id="integrations"
@@ -21,41 +32,58 @@ export default function CaseStudyTools({ study, surface }: { study: CaseStudyMod
       <div className="relative mx-auto max-w-7xl">
         <SectionHeading
           eyebrow="Plugins & integrations"
-          title="The tools behind"
+          title="What each tool does on"
           accent={study.name}
-          description={`${study.tools.length} ${study.tools.length === 1 ? "tool" : "tools"} set up on the site, grouped by what each one does.`}
+          description={`${study.tools.length} ${study.tools.length === 1 ? "tool" : "tools"} in ${flow.length} ${flow.length === 1 ? "stage" : "stages"}, in the order a visitor meets them: from the pages they see to what keeps the site measured, fast and safe.`}
         />
 
-        <SpotlightArea className="pd-case-tools__grid">
-          {study.toolGroups.map((group, index) => (
-            <article
-              key={group.id}
-              className="pd-case-card pd-case-tools__card"
-              data-spotlight
-              data-reveal
-              style={reveal(index)}
-            >
-              <div className="pd-case-tools__head">
-                <span className="pd-case-tools__icon" aria-hidden="true">
+        <ol className="pd-case-tflow" aria-label={`Plugins and integrations on ${study.name}`}>
+          {flow.map((group, index) => (
+            <li key={group.id} className="pd-case-tflow__step" data-reveal style={reveal(index)}>
+              <div className="pd-case-tflow__node" aria-hidden="true">
+                <span className="pd-case-tflow__icon">
                   <CaseIcon name={group.icon} />
                 </span>
-                <h3 className="pd-case-tools__title">{group.title}</h3>
-                <span className="pd-case-tools__count" aria-label={`${group.tools.length} tools`}>
-                  {group.tools.length}
-                </span>
               </div>
-              <p className="pd-case-tools__text">{group.text}</p>
-              <ul className="pd-case-tools__list">
-                {group.tools.map((tool) => (
-                  <li key={tool}>
-                    <CaseIcon name="check" strokeWidth={2.6} />
-                    {tool}
-                  </li>
-                ))}
-              </ul>
-            </article>
+              <article className="pd-case-tflow__card">
+                <header className="pd-case-tflow__head">
+                  <p className="pd-case-tflow__stage">
+                    <span>{pad(index + 1)}</span>
+                    {group.stage}
+                  </p>
+                  <h3 className="pd-case-tflow__title">
+                    {group.title}
+                    <span className="pd-case-tflow__count">
+                      {group.tools.length} {group.tools.length === 1 ? "tool" : "tools"}
+                    </span>
+                  </h3>
+                  <p className="pd-case-tflow__text">{group.text}</p>
+                </header>
+                <ul className="pd-case-tflow__tools">
+                  {group.tools.map((tool) => {
+                    const logo = logoFor(tool) ?? getProjectTech(tool)?.logo;
+                    const note = toolNote(tool);
+                    return (
+                      <li key={tool} className="pd-case-tflow__tool">
+                        <span className="pd-case-tflow__mark" data-logo={logo ? "" : undefined} aria-hidden="true">
+                          {logo ? (
+                            <Image src={logo} alt="" width={18} height={18} sizes="18px" />
+                          ) : (
+                            <CaseIcon name={group.icon} />
+                          )}
+                        </span>
+                        <span className="pd-case-tflow__tool-body">
+                          <span className="pd-case-tflow__tool-name">{tool}</span>
+                          {note && <span className="pd-case-tflow__tool-note">{note}</span>}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </article>
+            </li>
           ))}
-        </SpotlightArea>
+        </ol>
       </div>
     </section>
   );

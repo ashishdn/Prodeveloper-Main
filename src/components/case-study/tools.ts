@@ -94,6 +94,39 @@ const groups: (Omit<ToolGroup, "tools"> & { match: RegExp })[] = [
 
 const other = { id: "other", title: "More tools", icon: "sparkles" as const, text: "Other features and custom integrations." };
 
+// The order a visitor meets each kind of tool: the pages are built, they
+// capture and follow up leads, sell, support, earn trust and convert; behind
+// the scenes the site is measured, found, kept fast and kept safe.
+const flow: { id: string; stage: string }[] = [
+  { id: "design", stage: "Build the pages" },
+  { id: "forms", stage: "Capture enquiries" },
+  { id: "marketing", stage: "Follow up" },
+  { id: "commerce", stage: "Sell and book" },
+  { id: "chat", stage: "Support visitors" },
+  { id: "social", stage: "Build trust" },
+  { id: "testing", stage: "Improve conversions" },
+  { id: "analytics", stage: "Measure" },
+  { id: "seo", stage: "Get found" },
+  { id: "speed", stage: "Load fast" },
+  { id: "security", stage: "Stay safe" },
+  { id: "other", stage: "Extend" },
+];
+
+export type FlowGroup = ToolGroup & { stage: string };
+
+/** The same groups in the order of the visitor's journey (see `flow`), each with its stage name. */
+export function toolFlow(groups: ToolGroup[]): FlowGroup[] {
+  return flow.flatMap(({ id, stage }) => {
+    const group = groups.find((item) => item.id === id);
+    return group ? [{ ...group, stage }] : [];
+  });
+}
+
+/** The group a single tool belongs to. */
+export function toolGroupOf(name: string) {
+  return groups.find((item) => item.match.test(name)) ?? other;
+}
+
 /** The project's tools in groups, largest group first; "More tools" always last. */
 export function groupTools(names: string[]): ToolGroup[] {
   const byId = new Map<string, ToolGroup>();

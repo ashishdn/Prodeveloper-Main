@@ -1,7 +1,9 @@
+import type { CaseStudyContent } from "@/data/case-studies";
 import { plainText } from "@/lib/plain-text";
 import {
   getProjectCardContent,
   getProjectCaseStudyHref,
+  getProjectTech,
   getProjectSlug,
   getProjectWebsiteUrl,
   normalizeImageSource,
@@ -9,7 +11,9 @@ import {
 } from "@/lib/project-card";
 import type { ProjectCaseStudyData, ProjectResponse } from "@/services/projects";
 import type { CaseIconName } from "./icons";
-import { groupTools, type ToolGroup } from "./tools";
+import { logoFor } from "./logos";
+import { platformNote, techNote, themeNote, type StackNote } from "./stack-notes";
+import { groupTools, toolGroupOf, type ToolGroup } from "./tools";
 
 /*
  * Turns a WordPress project into what the case study page shows. Everything
@@ -23,6 +27,18 @@ export type CaseStudyImage = { src: string; width: number; height: number };
 export type Deliverable = { title: string; text?: string; icon: CaseIconName };
 
 export type CaseStudyFaq = { id: string; question: string; answer: string };
+
+/** One hero slide: a screenshot, and which part of a full-page capture to show (null: the image's centre). */
+export type CaseStudySlide = CaseStudyImage & { alt: string; position: number | null };
+
+/** A named thing with its logo, else an icon: a platform, technology, plugin or feature. */
+export type FactItem = { label: string; logo?: string; icon: CaseIconName };
+
+/** One step of how the project was delivered, from requirements to launch. */
+export type ProcessStep = { title: string; text: string; icon: CaseIconName };
+
+/** One layer of the tech stack, with what it is and why it fits (see stack-notes.ts). */
+export type StackItem = FactItem & { id: string; layer: string; note?: StackNote };
 
 export type CaseStudyModel = {
   slug: string;
@@ -49,11 +65,27 @@ export type CaseStudyModel = {
   /** Every plugin and integration on the site, and the same names grouped by purpose. */
   tools: string[];
   toolGroups: ToolGroup[];
-  /** True when at least two stack layers (platform, theme, techs, tools) have data: the page shows #stack. */
+  /** True when the project lists a platform, theme or technology: the page shows #stack. */
   hasStack: boolean;
   /** Questions answered from the data above only. */
   faq: CaseStudyFaq[];
   image: CaseStudyImage | null;
+  /** Hero slideshow: parts of the homepage screenshot, then any extra screenshots. */
+  slides: CaseStudySlide[];
+  /** A redesign of an existing site (WordPress data, or `redesign` in case-studies.ts). */
+  redesign: boolean;
+  /** The old site, for a before / after comparison (case-studies.ts `before`). */
+  before: CaseStudyImage | null;
+  /** Platforms with their logo and a one or two line explanation. */
+  platformItems: (FactItem & { summary?: string })[];
+  /** Everything the site is built with beyond the platform: technologies, theme, plugins. */
+  builtWith: FactItem[];
+  /** Features with an icon each. */
+  featureItems: FactItem[];
+  /** Twelve workflow steps, first conversation to handover. */
+  process: ProcessStep[];
+  /** Platform, theme / builder and technologies, in that order, with notes. */
+  stackItems: StackItem[];
 };
 
 export type NeighbourModel = {
@@ -104,6 +136,9 @@ const featureNotes: { match: RegExp; icon: CaseIconName; text: string }[] = [
   { match: /responsive/i, icon: "layout", text: "Layouts that adapt to desktop, tablet and mobile." },
   { match: /web app/i, icon: "code", text: "Custom functionality beyond a standard website." },
 ];
+
+/** A title inside a sentence: "Email, CRM & partners" becomes "email, CRM & partners" (acronyms kept). */
+const inSentence = (title: string) => title.replace(/\b([A-Z])(?=[a-z])/g, (letter) => letter.toLowerCase());
 
 function joinList(items: string[]) {
   if (items.length < 2) return items.join("");
@@ -194,6 +229,155 @@ function faqFor({ name, industries, stack, techs, features, tools, toolGroups, s
   return faq.map((item, index) => ({ id: `project-faq-${index + 1}`, ...item }));
 }
 
+const alnum = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** A name with its logo when one is known: "Next JS" is looked up as "Next.js", "Gatsby (React)" as "Gatsby". */
+function techFor(name: string): ProjectTech {
+  const bare = name.replace(/\s*\([^)]*\)$/, "");
+  const tech = getProjectTech(name) ??
+    getProjectTech(name.replace(/\s+js$/i, ".js")) ??
+    getProjectTech(bare) ?? { label: name };
+  return tech.logo ? tech : { ...tech, logo: logoFor(name) ?? logoFor(tech.label) };
+}
+
+// WordPress size_list values as words for a sentence.
+const sizeWords: Record<string, string> = {
+  onepage: "one-page",
+  small: "small",
+  medium: "medium-sized",
+  large: "large",
+  enterprise: "enterprise-scale",
+};
+
+type FlowFacts = {
+  name: string;
+  industries: string[];
+  platforms: string[];
+  themes: string[];
+  techs: string[];
+  features: string[];
+  tools: string[];
+  toolGroups: ToolGroup[];
+  sizes: string[];
+  domain?: string;
+  redesign: boolean;
+};
+
+const listUpTo = (items: string[], max: number) =>
+  items.length > max ? `${items.slice(0, max).join(", ")} and more` : joinList(items);
+
+/*
+ * The twelve steps of the workflow, A to Z: from the first conversation to
+ * the handover. The steps are the usual way a project runs; the details in
+ * each (industry, size, platform, features, tools, domain) come from the
+ * project's own data.
+ */
+function processFor(facts: FlowFacts): ProcessStep[] {
+  const { name, industries, platforms, themes, techs, features, tools, toolGroups, sizes, domain, redesign } = facts;
+  const platform = joinList(platforms.slice(0, 2));
+  const size = sizes.length ? (sizeWords[alnum(sizes[sizes.length - 1])] ?? sizes[sizes.length - 1].toLowerCase()) : "";
+  const top = joinList(features.slice(0, 3));
+  const techText = techs.length ? listUpTo(techs, 3) : "";
+
+  let build = "Built the pages, templates and content structure.";
+  if (platform) build = `Built the site on ${platform}${themes.length ? ` with ${themes[0]}` : ""}${techText ? `, using ${techText}` : ""}.`;
+  else if (techText) build = `Built the site with ${techText}.`;
+
+  return [
+    {
+      title: "Enquiry & discovery",
+      icon: "chat",
+      text: redesign
+        ? `The project started with a conversation about the existing ${name} website: what worked, what did not and what the new version had to achieve.`
+        : `The project started with a conversation about ${name}${industries.length ? `, a ${joinList(industries.slice(0, 2))} business` : ""}: its audience and what the website had to achieve.`,
+    },
+    redesign
+      ? {
+          title: "Audit & requirements",
+          icon: "flag",
+          text: `Reviewed the existing site and listed what the new version needed${features.length ? `, from ${top}` : ""}.`,
+        }
+      : {
+          title: "Requirements",
+          icon: "flag",
+          text: `Turned the goals into a clear list of requirements${features.length ? `: ${top}` : ", from pages to content"}.`,
+        },
+    {
+      title: "Proposal & plan",
+      icon: "file",
+      text: `Agreed the scope, timeline and milestones${size ? ` for a ${size} build` : ""}, so every stage had a clear goal and deadline.`,
+    },
+    {
+      title: "Sitemap & wireframes",
+      icon: "grid",
+      text: "Mapped the sitemap, page structure and user journeys, and sketched wireframes for the key pages.",
+    },
+    {
+      title: "UI/UX design",
+      icon: "layout",
+      text: "Designed the layouts and visual style for every key page, with versions for desktop, tablet and mobile.",
+    },
+    { title: "Development", icon: "code", text: build },
+    {
+      title: "Features",
+      icon: "sparkles",
+      text: features.length
+        ? `Implemented ${features.length} ${features.length === 1 ? "feature" : "features"}: ${listUpTo(features, 4)}.`
+        : "Implemented the custom functionality the site needed.",
+    },
+    tools.length
+      ? {
+          title: "Integrations",
+          icon: "workflow",
+          text: `Set up ${tools.length} ${tools.length === 1 ? "plugin or integration" : "plugins and integrations"} for ${joinList(toolGroups.slice(0, 3).map((group) => inSentence(group.title)))}.`,
+        }
+      : {
+          title: "Responsive build",
+          icon: "layout",
+          text: "Made every page work smoothly on desktop, tablet and mobile, with clean, accessible markup.",
+        },
+    {
+      title: "Content & SEO",
+      icon: "search",
+      text: "Added the content and images, and set up page titles, meta descriptions and clean URLs for search engines.",
+    },
+    {
+      title: "Testing & QA",
+      icon: "check",
+      text: "Tested pages, forms and features across browsers and devices, and tuned loading speed before launch.",
+    },
+    {
+      title: "Launch",
+      icon: "rocket",
+      text: `Took the site live${domain ? ` at ${domain}` : ""}, with the domain, hosting and final checks in place.`,
+    },
+    {
+      title: "Handover & support",
+      icon: "user",
+      text: "Handed the site over with guidance for the team, and stayed available for support after launch.",
+    },
+  ];
+}
+
+/** The homepage capture as up to three slides (top, middle, bottom), then the extra screenshots. */
+function slidesFor(name: string, image: CaseStudyImage | null, gallery: string[]): CaseStudySlide[] {
+  const slides: CaseStudySlide[] = [];
+  if (image) {
+    slides.push({ ...image, position: 0, alt: `Homepage of the ${name} website` });
+    // Only a full-page capture (much taller than wide) has a middle and an end worth showing.
+    if (image.height / image.width > 1.4) {
+      slides.push(
+        { ...image, position: 50, alt: `Sections further down the ${name} homepage` },
+        { ...image, position: 100, alt: `The lower sections of the ${name} homepage` },
+      );
+    }
+  }
+  gallery.forEach((src, index) => {
+    slides.push({ src: normalizeImageSource(src), width: 1600, height: 1000, position: null, alt: `${name}, screen ${index + 1}` });
+  });
+  return slides;
+}
+
 export function getProjectImage(project: ProjectResponse): CaseStudyImage | null {
   const media = project._embedded?.["wp:featuredmedia"]?.[0];
   const source = project.project_data?.featured_image || media?.source_url;
@@ -216,8 +400,14 @@ function cardFor(project: ProjectResponse) {
   return { card, liveUrl };
 }
 
-export function buildCaseStudy(data: ProjectCaseStudyData): CaseStudyModel {
-  const { project, industries, functionalities } = data;
+// Terms filed as industries that describe the job, not the client's sector.
+const NOT_AN_INDUSTRY = /redesign|^built with/i;
+
+export function buildCaseStudy(data: ProjectCaseStudyData, story?: CaseStudyContent): CaseStudyModel {
+  const { project, functionalities } = data;
+  const industries = data.industries.filter((term) => !NOT_AN_INDUSTRY.test(term));
+  const redesign =
+    story?.redesign ?? [...data.industries, ...(project.tag_list ?? [])].some((term) => /redesign/i.test(plainText(term)));
   const { card, liveUrl } = cardFor(project);
   const subtitle = plainText(project.title.rendered)
     .split(/\s+[–—|-]\s+/)
@@ -260,7 +450,7 @@ export function buildCaseStudy(data: ProjectCaseStudyData): CaseStudyModel {
   if (tools.length) {
     deliverables.push({
       title: "Plugins & integrations",
-      text: `${tools.length} ${tools.length === 1 ? "tool" : "tools"} set up, from ${joinList(toolGroups.slice(0, 3).map((group) => group.title.toLowerCase()))}.`,
+      text: `${tools.length} ${tools.length === 1 ? "tool" : "tools"} set up, from ${joinList(toolGroups.slice(0, 3).map((group) => inSentence(group.title)))}.`,
       icon: "workflow",
     });
   }
@@ -269,6 +459,58 @@ export function buildCaseStudy(data: ProjectCaseStudyData): CaseStudyModel {
   }
 
   const features = [...new Set(featureNames)];
+  const image = getProjectImage(project);
+  const before = story?.before?.trim();
+
+  // Platforms with logo and explanation; then everything else the site is built with, each name once.
+  const platformItems = platforms.map((name) => {
+    const tech = techFor(name);
+    return { label: tech.label, logo: tech.logo, icon: "globe" as const, summary: platformNote(name)?.summary };
+  });
+  const named = new Set(platforms.flatMap((name) => [alnum(name), alnum(techFor(name).label)]));
+  const isNew = (label: string) => {
+    const k = alnum(label);
+    // "Bricks Builder" and the "Bricks" theme are one thing.
+    if (!k || [...named].some((other) => k === other || k.startsWith(other) || other.startsWith(k))) return false;
+    named.add(k);
+    return true;
+  };
+  const stackItems: StackItem[] = platforms.map((name, index) => ({
+    ...platformItems[index],
+    id: `platform-${alnum(name)}`,
+    layer: "Platform",
+    note: platformNote(name),
+  }));
+  const builtWith: FactItem[] = [];
+  const ownTechs: string[] = [];
+  for (const tech of card.techs) {
+    if (!isNew(tech.label)) continue;
+    ownTechs.push(tech.label);
+    const note = techNote(tech.label);
+    const logo = tech.logo ?? logoFor(tech.label);
+    builtWith.push({ label: tech.label, logo, icon: "code" });
+    stackItems.push({ label: tech.label, logo, icon: "code", id: `tech-${alnum(tech.label)}`, layer: note?.role ?? "Technology", note });
+  }
+  let themeAt = platforms.length;
+  for (const theme of themes) {
+    if (!isNew(theme)) continue;
+    const tech = techFor(theme);
+    const note = themeNote(theme);
+    builtWith.push({ label: theme, logo: tech.logo, icon: "layout" });
+    // Themes sit right under the platform in the stack.
+    stackItems.splice(themeAt++, 0, {
+      label: theme,
+      logo: tech.logo,
+      icon: "layout",
+      id: `theme-${alnum(theme)}`,
+      layer: note?.role ?? "Theme",
+      note,
+    });
+  }
+  for (const tool of tools) {
+    if (isNew(tool)) builtWith.push({ label: tool, logo: techFor(tool).logo, icon: toolGroupOf(tool).icon });
+  }
+
   const facts: Facts = {
     name: card.name,
     industries,
@@ -299,9 +541,32 @@ export function buildCaseStudy(data: ProjectCaseStudyData): CaseStudyModel {
     themes,
     tools,
     toolGroups,
-    hasStack: [platforms, themes, card.techs, tools].filter((list) => list.length).length > 1,
+    hasStack: stackItems.length > 0,
     faq: faqFor(facts),
-    image: getProjectImage(project),
+    image,
+    slides: slidesFor(card.name, image, (story?.gallery ?? []).filter((src) => src.trim())),
+    redesign,
+    before: before ? { src: normalizeImageSource(before), width: 1600, height: 1000 } : null,
+    platformItems,
+    builtWith,
+    featureItems: features.map((feature) => ({
+      label: feature,
+      icon: featureNotes.find((note) => note.match.test(feature))?.icon ?? "check",
+    })),
+    process: processFor({
+      name: card.name,
+      industries,
+      platforms: platformItems.map((item) => item.label),
+      themes,
+      techs: ownTechs,
+      features,
+      tools,
+      toolGroups,
+      sizes,
+      domain: liveUrl ? card.domain : undefined,
+      redesign,
+    }),
+    stackItems,
   };
 }
 

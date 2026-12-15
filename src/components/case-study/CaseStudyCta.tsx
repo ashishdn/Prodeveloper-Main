@@ -3,16 +3,11 @@ import { ButtonIcon } from "@/components/ButtonIcon";
 import { SectionHeading } from "@/components/SectionHeading";
 import { RatingScore } from "@/components/reviews/LiveRating";
 import { plus, siteStats } from "@/data/site-stats";
+import type { Surface } from "./CaseStudySections";
 
 // The footer's own CTA card would repeat this call to action right below it,
-// so it is hidden on this page, and the footer's faint grid fades in below the
-// seam (same page-scoped <style> as the home contact section; no body:has()).
-const FOOTER_JOIN_CSS = `
-.pd-footer__cta-wrap{display:none}
-footer.pd-footer::before{
-  -webkit-mask-image:linear-gradient(180deg,transparent,black 140px,transparent 70%);
-  mask-image:linear-gradient(180deg,transparent,black 140px,transparent 70%);
-}`;
+// so it is hidden on this page (page-scoped <style>; no body:has()).
+const HIDE_FOOTER_CTA = `.pd-footer__cta-wrap{display:none}`;
 
 const trustPoints = [
   { value: plus(siteStats.projects), label: "Projects delivered" },
@@ -20,11 +15,12 @@ const trustPoints = [
   { value: "24/7", label: "Support" },
 ];
 
-// Closing call to action on the dark surface, running into the footer.
-export default function CaseStudyCta({ name }: { name: string }) {
+// Closing call to action: a dark card on a light section, so it stands apart
+// from the dark footer below it.
+export default function CaseStudyCta({ name, surface }: { name: string; surface: Surface }) {
   return (
-    <section className="pd-surface pd-surface--dark pd-case-cta px-6 pt-20 pb-16 md:pt-28 md:pb-20">
-      <style>{FOOTER_JOIN_CSS}</style>
+    <section className={`pd-surface pd-surface--${surface} pd-case-cta px-6 py-20 md:py-28`}>
+      <style>{HIDE_FOOTER_CTA}</style>
       <div className="relative mx-auto max-w-7xl">
         <div className="pd-case-cta__card" data-reveal="scale">
           <SectionHeading

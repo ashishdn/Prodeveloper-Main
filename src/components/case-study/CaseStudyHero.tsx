@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ButtonIcon } from "@/components/ButtonIcon";
 import CaseStudyFacts from "./CaseStudyFacts";
+import HeroSlides from "./HeroSlides";
 import { CaseIcon } from "./icons";
 import type { CaseStudyModel } from "./model";
 
@@ -39,7 +39,7 @@ export default function CaseStudyHero({
           </ol>
         </nav>
 
-        <div className={`pd-case-hero__grid ${image ? "" : "pd-case-hero__grid--solo"}`}>
+        <div className={`pd-case-hero__grid ${study.slides.length ? "" : "pd-case-hero__grid--solo"}`}>
           <div className="pd-case-hero__copy pd-heading--dark">
             <span className="pd-eyebrow">
               <span className="pd-eyebrow__dot" aria-hidden="true" />
@@ -67,45 +67,16 @@ export default function CaseStudyHero({
                 </a>
               )}
             </div>
-            <a href="#screens" className="pd-case-hero__jump">
-              <CaseIcon name="image" />
-              See the project screens
-            </a>
           </div>
 
-          {image && (
+          {study.slides.length > 0 && (
             <div className="pd-case-hero__visual" style={frame}>
-              <figure className="pd-case-browser pd-case-browser--hero">
-                <div className="pd-case-browser__bar">
-                  <span className="pd-case-browser__dots" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span className="pd-case-browser__url">
-                    <CaseIcon name="lock" />
-                    <span>{study.domain ?? study.name}</span>
-                  </span>
-                  <span className="pd-case-browser__open" aria-hidden="true" />
-                </div>
-                <div className="pd-case-browser__viewport">
-                  <Image
-                    src={image.src}
-                    width={image.width}
-                    height={image.height}
-                    sizes="(max-width: 1023px) 92vw, 640px"
-                    alt={`Homepage of the ${study.name} website`}
-                    className="pd-case-browser__shot"
-                    priority
-                  />
-                </div>
-              </figure>
-              {study.liveUrl && study.domain && (
-                <span className="pd-case-hero__live" aria-hidden="true">
-                  <span className="pd-case-hero__live-dot" />
-                  Live
-                </span>
-              )}
+              <HeroSlides
+                slides={study.slides}
+                name={study.name}
+                domain={study.domain}
+                live={Boolean(study.liveUrl && study.domain)}
+              />
             </div>
           )}
         </div>

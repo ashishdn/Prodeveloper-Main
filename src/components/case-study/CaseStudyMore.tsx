@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ButtonIcon } from "@/components/ButtonIcon";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SpotlightArea } from "@/components/Spotlight";
+import BeforeAfter from "./BeforeAfter";
 import { CaseIcon } from "./icons";
 import type { CaseStudyModel, NeighbourModel } from "./model";
 import type { Surface } from "./CaseStudySections";
@@ -67,28 +68,60 @@ function RelatedCard({ project }: { project: NeighbourModel }) {
   );
 }
 
+/** The heading and line for the result card: a before / after, a redesign, or a new build. */
+function resultCopy(study: CaseStudyModel, compare: boolean) {
+  const platform = study.platformItems.map((item) => item.label).slice(0, 2).join(" and ");
+  if (compare) {
+    return {
+      kicker: "Before & after",
+      title: `The ${study.name} redesign, side by side`,
+      text: "Drag the slider to compare the old website with the new one.",
+    };
+  }
+  const parts = [
+    study.features.length ? `${study.features.length} ${study.features.length === 1 ? "feature" : "features"}` : "",
+    study.tools.length
+      ? `${study.tools.length} ${study.tools.length === 1 ? "plugin or integration" : "plugins & integrations"}`
+      : "",
+  ].filter(Boolean);
+  const built = `${platform ? `Built on ${platform}` : "Built"}${parts.length ? ` with ${parts.join(" and ")}` : ""}`;
+  if (study.redesign) {
+    return {
+      kicker: "Redesign",
+      title: `The redesigned ${study.name} website`,
+      text: `${built}${study.liveUrl && study.domain ? `, and live at ${study.domain}` : ""}.`,
+    };
+  }
+  return {
+    kicker: "The result",
+    title: study.liveUrl ? `${study.name}, live and running` : `The finished ${study.name} website`,
+    text: `${built}${study.liveUrl && study.domain ? `, and live at ${study.domain}` : ""}.`,
+  };
+}
+
 /*
- * What's next, in one section: the project's case study (a dark card with
- * the homepage peeking out at the bottom) beside the previous / next project.
- * Without neighbours the case study card takes the full width. Below them,
- * up to three similar projects (shared industry, platform or features).
+ * What's next, in one section: the result (a before / after slider for a
+ * redesign with an old screenshot in case-studies.ts, else the finished
+ * site with the homepage peeking out) beside the previous / next project.
+ * Without neighbours the result card takes the full width. Below them, up
+ * to three similar projects (shared industry, platform or features).
  */
 export default function CaseStudyMore({
   study,
-  caseStudyHref,
   previous,
   next,
   related = [],
   surface,
 }: {
   study: CaseStudyModel;
-  caseStudyHref: string;
   previous: NeighbourModel | null;
   next: NeighbourModel | null;
   related?: NeighbourModel[];
   surface: Surface;
 }) {
   const neighbours = previous && next;
+  const compare = Boolean(study.redesign && study.before && study.image);
+  const copy = resultCopy(study, compare);
   return (
     <section className={`pd-surface pd-surface--${surface} pd-case-more px-6 py-20 md:py-28`}>
       <div className="relative mx-auto max-w-7xl">
@@ -101,46 +134,50 @@ export default function CaseStudyMore({
         </div>
 
         <div className={`pd-case-after ${neighbours ? "" : "pd-case-after--solo"}`}>
-          <article className="pd-case-feature" data-reveal>
+          <article className={`pd-case-feature ${compare ? "pd-case-feature--ba" : ""}`} data-reveal>
             <div className="pd-case-feature__copy">
               <span className="pd-case-feature__kicker">
-                <CaseIcon name="book" />
-                Case study
+                <CaseIcon name={compare ? "split" : study.redesign ? "sparkles" : "rocket"} />
+                {copy.kicker}
               </span>
-              <h3 className="pd-case-feature__title">The full story behind {study.name}</h3>
-              <p className="pd-case-feature__text">
-                The brief, the approach and the results, step by step.
-              </p>
+              <h3 className="pd-case-feature__title">{copy.title}</h3>
+              <p className="pd-case-feature__text">{copy.text}</p>
               <div className="pd-case-feature__actions">
-                <Link href={caseStudyHref} className="pd-btn">
-                  <span>View Case Study</span>
-                  <ButtonIcon />
-                </Link>
                 {study.liveUrl && (
                   <a
                     href={study.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pd-case-feature__site"
+                    className="pd-btn"
                     aria-label={`Visit live site: ${study.name} (opens in a new tab)`}
                   >
-                    Visit live site
-                    <CaseIcon name="external" />
+                    <span>Visit Live Site</span>
+                    <ButtonIcon />
                   </a>
                 )}
+                <Link href="/#contact" className="pd-case-feature__site">
+                  Start a similar project
+                  <CaseIcon name="arrowRight" />
+                </Link>
               </div>
             </div>
-            {study.image && (
-              <div className="pd-case-feature__peek" aria-hidden="true">
-                <span className="pd-case-feature__peek-bar">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="pd-case-feature__peek-shot">
-                  <Image src={study.image.src} alt="" fill sizes="(max-width: 1023px) 86vw, 560px" />
-                </span>
+            {compare && study.before && study.image ? (
+              <div className="pd-case-feature__compare">
+                <BeforeAfter before={study.before} after={study.image} name={study.name} />
               </div>
+            ) : (
+              study.image && (
+                <div className="pd-case-feature__peek" aria-hidden="true">
+                  <span className="pd-case-feature__peek-bar">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="pd-case-feature__peek-shot">
+                    <Image src={study.image.src} alt="" fill sizes="(max-width: 1023px) 86vw, 560px" />
+                  </span>
+                </div>
+              )
             )}
           </article>
 
