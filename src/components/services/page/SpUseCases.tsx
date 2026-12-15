@@ -8,10 +8,16 @@ import { SpHeading } from "./parts";
 const reveal = (index: number) => ({ "--reveal-i": index % 3 }) as CSSProperties;
 
 /** Use cases (soft): a 3-column grid of cards with icon, text and example chips. */
-export default function SpUseCases({ useCases }: { useCases: ServicePage["useCases"] }) {
+export default function SpUseCases({
+  useCases,
+  surface = "soft",
+}: {
+  useCases: ServicePage["useCases"];
+  surface?: "white" | "soft";
+}) {
   if (!useCases.items.length) return null;
   return (
-    <section id="use-cases" className="pd-surface pd-surface--soft pd-sp-section">
+    <section id="use-cases" className={`pd-surface pd-surface--${surface} pd-sp-section`}>
       <div className="pd-sp-wrap">
         <SpHeading head={useCases} className="pd-sp-head" />
 

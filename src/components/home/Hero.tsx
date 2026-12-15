@@ -23,23 +23,25 @@ const delay = (seconds: number, extra: Record<string, string | number> = {}) =>
   ({ "--d": `${seconds.toFixed(2)}s`, ...extra }) as CSSProperties;
 
 const icon = (slug: string) => `/assets/menu/icons/${slug}.webp`;
+const tech = (file: string) => `/assets/home/${file}`;
 
 const titleLines: { text: string; accent?: boolean }[][] = [
   [{ text: "Build" }, { text: "the" }, { text: "Future", accent: true }],
   [{ text: "of" }, { text: "Your" }, { text: "Business." }],
 ];
 
-// 3 x 3 grid of the platforms I build on.
-const platforms: { label: string; src: string }[] = [
-  { label: "Framer", src: icon("framer-website-development") },
-  { label: "WordPress", src: icon("wordpress-website-development") },
-  { label: "Wix", src: icon("wix-website-development") },
-  { label: "Shopify", src: icon("shopify-website-development") },
-  { label: "BigCommerce", src: icon("bigcommerce-website-development") },
-  { label: "Webflow", src: icon("webflow-website-development") },
-  { label: "Squarespace", src: icon("squarespace-website-development") },
+// 3 x 3 grid of the platforms and backends I build on. `size` (px) evens
+// out logos whose image has more empty space around them (default 40).
+const platforms: { label: string; src: string; size?: number }[] = [
+  { label: "Node.js", src: tech("icons8-node-js-96-c6247267.webp"), size: 44 },
+  { label: "WordPress", src: icon("wordpress-website-development"), size: 38 },
+  { label: "Wix", src: icon("wix-website-development"), size: 46 },
+  { label: "Shopify", src: icon("shopify-website-development"), size: 44 },
+  { label: "Laravel", src: tech("icons8-laravel-96-8be299fd.webp") },
+  { label: "Webflow", src: icon("webflow-website-development"), size: 38 },
+  { label: "Squarespace", src: icon("squarespace-website-development"), size: 38 },
   { label: "Next.js", src: icon("full-stack-web-application-development-next-js") },
-  { label: "Contentful", src: icon("contentful-cms-development") },
+  { label: "Firebase", src: tech("icons8-firebase-96-58aa4a83.webp"), size: 44 },
 ];
 
 const integrations = [
@@ -254,9 +256,9 @@ export default function Hero() {
                     key={platform.label}
                     className="pd-flow__tile pd-anim pd-anim--pop"
                     data-label={platform.label}
-                    style={delay(T.platforms + 0.15 + index * 0.06, { "--i": index })}
+                    style={delay(T.platforms + 0.15 + index * 0.06, { "--i": index, "--logo": `${platform.size ?? 40}px` })}
                   >
-                    <Image src={platform.src} alt="" width={30} height={30} sizes="30px" />
+                    <Image src={platform.src} alt="" width={platform.size ?? 40} height={platform.size ?? 40} sizes={`${platform.size ?? 40}px`} />
                   </span>
                 ))}
               </div>

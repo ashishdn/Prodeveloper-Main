@@ -135,7 +135,7 @@ export const techTools: TechTool[] = [
   // Frontend
   { name: "HTML", src: home("icons8-html-5-100-6b89c28c.webp"), width: 100, height: 100, ink: [9, 4, 91, 96], categories: ["frontend"] },
   { name: "CSS", src: home("icons8-css-logo-100-d87bf9c2.webp"), width: 100, height: 100, ink: [16, 12, 84, 88], categories: ["frontend"] },
-  { name: "Sass", src: home("icons8-sass-96-4d18c156.webp"), width: 96, height: 96, ink: [4, 14, 92, 80], categories: ["frontend"], weight: 1.05 },
+  { name: "Tailwind CSS", src: home("tailwind-css.svg"), width: 96, height: 96, ink: [0, 19, 96, 77], categories: ["frontend"], weight: 1.05 },
   { name: "JavaScript", src: home("icons8-javascript-logo-100-731805de.webp"), width: 100, height: 100, ink: [9, 4, 91, 96], categories: ["frontend"] },
   { name: "TypeScript", src: home("icons8-typescript-96-51792603.webp"), width: 96, height: 96, ink: [12, 12, 84, 84], categories: ["frontend"], weight: 0.85 },
   { name: "Vue.js", src: home("icons8-vue-js-96-655a1f48.webp"), width: 96, height: 96, ink: [6, 16, 90, 88], categories: ["frontend"] },

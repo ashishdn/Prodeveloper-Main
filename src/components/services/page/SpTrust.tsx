@@ -7,10 +7,16 @@ import { SpHeading } from "./parts";
 const reveal = (index: number) => ({ "--reveal-i": index }) as CSSProperties;
 
 /** Security & governance (white): heading, then the controls as 4 cards. */
-export default function SpTrust({ trust }: { trust: ServicePage["trust"] }) {
+export default function SpTrust({
+  trust,
+  surface = "white",
+}: {
+  trust: ServicePage["trust"];
+  surface?: "white" | "soft";
+}) {
   if (!trust.items.length) return null;
   return (
-    <section id="security" className="pd-surface pd-surface--white pd-sp-section">
+    <section id="security" className={`pd-surface pd-surface--${surface} pd-sp-section`}>
       <div className="pd-sp-wrap">
         <SpHeading head={trust} className="pd-sp-head" />
         <SpotlightArea className="pd-sp-trust">

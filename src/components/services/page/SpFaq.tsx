@@ -8,11 +8,11 @@ import { SpHeading } from "./parts";
  * FAQ: sticky heading and help card on the left, questions on the right.
  * Styles: src/styles/sections/faq.css
  */
-export default function SpFaq({ faq }: { faq: ServicePage["faq"] }) {
+export default function SpFaq({ faq, surface = "soft" }: { faq: ServicePage["faq"]; surface?: "white" | "soft" }) {
   if (!faq.items.length) return null;
   const items = faq.items.map((item, index) => ({ id: `service-faq-${index + 1}`, ...item }));
   return (
-    <section id="faq" className="pd-surface pd-surface--soft pd-faq px-6 py-20 md:py-28 lg:py-32">
+    <section id="faq" className={`pd-surface pd-surface--${surface} pd-faq px-6 py-20 md:py-28 lg:py-32`}>
       <div className="relative mx-auto max-w-7xl">
         <div className="pd-faq__layout">
           <div className="pd-faq__aside">

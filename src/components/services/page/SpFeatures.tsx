@@ -15,13 +15,16 @@ const reveal = (index: number) => ({ "--reveal-i": index % 2 }) as CSSProperties
 export default function SpFeatures({
   features,
   cta,
+  surface = "white",
 }: {
   features: ServicePage["features"];
   cta?: CtaLink;
+  /** Background, so the page can keep light sections alternating. */
+  surface?: "white" | "soft";
 }) {
   if (!features.items.length) return null;
   return (
-    <section id="whats-included" className="pd-surface pd-surface--white pd-sp-section">
+    <section id="whats-included" className={`pd-surface pd-surface--${surface} pd-sp-section`}>
       <div className="pd-sp-wrap pd-sp-split">
         <div className="pd-sp-split__aside">
           <SpHeading head={features} align="left" />

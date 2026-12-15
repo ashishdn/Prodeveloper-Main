@@ -32,7 +32,10 @@ function StartLink() {
   );
 }
 
-/** One category: what it covers, its topics and its services. */
+/** Services listed on a category card, so every card keeps the same height; the category page lists them all. */
+const LISTED = 5;
+
+/** One category: what it covers, its topics and its services (the first LISTED; the count shows them all). */
 export function CategoryCard({ category, index }: { category: ServiceCategory; index: number }) {
   const href = `/services/${category.slug}/`;
   return (
@@ -78,7 +81,7 @@ export function CategoryCard({ category, index }: { category: ServiceCategory; i
           Services · {category.services.length}
         </p>
         <ul>
-          {category.services.map((service, serviceIndex) => (
+          {category.services.slice(0, LISTED).map((service, serviceIndex) => (
             <li key={service.slug}>
               <Link href={`/services/${service.slug}/`} className="pd-cat__svc">
                 <span className="pd-cat__svc-num" aria-hidden="true">

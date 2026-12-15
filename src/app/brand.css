@@ -4049,8 +4049,8 @@ html.lenis body {
     transition: box-shadow 0.35s ease;
   }
   .pd-flow__tile img {
-    width: 30px;
-    height: 30px;
+    width: var(--logo, 40px);
+    height: var(--logo, 40px);
     object-fit: contain;
   }
   .pd-flow__tile.is-empty {

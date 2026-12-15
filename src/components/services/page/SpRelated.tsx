@@ -10,10 +10,16 @@ const SHOWN = 6;
 const reveal = (index: number) => ({ "--reveal-i": index % 3 }) as CSSProperties;
 
 /** The other services in this service's API category (white). */
-export default function SpRelated({ services }: { services: RelatedService[] }) {
+export default function SpRelated({
+  services,
+  surface = "white",
+}: {
+  services: RelatedService[];
+  surface?: "white" | "soft";
+}) {
   if (!services.length) return null;
   return (
-    <section className="pd-surface pd-surface--white pd-svd-related">
+    <section className={`pd-surface pd-surface--${surface} pd-svd-related`}>
       <div className="pd-svd-related__inner">
         <div className="pd-svd-related__head" data-reveal>
           <SectionHeading
