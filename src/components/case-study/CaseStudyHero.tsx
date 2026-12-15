@@ -116,14 +116,28 @@ export default function CaseStudyHero({
         </div>
 
         <dl className="pd-case-strip" aria-label="Project facts">
-          <div className="pd-case-strip__item">
-            <dt>Client</dt>
-            <dd className="pd-case-strip__value">{study.name}</dd>
-          </div>
+          {study.platforms.length === 0 && (
+            <div className="pd-case-strip__item">
+              <dt>Client</dt>
+              <dd className="pd-case-strip__value">{study.name}</dd>
+            </div>
+          )}
           {study.industries.length > 0 && (
             <div className="pd-case-strip__item">
               <dt>Industry</dt>
               <dd className="pd-case-strip__value">{study.industries.join(", ")}</dd>
+            </div>
+          )}
+          {study.platforms.length > 0 && (
+            <div className="pd-case-strip__item">
+              <dt>Platform</dt>
+              <dd className="pd-case-strip__value">{study.platforms.join(", ")}</dd>
+            </div>
+          )}
+          {study.sizes.length > 0 && (
+            <div className="pd-case-strip__item">
+              <dt>Project size</dt>
+              <dd className="pd-case-strip__value">{study.sizes.join(" / ")}</dd>
             </div>
           )}
           {study.techs.length > 0 && (

@@ -560,19 +560,90 @@ export type CaseStudyCard = {
   title: string;
   summary: string;
   imageUrl?: string;
+  imageAlt: string;
   client: string;
+  /** Delivery time ("12 weeks"), when the API gives one. */
+  duration: string;
+  /** A demonstration or concept project, not delivered client work. */
+  demo: boolean;
   industry: string;
   date: string;
-  /** Headline numbers ("+42%" / "more leads"). */
-  metrics: { value: string; label: string }[];
+  /** Headline numbers ("62%" / "questions resolved", optional detail line). */
+  metrics: { value: string; label: string; detail: string }[];
   tags: string[];
 };
 
 export type CaseStudySection = { heading: string; body: string; items: string[] };
 
+type Labelled = { label: string; detail: string };
+type Titled = { title: string; detail: string };
+
+/** One content block of a case study chapter, as the API's `phases[].sections[].blocks[]` sends it. */
+export type CaseStudyBlock =
+  | { type: "paragraph"; text: string }
+  | { type: "facts"; layout: "list" | "cards"; items: Labelled[] }
+  | { type: "comparison"; before: { label: string; steps: string[] }; after: { label: string; steps: string[] } }
+  | { type: "table"; caption: string; columns: string[]; rows: string[][]; badges: number[] }
+  | {
+      type: "riskMatrix";
+      matrixCaption: string;
+      registerCaption: string;
+      risks: { name: string; likelihood: string; impact: string; severity: string; mitigation: string; recovery: string }[];
+    }
+  | {
+      type: "decisions";
+      items: { title: string; problem: string; options: string; approach: string; rationale: string; tradeoffs: string }[];
+    }
+  | {
+      type: "architecture";
+      caption: string;
+      flow: (
+        | ({ kind: "node"; tags: string[] } & Titled)
+        | { kind: "branches"; items: (Titled & { steps: string[] })[] }
+      )[];
+    }
+  | { type: "disclosure"; summary: string; text: string }
+  | { type: "workflow"; label: string; steps: string[] }
+  | {
+      type: "chatWireframe";
+      caption: string;
+      assistantName: string;
+      assistantStatus: string;
+      greeting: string;
+      shortcuts: string[];
+      placeholder: string;
+      notes: Titled[];
+    }
+  | { type: "timeline"; items: (Titled & { when: string })[] }
+  | {
+      type: "chatDemo";
+      title: string;
+      badge: string;
+      assistantName: string;
+      scenarios: { name: string; title: string; question: string; answer: string; source: string; steps: string[] }[];
+    }
+  | { type: "adminPreview"; caption: string; panels: { title: string; items: { label: string; status: string }[] }[] }
+  | { type: "metrics" }
+  | { type: "distribution"; caption: string; segments: { value: number; label: string }[] }
+  | { type: "cta" };
+
+export type CaseStudyChapter = {
+  id: string;
+  navLabel: string;
+  title: string;
+  intro: string;
+  blocks: CaseStudyBlock[];
+};
+
+export type CaseStudyPhase = { title: string; summary: string; chapters: CaseStudyChapter[] };
+
 export type CaseStudy = CaseStudyCard & {
+  eyebrow: string;
+  coverCaption: string;
+  /** "At a glance" facts from the API hero (Industry, Platform, ...). */
+  facts: { label: string; value: string }[];
+  phases: CaseStudyPhase[];
   liveUrl?: string;
-  duration: string;
   services: string[];
   challenge?: CaseStudySection;
   solution?: CaseStudySection;
@@ -596,7 +667,11 @@ function metricsOf(value: unknown) {
   return list
     .map((item) => {
       const raw = obj(item);
-      return { value: first(raw, ["value", "metric", "number", "stat"]), label: first(raw, ["label", "title", "description", "text"]) };
+      return {
+        value: first(raw, ["value", "metric", "number", "stat"]),
+        label: first(raw, ["label", "title", "description", "text"]),
+        detail: str(raw.detail),
+      };
     })
     .filter((metric) => metric.value && metric.label)
     .slice(0, 6);
@@ -616,13 +691,17 @@ function sectionOf(value: unknown, fallbackHeading: string): CaseStudySection | 
 function caseStudyCard(value: unknown): CaseStudyCard | null {
   const raw = obj(value);
   const slug = slugOf(raw.slug);
-  const title = first(raw, ["title", "name", "heading"]);
+  const title = first(raw, ["title", "headline", "name", "heading"]);
   if (!slug || !title) return null;
+  const cover = raw.cover ?? raw.coverImageUrl ?? raw.coverImage ?? raw.imageUrl ?? raw.image ?? raw.thumbnail ?? raw.featuredImage;
   return {
     slug,
     title,
     summary: first(raw, ["summary", "excerpt", "shortDescription", "subtitle", "description"]),
-    imageUrl: imageOf(raw.coverImageUrl ?? raw.coverImage ?? raw.imageUrl ?? raw.image ?? raw.thumbnail ?? raw.featuredImage),
+    imageUrl: imageOf(cover),
+    imageAlt: str(obj(cover).alt),
+    duration: first(raw, ["duration", "timeline"]),
+    demo: raw.demo === true,
     client: first(raw, ["client", "clientName", "company"]),
     industry: first(raw, ["industry", "category", "sector"]),
     date: first(raw, ["completedAt", "publishedAt", "date", "year", "createdAt"]),
@@ -637,10 +716,206 @@ export function toCaseStudyCards(value: unknown): CaseStudyCard[] {
   return list.map(caseStudyCard).filter((card): card is CaseStudyCard => Boolean(card));
 }
 
+const labelled = (value: unknown): Labelled[] =>
+  arr(value)
+    .map((item) => ({ label: str(obj(item).label), detail: str(obj(item).detail) }))
+    .filter((item) => item.label && item.detail);
+
+const titledItem = (value: unknown): Titled => ({ title: str(obj(value).title), detail: str(obj(value).detail) });
+
+const steps = (value: unknown) => ({ label: str(obj(value).label), steps: strs(obj(value).steps) });
+
+/** One block, checked field by field; unknown or empty blocks drop out. */
+function caseStudyBlock(value: unknown): CaseStudyBlock | null {
+  const raw = obj(value);
+  switch (raw.type) {
+    case "paragraph": {
+      const text = str(raw.text);
+      return text ? { type: "paragraph", text } : null;
+    }
+    case "facts": {
+      const items = labelled(raw.items);
+      return items.length ? { type: "facts", layout: raw.layout === "cards" ? "cards" : "list", items } : null;
+    }
+    case "comparison": {
+      const before = steps(raw.before);
+      const after = steps(raw.after);
+      return before.steps.length && after.steps.length ? { type: "comparison", before, after } : null;
+    }
+    case "table": {
+      const columns = strs(raw.columns);
+      const rows = arr(raw.rows)
+        .map((row) => arr(row).map((cell) => str(cell)))
+        .filter((row) => row.length === columns.length);
+      const badges = strs(raw.badgeColumns)
+        .map((name) => columns.indexOf(name))
+        .filter((index) => index > 0);
+      return columns.length && rows.length ? { type: "table", caption: str(raw.caption), columns, rows, badges } : null;
+    }
+    case "riskMatrix": {
+      const risks = arr(raw.risks)
+        .map((item) => {
+          const risk = obj(item);
+          return {
+            name: str(risk.name),
+            likelihood: str(risk.likelihood),
+            impact: str(risk.impact),
+            severity: str(risk.severity),
+            mitigation: str(risk.mitigation),
+            recovery: str(risk.recovery),
+          };
+        })
+        .filter((risk) => risk.name);
+      return risks.length
+        ? { type: "riskMatrix", matrixCaption: str(raw.matrixCaption), registerCaption: str(raw.registerCaption), risks }
+        : null;
+    }
+    case "decisions": {
+      const items = arr(raw.items)
+        .map((item) => {
+          const decision = obj(item);
+          return {
+            title: str(decision.title),
+            problem: str(decision.problem),
+            options: str(decision.options),
+            approach: str(decision.approach),
+            rationale: str(decision.rationale),
+            tradeoffs: str(decision.tradeoffs),
+          };
+        })
+        .filter((decision) => decision.title);
+      return items.length ? { type: "decisions", items } : null;
+    }
+    case "architecture": {
+      const flow = arr(raw.flow)
+        .map((item) => {
+          const step = obj(item);
+          if (step.kind === "branches") {
+            const items = arr(step.items)
+              .map((branch) => ({ ...titledItem(branch), steps: strs(obj(branch).steps) }))
+              .filter((branch) => branch.title);
+            return items.length ? { kind: "branches" as const, items } : null;
+          }
+          const node = titledItem(step);
+          return node.title ? { kind: "node" as const, ...node, tags: strs(step.tags) } : null;
+        })
+        .filter((step) => step !== null);
+      return flow.length ? { type: "architecture", caption: str(raw.caption), flow } : null;
+    }
+    case "disclosure": {
+      const text = str(raw.text);
+      return text ? { type: "disclosure", summary: str(raw.summary) || "More detail", text } : null;
+    }
+    case "workflow": {
+      const list = strs(raw.steps);
+      return list.length ? { type: "workflow", label: str(raw.label), steps: list } : null;
+    }
+    case "chatWireframe":
+      return {
+        type: "chatWireframe",
+        caption: str(raw.caption),
+        assistantName: str(raw.assistantName) || "Assistant",
+        assistantStatus: str(raw.assistantStatus),
+        greeting: str(raw.greeting),
+        shortcuts: strs(raw.shortcuts),
+        placeholder: str(raw.placeholder) || "Type a message...",
+        notes: arr(raw.notes)
+          .map(titledItem)
+          .filter((note) => note.title),
+      };
+    case "timeline": {
+      const items = arr(raw.items)
+        .map((item) => ({ ...titledItem(item), when: str(obj(item).when) }))
+        .filter((item) => item.title);
+      return items.length ? { type: "timeline", items } : null;
+    }
+    case "chatDemo": {
+      const scenarios = arr(raw.scenarios)
+        .map((item) => {
+          const scenario = obj(item);
+          return {
+            name: str(scenario.name),
+            title: str(scenario.title),
+            question: str(scenario.question),
+            answer: str(scenario.answer),
+            source: str(scenario.source),
+            steps: strs(scenario.steps),
+          };
+        })
+        .filter((scenario) => scenario.name && scenario.question && scenario.answer);
+      return scenarios.length
+        ? {
+            type: "chatDemo",
+            title: str(raw.title),
+            badge: str(raw.badge),
+            assistantName: str(raw.assistantName) || "Assistant",
+            scenarios,
+          }
+        : null;
+    }
+    case "adminPreview": {
+      const panels = arr(raw.panels)
+        .map((item) => ({
+          title: str(obj(item).title),
+          items: arr(obj(item).items)
+            .map((row) => ({ label: str(obj(row).label), status: str(obj(row).status) }))
+            .filter((row) => row.label),
+        }))
+        .filter((panel) => panel.title && panel.items.length);
+      return panels.length ? { type: "adminPreview", caption: str(raw.caption), panels } : null;
+    }
+    case "distribution": {
+      const segments = arr(raw.segments)
+        .map((item) => ({ value: Number(obj(item).value), label: str(obj(item).label) }))
+        .filter((segment) => Number.isFinite(segment.value) && segment.value > 0 && segment.label);
+      return segments.length ? { type: "distribution", caption: str(raw.caption), segments } : null;
+    }
+    case "metrics":
+      return { type: "metrics" };
+    case "cta":
+      return { type: "cta" };
+    default:
+      return null;
+  }
+}
+
+function caseStudyPhases(value: unknown): CaseStudyPhase[] {
+  return arr(value)
+    .map((item) => {
+      const phase = obj(item);
+      const chapters = arr(phase.sections)
+        .map((entry) => {
+          const section = obj(entry);
+          const title = str(section.title);
+          return {
+            id: anchorId(str(section.id) || title),
+            navLabel: str(section.navLabel) || title,
+            title,
+            intro: str(section.intro),
+            blocks: arr(section.blocks)
+              .map(caseStudyBlock)
+              .filter((block): block is CaseStudyBlock => block !== null),
+          };
+        })
+        .filter((chapter) => chapter.id && chapter.title && (chapter.intro || chapter.blocks.length));
+      return { title: str(phase.title), summary: str(phase.summary), chapters };
+    })
+    .filter((phase) => phase.title && phase.chapters.length);
+}
+
 export function toCaseStudy(value: unknown): CaseStudy | null {
   const card = caseStudyCard(value);
   if (!card) return null;
   const raw = obj(value);
+  const hero = obj(raw.hero);
+  const facts = arr(hero.facts)
+    .map((item) => ({ label: str(obj(item).label), value: str(obj(item).value) }))
+    .filter((fact) => fact.label && fact.value);
+  const fact = (pattern: RegExp) => facts.find((item) => pattern.test(item.label))?.value ?? "";
+  const industry = fact(/^industry$/i);
+  const duration = card.duration || fact(/delivery|timeline|duration/i);
+  // The API may flag a demonstration only in its facts ("Project type: Fictional product demonstration").
+  const demo = card.demo || facts.some((item) => /fictional|demonstration|concept/i.test(item.value));
   const seo = obj(raw.seo);
   const quote = obj(raw.testimonial ?? raw.review);
   const testimonial = {
@@ -650,8 +925,14 @@ export function toCaseStudy(value: unknown): CaseStudy | null {
   };
   return {
     ...card,
+    industry: card.industry || industry,
+    duration: /\d/.test(duration) && duration.length < 24 ? duration : "",
+    demo,
+    eyebrow: str(hero.eyebrow),
+    coverCaption: str(hero.coverCaption),
+    facts,
+    phases: caseStudyPhases(raw.phases),
     liveUrl: httpUrl(first(raw, ["liveUrl", "websiteUrl", "projectUrl", "url"])),
-    duration: first(raw, ["duration", "timeline"]),
     services: names(raw.services),
     challenge: sectionOf(raw.challenge ?? raw.problem, "The challenge"),
     solution: sectionOf(raw.solution ?? raw.approach, "The solution"),

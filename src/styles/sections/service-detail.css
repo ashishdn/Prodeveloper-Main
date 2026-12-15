@@ -22,6 +22,16 @@
       padding-top: 168px;
     }
   }
+  /* A hero without the jump bar (loading state, case study) keeps the same
+     space below the panel, so the panel never sits on the bottom edge. */
+  .pd-svd-hero:not(:has(> .pd-svd-jump)) {
+    padding-bottom: 72px;
+  }
+  @media (min-width: 1024px) {
+    .pd-svd-hero:not(:has(> .pd-svd-jump)) {
+      padding-bottom: 104px;
+    }
+  }
   .pd-svd-hero__glow {
     position: absolute;
     inset: 0;

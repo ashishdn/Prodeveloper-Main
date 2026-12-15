@@ -256,6 +256,30 @@ export async function findCaseStudy(slug: string): Promise<CaseStudy | null> {
   return safely(`case study ${slug}`, () => getCaseStudy(slug), null);
 }
 
+/**
+ * Cards completed from each case study (industry, delivery time, demo flag),
+ * which the list endpoint leaves out. Each detail is
+ * cached, so this costs one request per study only on a cold cache.
+ */
+export async function findCaseStudyCardsDetailed(
+  cards?: CaseStudyCard[] | null,
+): Promise<CaseStudyCard[] | null> {
+  const list = cards === undefined ? await findCaseStudies() : cards;
+  if (!list) return null;
+  const details = await Promise.all(list.map((card) => findCaseStudy(card.slug)));
+  return list.map((card, index) => {
+    const detail = details[index];
+    if (!detail) return card;
+    return {
+      ...card,
+      industry: card.industry || detail.industry,
+      duration: card.duration || detail.duration,
+      demo: card.demo || detail.demo,
+      metrics: card.metrics.length ? card.metrics : detail.metrics,
+    };
+  });
+}
+
 // ---------- Reviews ----------
 // All three share the "reviews" cache tag: the dashboard invalidates it
 // (POST /api/revalidate) whenever a review changes.

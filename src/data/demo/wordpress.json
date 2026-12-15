@@ -1774,6 +1774,26 @@
     "React",
     "Tailwind CSS"
    ],
+   "platform_list": [
+    "AWS",
+    "Headless Web Application",
+    "Next JS"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Next.js (React)"
+   ],
+   "plugin_list": [
+    "AWIN",
+    "Convert",
+    "CookieYes",
+    "FormAssembly",
+    "iGoDigital",
+    "Impact"
+   ],
    "project_data": {
     "website_link": "https://www.oliverstravels.com/",
     "featured_image": "/assets/demo/projects/olivers-travels-house-rental-scaled.webp"
@@ -1966,6 +1986,24 @@
     "React",
     "Shopify",
     "Vacation Homes"
+   ],
+   "platform_list": [
+    "Custom Web Application",
+    "Next JS",
+    "Shopify"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Next.js (React)"
+   ],
+   "plugin_list": [
+    "Klaviyo",
+    "Segment",
+    "Shopify",
+    "Trustpilot"
    ],
    "project_data": {
     "website_link": "https://www.plumguide.com/",
@@ -2163,6 +2201,24 @@
     "Tailwind CSS",
     "Vacation Rentals"
    ],
+   "platform_list": [
+    "AWS",
+    "Custom Web Application",
+    "Next JS"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Next.js (React &amp; Svelte)"
+   ],
+   "plugin_list": [
+    "Braze",
+    "Olark (Live Chat)",
+    "OneTrust",
+    "Trustpilot"
+   ],
    "project_data": {
     "website_link": "https://www.onefinestay.com/",
     "featured_image": "/assets/demo/projects/onefinestay-house-rental-scaled.webp"
@@ -2355,6 +2411,24 @@
     "Stirling Estate Chalets",
     "Vacation Rentals",
     "WordPress"
+   ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Medium",
+    "Small"
+   ],
+   "theme_list": [
+    "Divi (Parent Theme)",
+    "Stirling Estate Chalets (Child Theme)"
+   ],
+   "plugin_list": [
+    "Cloudbeds",
+    "Divi Toolbox",
+    "Speed Optimizer",
+    "Spotlight Social Feeds",
+    "Yoast SEO"
    ],
    "project_data": {
     "website_link": "https://stirlingestatechalets.com.au/",
@@ -2550,6 +2624,22 @@
     "Tailwind CSS",
     "Web Application"
    ],
+   "platform_list": [
+    "Custom Web Application",
+    "Laravel"
+   ],
+   "size_list": [
+    "Large"
+   ],
+   "theme_list": [
+    "Custom Theme"
+   ],
+   "plugin_list": [
+    "Callgear",
+    "JivoChat",
+    "Mailchimp",
+    "Mapbox GL JS"
+   ],
    "project_data": {
     "website_link": "https://www.prime-property.com/",
     "featured_image": "/assets/demo/projects/prime-property-house-rental-scaled.webp"
@@ -2741,6 +2831,22 @@
     "Vacation Rentals",
     "Villa Bali"
    ],
+   "platform_list": [
+    "AWS",
+    "Custom Web Application"
+   ],
+   "size_list": [
+    "Large"
+   ],
+   "theme_list": [
+    "Custom Theme"
+   ],
+   "plugin_list": [
+    "AdRoll",
+    "Front Chat",
+    "Matomo Analytics",
+    "WhatsApp Business Chat"
+   ],
    "project_data": {
     "website_link": "https://www.villa-bali.com/",
     "featured_image": "/assets/demo/projects/villa-bali-house-rental-scaled.webp"
@@ -2930,6 +3036,20 @@
     "Luxury Villas",
     "The Villa Collection",
     "Vacation Rentals"
+   ],
+   "platform_list": [
+    "Azure",
+    "Custom Web Application"
+   ],
+   "size_list": [
+    "Large",
+    "Medium"
+   ],
+   "theme_list": [
+    "Custom Theme"
+   ],
+   "plugin_list": [
+    "Custom Integration"
    ],
    "project_data": {
     "website_link": "https://thevillacollection.com/",
@@ -3122,6 +3242,20 @@
     "Real Estate Website",
     "Tracy Tutor"
    ],
+   "platform_list": [
+    "AWS",
+    "Custom Web Application"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Custom Theme"
+   ],
+   "plugin_list": [
+    "Custom Integration"
+   ],
    "project_data": {
     "website_link": "https://tracytutor.com/",
     "featured_image": "/assets/demo/projects/tracy-tutor-idx-integration-scaled.webp"
@@ -3313,6 +3447,20 @@
     "Jade Mills Estates",
     "Luxury Homes",
     "Real Estate Website"
+   ],
+   "platform_list": [
+    "AWS",
+    "Custom Web Application"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Custom Theme"
+   ],
+   "plugin_list": [
+    "Custom Integration"
    ],
    "project_data": {
     "website_link": "https://jademillsestates.com/",
@@ -3510,6 +3658,26 @@
     "Single Grain",
     "WordPress Website"
    ],
+   "platform_list": [
+    "Shopify",
+    "WordPress"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "SingleGrain 2016"
+   ],
+   "plugin_list": [
+    "Advanced DB Cleaner",
+    "Custom Permalinks",
+    "ProfilePress",
+    "Redirection",
+    "Smash Balloon Instagram Feed",
+    "Wordfence Security",
+    "Yoast SEO"
+   ],
    "project_data": {
     "website_link": "https://www.singlegrain.com/",
     "featured_image": "/assets/demo/projects/single-grain-lead-capture-scaled.webp"
@@ -3705,6 +3873,25 @@
     "Lead Capture",
     "React"
    ],
+   "platform_list": [
+    "Gatsby (React)",
+    "Headless",
+    "WordPress"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Gatsby (Static Site Generator)",
+    "React (Custom Configuration)"
+   ],
+   "plugin_list": [
+    "Convert",
+    "HubSpot",
+    "Intercom",
+    "Segment"
+   ],
    "project_data": {
     "website_link": "https://www.klientboost.com/",
     "featured_image": "/assets/demo/projects/klientboost-lead-capture-scaled.webp"
@@ -3899,6 +4086,24 @@
     "Rockbase Theme",
     "Smart Passive Income",
     "WordPress Website"
+   ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Rockbase"
+   ],
+   "plugin_list": [
+    "Co-Authors Plus",
+    "Kit (formerly ConvertKit)",
+    "Pretty Links",
+    "W3 Total Cache",
+    "YARPP",
+    "Yoast SEO"
    ],
    "project_data": {
     "website_link": "https://www.smartpassiveincome.com/",
@@ -4097,6 +4302,25 @@
     "Webflow",
     "WordPress"
    ],
+   "platform_list": [
+    "Shopify",
+    "Webflow",
+    "WordPress"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Webflow",
+    "WordPress"
+   ],
+   "plugin_list": [
+    "Disqus",
+    "Help Scout",
+    "Klaviyo",
+    "Shopify"
+   ],
    "project_data": {
     "website_link": "https://www.marieforleo.com/",
     "featured_image": "/assets/demo/projects/marie-forleo-lead-capture-scaled.webp"
@@ -4292,6 +4516,26 @@
     "React",
     "Tailwind CSS"
    ],
+   "platform_list": [
+    "Gatsby (React)",
+    "Headless",
+    "WordPress"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Gatsby (Static Site Generator)",
+    "React"
+   ],
+   "plugin_list": [
+    "CallTrackingMetrics",
+    "Convert",
+    "HubSpot",
+    "Microsoft Clarity",
+    "VWO"
+   ],
    "project_data": {
     "website_link": "https://disruptiveadvertising.com/",
     "featured_image": "/assets/demo/projects/disruptive-advertising-lead-capture-scaled.webp"
@@ -4480,6 +4724,21 @@
     "OptinMonster",
     "Syed Balkhi",
     "WordPress Website",
+    "WPForms"
+   ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Medium"
+   ],
+   "theme_list": [
+    "Twenty Twenty-Five"
+   ],
+   "plugin_list": [
+    "All in One SEO Pack",
+    "MonsterInsights",
+    "OptinMonster plugin",
     "WPForms"
    ],
    "project_data": {
@@ -4673,6 +4932,25 @@
     "Newport Beach Realtor",
     "Perfmatters",
     "Real Estate Website"
+   ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Large",
+    "Medium"
+   ],
+   "theme_list": [
+    "aios-starter-theme (Parent Theme)",
+    "The Georgina Jacobson Group (Child Theme)"
+   ],
+   "plugin_list": [
+    "Aios Slider",
+    "Aios Spam Honeypot/Blocker",
+    "Contact Form 7",
+    "Perfmatters",
+    "Site Kit by Google",
+    "Yoast SEO"
    ],
    "project_data": {
     "website_link": "https://georginajacobson.com/",
@@ -4869,6 +5147,24 @@
     "Real Estate Brokerage",
     "WordPress Website"
    ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Custom Theme"
+   ],
+   "plugin_list": [
+    "Aios Roadmaps",
+    "Contact Form 7",
+    "HubSpot",
+    "Rank Math SEO",
+    "Redirection",
+    "Wordfence Security"
+   ],
    "project_data": {
     "website_link": "https://joycerey.com/",
     "featured_image": "/assets/demo/projects/joyce-rey-scaled.webp"
@@ -5062,6 +5358,21 @@
     "The Oppenheim Group",
     "WordPress Website"
    ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Enterprise",
+    "Large"
+   ],
+   "theme_list": [
+    "Custom Theme"
+   ],
+   "plugin_list": [
+    "Contact Form 7",
+    "Site Kit by Google",
+    "Yoast SEO"
+   ],
    "project_data": {
     "website_link": "https://ogroup.com/",
     "featured_image": "/assets/demo/projects/the-oppenheim-group-scaled.webp"
@@ -5254,6 +5565,22 @@
     "Property Listings",
     "Real Estate Agent"
    ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Medium"
+   ],
+   "theme_list": [
+    "Astra"
+   ],
+   "plugin_list": [
+    "Elementor",
+    "Elementor Header &amp; Footer Builder",
+    "ElementsKit",
+    "WooCommerce",
+    "Yoast SEO"
+   ],
    "project_data": {
     "website_link": "https://stephenrothsteinrealestate.com/",
     "featured_image": "/assets/demo/projects/home-stephen-rothstein-10-01-2026_04_59_pm-scaled-1.webp"
@@ -5436,6 +5763,23 @@
     "IDX Integration",
     "Luxury Homes",
     "Real Estate Website"
+   ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Medium"
+   ],
+   "theme_list": [
+    "Real Estate (Custom theme based on Genesis Framework)"
+   ],
+   "plugin_list": [
+    "Genesis Framework",
+    "Gravity Forms",
+    "NextGEN Gallery / Imagely NextGEN Gallery",
+    "Post SMTP",
+    "W3 Total Cache",
+    "Yoast SEO"
    ],
    "project_data": {
     "website_link": "https://www.freestoneproperties.com/",
@@ -5624,6 +5968,16 @@
     "Ecommerce",
     "Sports Equipment"
    ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Medium"
+   ],
+   "theme_list": [
+    "Hello Elementor"
+   ],
+   "plugin_list": [],
    "project_data": {
     "website_link": "https://weareglover.com/",
     "featured_image": "/assets/demo/projects/glover-sports-scaled.webp"
@@ -5817,6 +6171,23 @@
     "Blog",
     "Ecommerce",
     "Reviews"
+   ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Large"
+   ],
+   "theme_list": [
+    "Kadence"
+   ],
+   "plugin_list": [
+    "Akismet Anti-spam",
+    "Jetpack",
+    "Molongui Authorship",
+    "Perfmatters",
+    "Rank Math",
+    "WooCommerce"
    ],
    "project_data": {
     "website_link": "https://www.floppycats.com/",
@@ -6014,6 +6385,19 @@
     "Design Studio",
     "Portfolio",
     "Responsive Design"
+   ],
+   "platform_list": [],
+   "size_list": [
+    "Small"
+   ],
+   "theme_list": [
+    "Bricks"
+   ],
+   "plugin_list": [
+    "Bricks",
+    "Code Snippets",
+    "Nextbricks",
+    "Post SMTP"
    ],
    "project_data": {
     "website_link": "https://blackeye.studio/",
@@ -6222,6 +6606,14 @@
     "Marketing Automation",
     "SEO"
    ],
+   "platform_list": [
+    "Astro"
+   ],
+   "size_list": [
+    "Medium"
+   ],
+   "theme_list": [],
+   "plugin_list": [],
    "project_data": {
     "website_link": "https://lausanne.marketing/",
     "featured_image": "/assets/demo/projects/lausanne-marketing-scaled.webp"
@@ -6413,6 +6805,22 @@
     "Responsive Design",
     "SEO"
    ],
+   "platform_list": [
+    "WordPress"
+   ],
+   "size_list": [
+    "Medium"
+   ],
+   "theme_list": [
+    "Astra"
+   ],
+   "plugin_list": [
+    "ACF",
+    "Contact Form 7",
+    "Elementor",
+    "WPForms",
+    "Yoast SEO"
+   ],
    "project_data": {
     "website_link": "https://www.delanogroupre.com/",
     "featured_image": "/assets/demo/projects/own-palm-desert-california-real-estate-now-delano-group-04-07-2026_02_43_pm-1-scaled.webp"
@@ -6602,6 +7010,22 @@
     "Real State",
     "Responsive Design",
     "SEO"
+   ],
+   "platform_list": [
+    "Shopify"
+   ],
+   "size_list": [
+    "Medium"
+   ],
+   "theme_list": [
+    "Hello Elementor"
+   ],
+   "plugin_list": [
+    "ACF",
+    "Contact Form 7",
+    "Elementor",
+    "WPForms",
+    "Yoast SEO"
    ],
    "project_data": {
     "website_link": "https://forsterjonesintl.com/",

@@ -29,6 +29,11 @@ export type ProjectResponse = {
   functionality?: number[];
   "demo-tags"?: number[];
   tag_list?: string[];
+  /** Platform, size, theme and plugin names from the project's ACF lists (HTML entities encoded). */
+  platform_list?: string[];
+  size_list?: string[];
+  theme_list?: string[];
+  plugin_list?: string[];
   acf?: Record<string, unknown>;
   project_data?: {
     website_link?: { url?: string } | string | null;
@@ -219,6 +224,21 @@ export const featuredProjects = async (): Promise<ProjectResponse[]> => {
 
 /* ---------- Case study pages (/work/[slug]) ---------- */
 
+const listKeys = ["platform_list", "size_list", "theme_list", "plugin_list"] as const;
+
+/** The ACF name lists that are present and hold strings (WordPress sends false when a list is empty). */
+function listFields(project: ProjectResponse) {
+  const lists: Partial<Pick<ProjectResponse, (typeof listKeys)[number]>> = {};
+  for (const key of listKeys) {
+    const value: unknown = project[key];
+    if (Array.isArray(value)) {
+      const names = value.filter((item): item is string => typeof item === "string" && item.trim() !== "");
+      if (names.length) lists[key] = names;
+    }
+  }
+  return lists;
+}
+
 /** Keeps only what the case study pages read, so the cached catalogue stays small. */
 function compactProject(project: ProjectResponse): ProjectResponse {
   const media = project._embedded?.["wp:featuredmedia"]?.[0];
@@ -234,6 +254,7 @@ function compactProject(project: ProjectResponse): ProjectResponse {
     ...(project["industry-type"] ? { "industry-type": project["industry-type"] } : {}),
     ...(project.functionality ? { functionality: project.functionality } : {}),
     ...(project.tag_list ? { tag_list: project.tag_list } : {}),
+    ...listFields(project),
     ...(websiteLink !== undefined ? { acf: { "website-link": websiteLink } } : {}),
     project_data: {
       website_link: project.project_data?.website_link ?? null,
@@ -272,7 +293,7 @@ async function getProjectCatalog(): Promise<ProjectResponse[]> {
       orderby: "date",
       order: "desc",
       _embed: "wp:featuredmedia",
-      _fields: "id,slug,date,title,link,industry-type,functionality,tag_list,project_data.featured_image,project_data.website_link,acf.website-link,_links,_embedded.wp:featuredmedia.source_url,_embedded.wp:featuredmedia.media_details.width,_embedded.wp:featuredmedia.media_details.height",
+      _fields: "id,slug,date,title,link,industry-type,functionality,tag_list,platform_list,size_list,theme_list,plugin_list,project_data.featured_image,project_data.website_link,acf.website-link,_links,_embedded.wp:featuredmedia.source_url,_embedded.wp:featuredmedia.media_details.width,_embedded.wp:featuredmedia.media_details.height",
     })));
     const items = (await response.json()) as ProjectResponse[];
     if (!Array.isArray(items) || !items.every(item => Number.isInteger(item.id) && typeof item.title?.rendered === "string")) {
@@ -298,7 +319,29 @@ export type ProjectCaseStudyData = {
   /** Industry and functionality term names, from the showcase filter dictionaries. */
   industries: string[];
   functionalities: string[];
+  /** Up to three other projects that share the most industries, platforms and features with this one. */
+  related: ProjectResponse[];
 };
+
+/** Projects most like this one (shared industry and platform count double), best match first. */
+function relatedProjects(project: ProjectResponse, catalog: ProjectResponse[], skip: (ProjectResponse | null)[]) {
+  const shared = (a: unknown[] | undefined, b: unknown[] | undefined) =>
+    (a ?? []).filter(item => (b ?? []).includes(item)).length;
+  return catalog
+    .filter(item => item.id !== project.id && !skip.some(other => other?.id === item.id))
+    .map((item, order) => ({
+      item,
+      order,
+      score:
+        2 * shared(item["industry-type"], project["industry-type"]) +
+        2 * shared(item.platform_list, project.platform_list) +
+        shared(item.functionality, project.functionality),
+    }))
+    .filter(entry => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .slice(0, 3)
+    .map(entry => entry.item);
+}
 
 function readSlug(slug: string) {
   try {
@@ -337,12 +380,15 @@ export async function getProjectBySlug(slug: string): Promise<ProjectCaseStudyDa
   };
 
   const many = catalog.length > 1;
+  const previous = many ? catalog[(index - 1 + catalog.length) % catalog.length] : null;
+  const next = many ? catalog[(index + 1) % catalog.length] : null;
   return {
     project,
-    previous: many ? catalog[(index - 1 + catalog.length) % catalog.length] : null,
-    next: many ? catalog[(index + 1) % catalog.length] : null,
+    previous,
+    next,
     industries: names("industry-type", project["industry-type"]),
     functionalities: names("functionality", project.functionality),
+    related: relatedProjects(project, catalog, [previous, next]),
   };
 }
 

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CaseStudyView from "@/components/case-studies/CaseStudyView";
 import ServiceDetailSkeleton from "@/components/services/ServiceDetailSkeleton";
-import { findCaseStudies, findCaseStudy } from "@/lib/exprovia-api";
+import { findCaseStudies, findCaseStudy, findCaseStudyCardsDetailed } from "@/lib/exprovia-api";
 
 type CaseStudyPageProps = {
   params: Promise<{ slug: string }>;
@@ -25,8 +25,8 @@ async function CaseStudyContent({ params }: CaseStudyPageProps) {
   const { slug } = await params;
   const [study, all] = await Promise.all([findCaseStudy(slug), findCaseStudies()]);
   if (!study) notFound();
-  const more = (all ?? []).filter((item) => item.slug !== slug).slice(0, 3);
-  return <CaseStudyView study={study} more={more} />;
+  const more = await findCaseStudyCardsDetailed((all ?? []).filter((item) => item.slug !== slug).slice(0, 3));
+  return <CaseStudyView study={study} more={more ?? []} />;
 }
 
 export default function CaseStudyPage({ params }: CaseStudyPageProps) {

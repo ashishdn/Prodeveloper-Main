@@ -9,6 +9,7 @@ import {
 } from "@/lib/project-card";
 import type { ProjectCaseStudyData, ProjectResponse } from "@/services/projects";
 import type { CaseIconName } from "./icons";
+import { groupTools, type ToolGroup } from "./tools";
 
 /*
  * Turns a WordPress project into what the case study page shows. Everything
@@ -20,6 +21,8 @@ import type { CaseIconName } from "./icons";
 export type CaseStudyImage = { src: string; width: number; height: number };
 
 export type Deliverable = { title: string; text?: string; icon: CaseIconName };
+
+export type CaseStudyFaq = { id: string; question: string; answer: string };
 
 export type CaseStudyModel = {
   slug: string;
@@ -37,6 +40,17 @@ export type CaseStudyModel = {
   industries: string[];
   features: string[];
   deliverables: Deliverable[];
+  /** Hosting / platform names, e.g. "WordPress", "Next JS" (WordPress platform_list). */
+  platforms: string[];
+  /** Project size labels, e.g. "Enterprise", "Medium" (WordPress size_list). */
+  sizes: string[];
+  /** Theme or front-end framework, e.g. "Divi (Parent Theme)" (WordPress theme_list). */
+  themes: string[];
+  /** Every plugin and integration on the site, and the same names grouped by purpose. */
+  tools: string[];
+  toolGroups: ToolGroup[];
+  /** Questions answered from the data above only. */
+  faq: CaseStudyFaq[];
   image: CaseStudyImage | null;
 };
 
@@ -44,6 +58,7 @@ export type NeighbourModel = {
   href: string;
   name: string;
   kicker: string;
+  platforms: string[];
   image: CaseStudyImage | null;
 };
 
@@ -93,17 +108,88 @@ function joinList(items: string[]) {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-/** One paragraph from the project data: industry, platform, features, launch. */
-function summarize(name: string, industries: string[], techs: string[], features: string[], domain?: string) {
+/** Decoded, de-duplicated names from one of the project's ACF lists. */
+function names(list: string[] | undefined) {
+  return [...new Set((list ?? []).map((item) => plainText(item)).filter(Boolean))];
+}
+
+/** "Built on WordPress with Divi (Parent Theme)", else the tech tags. */
+function stackLine(platforms: string[], themes: string[], techs: string[]) {
+  if (platforms.length) {
+    return `built on ${joinList(platforms)}${themes.length ? ` with ${joinList(themes)}` : ""}`;
+  }
+  return techs.length ? `built with ${joinList(techs)}` : "";
+}
+
+type Facts = {
+  name: string;
+  industries: string[];
+  stack: string;
+  techs: string[];
+  features: string[];
+  tools: string[];
+  toolGroups: ToolGroup[];
+  sizes: string[];
+  domain?: string;
+};
+
+/** One paragraph from the project data: industry, platform, features, tools, launch. */
+function summarize({ name, industries, stack, features, tools, domain }: Facts) {
   const sentences = [
     industries.length
-      ? `${name} is a ${joinList(industries)} website.`
-      : `${name} is a client website.`,
+      ? `${name} is a ${joinList(industries)} website${stack ? `, ${stack}` : ""}.`
+      : `${name} is a client website${stack ? `, ${stack}` : ""}.`,
   ];
-  if (techs.length) sentences.push(`It runs on ${joinList(techs)}.`);
   if (features.length) sentences.push(`The build covers ${joinList(features)}.`);
+  if (tools.length > 2) sentences.push(`It runs ${tools.length} plugins and integrations, including ${joinList(tools.slice(0, 3))}.`);
+  else if (tools.length) sentences.push(`It also uses ${joinList(tools)}.`);
   if (domain) sentences.push(`The finished site is live at ${domain}.`);
   return sentences.join(" ");
+}
+
+/** Questions a visitor might ask, each answered only from the project's own data. */
+function faqFor({ name, industries, stack, techs, features, tools, toolGroups, sizes, domain }: Facts): CaseStudyFaq[] {
+  const faq: Omit<CaseStudyFaq, "id">[] = [];
+  if (stack) {
+    // Tech tags already named as a platform or theme ("Next.js" vs "Next JS") are not repeated.
+    const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const named = stack.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const more = stack.startsWith("built with") ? [] : techs.filter((tech) => !named.includes(key(tech)));
+    const extra = more.length ? ` The stack also includes ${joinList(more)}.` : "";
+    faq.push({ question: `What is ${name} built with?`, answer: `${name} is ${stack}.${extra}` });
+  }
+  if (features.length) {
+    faq.push({
+      question: `What features does the ${name} website include?`,
+      answer: `The build covers ${joinList(features)}.`,
+    });
+  }
+  if (tools.length) {
+    faq.push({
+      question: "Which plugins and integrations does the site use?",
+      answer: `${tools.length === 1 ? "One tool" : `${tools.length} tools`} in total. ${toolGroups
+        .map((group) => `${group.title}: ${joinList(group.tools)}.`)
+        .join(" ")}`,
+    });
+  }
+  if (sizes.length) {
+    const scope = [
+      features.length ? `${features.length} feature ${features.length === 1 ? "area" : "areas"}` : "",
+      tools.length ? `${tools.length} ${tools.length === 1 ? "plugin or integration" : "plugins and integrations"}` : "",
+    ].filter(Boolean);
+    faq.push({
+      question: "How big was the project?",
+      answer: `It is listed as a ${sizes.join(" / ")} project${scope.length ? `, covering ${joinList(scope)}` : ""}.`,
+    });
+  }
+  if (domain) {
+    faq.push({ question: `Is the ${name} website live?`, answer: `Yes. The finished site is live at ${domain}.` });
+  }
+  faq.push({
+    question: "Can you build a similar website for my business?",
+    answer: `Yes. If you need a${industries.length ? ` ${joinList(industries)}` : ""} website with features like these, get in touch and I will go through your requirements with you.`,
+  });
+  return faq.map((item, index) => ({ id: `project-faq-${index + 1}`, ...item }));
 }
 
 export function getProjectImage(project: ProjectResponse): CaseStudyImage | null {
@@ -143,11 +229,19 @@ export function buildCaseStudy(data: ProjectCaseStudyData): CaseStudyModel {
     ? functionalities
     : card.features.filter((feature) => featureNotes.some((note) => note.match.test(feature)));
 
+  const platforms = names(project.platform_list);
+  const sizes = names(project.size_list);
+  const themes = names(project.theme_list);
+  const tools = names(project.plugin_list);
+  const toolGroups = groupTools(tools);
+  const techLabels = card.techs.map((tech) => tech.label);
+  const stack = stackLine(platforms, themes, techLabels);
+
   const deliverables: Deliverable[] = [];
-  if (card.techs.length) {
+  if (stack) {
     deliverables.push({
       title: "Platform & build",
-      text: `Developed with ${joinList(card.techs.map((tech) => tech.label))}.`,
+      text: `${stack.charAt(0).toUpperCase()}${stack.slice(1)}.`,
       icon: "code",
     });
   }
@@ -161,9 +255,29 @@ export function buildCaseStudy(data: ProjectCaseStudyData): CaseStudyModel {
     seen.add(key);
     deliverables.push({ title: feature, text: note?.text, icon: note?.icon ?? "sparkles" });
   }
+  if (tools.length) {
+    deliverables.push({
+      title: "Plugins & integrations",
+      text: `${tools.length} ${tools.length === 1 ? "tool" : "tools"} set up, from ${joinList(toolGroups.slice(0, 3).map((group) => group.title.toLowerCase()))}.`,
+      icon: "workflow",
+    });
+  }
   if (liveUrl && card.domain) {
     deliverables.push({ title: "Launch & go-live", text: `Deployed and live at ${card.domain}.`, icon: "rocket" });
   }
+
+  const features = [...new Set(featureNames)];
+  const facts: Facts = {
+    name: card.name,
+    industries,
+    stack,
+    techs: techLabels,
+    features,
+    tools,
+    toolGroups,
+    sizes,
+    domain: liveUrl ? card.domain : undefined,
+  };
 
   return {
     slug: getProjectSlug(project),
@@ -171,13 +285,19 @@ export function buildCaseStudy(data: ProjectCaseStudyData): CaseStudyModel {
     subtitle: subtitle || undefined,
     eyebrow: industries.length ? industries.slice(0, 2).join(" · ") : card.kicker,
     description: card.description,
-    summary: summarize(card.name, industries, card.techs.map((tech) => tech.label), [...new Set(featureNames)], liveUrl ? card.domain : undefined),
+    summary: summarize(facts),
     liveUrl,
     domain: card.domain,
     techs: card.techs,
     industries,
-    features: [...new Set(featureNames)],
+    features,
     deliverables,
+    platforms,
+    sizes,
+    themes,
+    tools,
+    toolGroups,
+    faq: faqFor(facts),
     image: getProjectImage(project),
   };
 }
@@ -188,6 +308,7 @@ export function buildNeighbour(project: ProjectResponse): NeighbourModel {
     href: getProjectCaseStudyHref(project),
     name: card.name,
     kicker: card.kicker,
+    platforms: names(project.platform_list).slice(0, 2),
     image: getProjectImage(project),
   };
 }

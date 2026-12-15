@@ -38,22 +38,54 @@ function NeighbourCard({ project, direction }: { project: NeighbourModel; direct
   );
 }
 
+function RelatedCard({ project }: { project: NeighbourModel }) {
+  return (
+    <li className="pd-case-rel" data-spotlight data-reveal>
+      <span className="pd-case-rel__thumb" aria-hidden="true">
+        {project.image && (
+          <Image src={project.image.src} alt="" fill sizes="(max-width: 767px) 90vw, 380px" className="pd-case-rel__img" />
+        )}
+      </span>
+      <span className="pd-case-rel__body">
+        <span className="pd-case-rel__kicker">{project.kicker}</span>
+        <Link href={project.href} className="pd-case-rel__name">
+          {project.name}
+        </Link>
+        {project.platforms.length > 0 && (
+          <span className="pd-case-rel__tags">
+            {project.platforms.map((platform) => (
+              <span key={platform}>{platform}</span>
+            ))}
+          </span>
+        )}
+        <span className="pd-case-rel__cta" aria-hidden="true">
+          View project
+          <CaseIcon name="arrowRight" />
+        </span>
+      </span>
+    </li>
+  );
+}
+
 /*
  * What's next, in one section: the project's case study (a dark card with
  * the homepage peeking out at the bottom) beside the previous / next project.
- * Without neighbours the case study card takes the full width.
+ * Without neighbours the case study card takes the full width. Below them,
+ * up to three similar projects (shared industry, platform or features).
  */
 export default function CaseStudyMore({
   study,
   caseStudyHref,
   previous,
   next,
+  related = [],
   surface,
 }: {
   study: CaseStudyModel;
   caseStudyHref: string;
   previous: NeighbourModel | null;
   next: NeighbourModel | null;
+  related?: NeighbourModel[];
   surface: Surface;
 }) {
   const neighbours = previous && next;
@@ -121,6 +153,20 @@ export default function CaseStudyMore({
             </nav>
           )}
         </div>
+
+        {related.length > 0 && (
+          <div className="pd-case-related">
+            <h3 className="pd-case-related__title">
+              Similar projects
+              <span>Same industry, platform or features</span>
+            </h3>
+            <SpotlightArea as="ul" className="pd-case-related__grid">
+              {related.map((project) => (
+                <RelatedCard key={project.href} project={project} />
+              ))}
+            </SpotlightArea>
+          </div>
+        )}
       </div>
     </section>
   );

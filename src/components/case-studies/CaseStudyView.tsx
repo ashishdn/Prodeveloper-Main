@@ -8,6 +8,7 @@ import ResponsiveImage from "@/components/insights/ResponsiveImage";
 import { CheckIcon, splitAccent } from "@/components/services/page/parts";
 import { formatDate, type CaseStudy, type CaseStudyCard, type CaseStudySection } from "@/lib/exprovia-content";
 import { CaseStudyGrid } from "./CaseStudyCards";
+import CaseStudyStory from "./CaseStudyStory";
 
 const reveal = (index: number, columns = 3) => ({ "--reveal-i": index % columns }) as CSSProperties;
 
@@ -39,24 +40,33 @@ function Story({ section, tone }: { section: CaseStudySection; tone: "challenge"
 
 /**
  * One case study from the Exprovia API. Section order, top to bottom:
- * Hero (dark) > Results (dark band) > Challenge + Solution (white)
- * > The full story (soft) > Gallery (white) > Client words (soft)
- * > More case studies + call to action (white). Sections without data are
- * left out. Styles: case-studies.css on top of .pd-svd-* / .pd-sp-* / .pd-sol-*.
+ * Hero (dark, with the headline numbers) > the chapters, phase by phase
+ * (white, see CaseStudyStory) > More case studies (soft).
+ * Older case studies without chapters fall back to: Results (dark band)
+ * > Challenge + Solution > The full story > Gallery > Client words.
+ * Sections without data are left out. Styles: case-studies.css on top of
+ * .pd-svd-* / .pd-sp-* / .pd-sol-*.
  */
 export default function CaseStudyView({ study, more }: { study: CaseStudy; more: CaseStudyCard[] }) {
   const { lead, accent } = splitAccent(study.title, 2);
-  const facts = [
-    study.client && { label: "Client", value: study.client },
-    study.industry && { label: "Industry", value: study.industry },
-    study.duration && { label: "Timeline", value: study.duration },
-    study.date && { label: "Completed", value: formatDate(study.date) },
-  ].filter((fact): fact is { label: string; value: string } => Boolean(fact));
+  const story = study.phases.length > 0;
+  const chapters = study.phases.flatMap((phase) => phase.chapters);
+  const preview = chapters.find((chapter) => chapter.blocks.some((block) => block.type === "chatDemo"));
+  const firstChapter = chapters[0];
+  const hasCta = chapters.some((chapter) => chapter.blocks.some((block) => block.type === "cta"));
+  const facts = study.facts.length
+    ? study.facts
+    : [
+        study.client && { label: "Client", value: study.client },
+        study.industry && { label: "Industry", value: study.industry },
+        study.duration && { label: "Delivery", value: study.duration },
+        study.date && { label: "Completed", value: formatDate(study.date) },
+      ].filter((fact): fact is { label: string; value: string } => Boolean(fact));
   const chips = [...study.services, ...study.tags].filter((item, i, all) => all.indexOf(item) === i);
 
   return (
     <>
-      <section className="hero-bg pd-svd-hero">
+      <section className="hero-bg pd-svd-hero pd-cs2-dhero">
         <InViewFlag />
         <div className="pd-svd-hero__glow" aria-hidden="true" />
         <div className="pd-svd-hero__inner">
@@ -69,23 +79,37 @@ export default function CaseStudyView({ study, more }: { study: CaseStudy; more:
                 <li>
                   <Link href="/case-studies/">Case Studies</Link>
                 </li>
-                <li aria-current="page">{study.title}</li>
+                <li aria-current="page">{study.client || study.title}</li>
               </ol>
             </nav>
             <span className="pd-eyebrow pd-svd-hero__eyebrow">
               <span className="pd-eyebrow__dot" aria-hidden="true" />
-              {study.industry || "Case study"}
+              {study.eyebrow || study.industry || "Case study"}
             </span>
+            {study.client && <p className="pd-cs2-dhero__client">{study.client}</p>}
             <h1 className="pd-svd-hero__title pd-sp-hero__title">
               {lead && <>{lead} </>}
               <span className="pd-svd-hero__accent">{accent}</span>
             </h1>
             {study.summary && <p className="pd-svd-hero__intro">{study.summary}</p>}
             <div className="pd-svd-hero__actions">
-              <Link href="/#contact" className="pd-btn">
-                <span>Start a similar project</span>
-                <ButtonIcon />
-              </Link>
+              {firstChapter ? (
+                <a href={`#${firstChapter.id}`} className="pd-btn">
+                  <span>Explore the case study</span>
+                  <ButtonIcon direction="down" />
+                </a>
+              ) : (
+                <Link href="/#contact" className="pd-btn">
+                  <span>Start a similar project</span>
+                  <ButtonIcon />
+                </Link>
+              )}
+              {preview && (
+                <a href={`#${preview.id}`} className="pd-btn pd-svd-ghost">
+                  <span>See the product preview</span>
+                  <ButtonIcon direction="down" />
+                </a>
+              )}
               {study.liveUrl && (
                 <a href={study.liveUrl} target="_blank" rel="noopener noreferrer" className="pd-btn pd-svd-ghost">
                   <span>Visit the live site</span>
@@ -93,36 +117,60 @@ export default function CaseStudyView({ study, more }: { study: CaseStudy; more:
                 </a>
               )}
             </div>
-          </div>
-
-          <aside className="pd-svd-panel" aria-label="Project at a glance">
-            {study.imageUrl && (
-              <div className="pd-cat-hero__art pd-cs-cover">
-                <ResponsiveImage src={study.imageUrl} alt="" sizes="(min-width: 1024px) 520px, 100vw" widths={[480, 800, 1200]} eager />
+            {story && study.metrics.length > 0 && (
+              <div className="pd-cs2-dhero__results">
+                <p className="pd-cs2-dhero__label">{study.demo ? "Modeled pilot results" : "Results"}</p>
+                <dl>
+                  {study.metrics.slice(0, 3).map((metric) => (
+                    <div key={metric.label}>
+                      <dt>{metric.label}</dt>
+                      <dd>{metric.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             )}
-            {facts.length > 0 && (
-              <dl className="pd-sp-facts">
-                {facts.map((fact) => (
-                  <div key={fact.label} className="pd-sp-facts__item">
-                    <dt className="pd-sp-facts__label">{fact.label}</dt>
-                    <dd className="pd-sp-facts__value">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {chips.length > 0 && (
-              <ul className="pd-sp-chips pd-cs-chips" aria-label="Services and technologies">
-                {chips.slice(0, 10).map((chip) => (
-                  <li key={chip}>{chip}</li>
-                ))}
-              </ul>
-            )}
-          </aside>
+          </div>
+
+          {study.imageUrl && (
+            <figure className="pd-cs2-dhero__media">
+              <div className="pd-cs2-dhero__img">
+                <ResponsiveImage
+                  src={study.imageUrl}
+                  alt={study.imageAlt}
+                  sizes="(min-width: 1280px) 560px, (min-width: 1024px) 44vw, 100vw"
+                  widths={[480, 800, 1200]}
+                  eager
+                />
+                {study.demo && <span className="pd-cs2-card__demo">Demonstration project</span>}
+              </div>
+              {study.coverCaption && <figcaption>{study.coverCaption}</figcaption>}
+            </figure>
+          )}
         </div>
+
+        {facts.length > 0 && (
+          <dl className="pd-cs2-facts" aria-label="Project at a glance">
+            {facts.map((fact) => (
+              <div key={fact.label} data-wide={fact.value.length > 34 || undefined}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {chips.length > 0 && (
+          <ul className="pd-sp-chips pd-cs-chips pd-cs2-chips" aria-label="Services and technologies">
+            {chips.slice(0, 10).map((chip) => (
+              <li key={chip}>{chip}</li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      {study.metrics.length > 0 && (
+      {story && <CaseStudyStory phases={study.phases} metrics={study.metrics} />}
+
+      {!story && study.metrics.length > 0 && (
         <section id="results" className="pd-surface pd-surface--dark pd-sp-section">
           <div className="pd-sp-wrap">
             <div className="pd-sp-head" data-reveal>
@@ -190,35 +238,39 @@ export default function CaseStudyView({ study, more }: { study: CaseStudy; more:
         </section>
       )}
 
-      <section className="pd-surface pd-surface--white pd-sp-section">
-        <div className="pd-sp-wrap">
-          {more.length > 0 && (
-            <>
-              <div className="pd-sol-closing__head" data-reveal>
-                <SectionHeading align="left" eyebrow="Keep exploring" title="More case" accent="studies" />
-                <Link href="/case-studies/" className="pd-btn pd-btn--dark max-md:hidden">
-                  <span>All case studies</span>
+      {(more.length > 0 || !hasCta) && (
+        <section className="pd-surface pd-surface--white pd-sp-section">
+          <div className="pd-sp-wrap">
+            {more.length > 0 && (
+              <>
+                <div className="pd-sol-closing__head" data-reveal>
+                  <SectionHeading align="left" eyebrow="Keep exploring" title="More case" accent="studies" />
+                  <Link href="/case-studies/" className="pd-btn pd-btn--dark max-md:hidden">
+                    <span>All case studies</span>
+                    <ButtonIcon />
+                  </Link>
+                </div>
+                <CaseStudyGrid studies={more} numbered={false} />
+              </>
+            )}
+            {!hasCta && (
+              <div className="pd-sol-cta" data-reveal>
+                <div className="pd-sol-cta__glow" aria-hidden="true" />
+                <div className="min-w-0">
+                  <h2 className="pd-sol-cta__title">Want results like these?</h2>
+                  <p className="pd-sol-cta__text">
+                    Tell me about your project, and I will come back to you with a clear plan and an honest estimate.
+                  </p>
+                </div>
+                <Link href="/#contact" className="pd-btn pd-sol-cta__btn">
+                  <span>Start a project</span>
                   <ButtonIcon />
                 </Link>
               </div>
-              <CaseStudyGrid studies={more} />
-            </>
-          )}
-          <div className="pd-sol-cta" data-reveal>
-            <div className="pd-sol-cta__glow" aria-hidden="true" />
-            <div className="min-w-0">
-              <h2 className="pd-sol-cta__title">Want results like these?</h2>
-              <p className="pd-sol-cta__text">
-                Tell me about your project, and I will come back to you with a clear plan and an honest estimate.
-              </p>
-            </div>
-            <Link href="/#contact" className="pd-btn pd-sol-cta__btn">
-              <span>Start a project</span>
-              <ButtonIcon />
-            </Link>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

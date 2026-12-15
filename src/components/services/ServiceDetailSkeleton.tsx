@@ -49,6 +49,13 @@ export default function ServiceDetailSkeleton() {
             <Skeleton tone="dark" className="mt-6 h-16 w-full rounded-2xl" />
           </div>
         </div>
+        <div className="pd-svd-jump" aria-hidden="true">
+          <div className="flex flex-wrap gap-2">
+            {["w-24", "w-28", "w-24", "w-32", "w-28", "w-20"].map((width, index) => (
+              <Skeleton key={index} tone="dark" className={`h-[38px] rounded-full ${width}`} />
+            ))}
+          </div>
+        </div>
       </section>
 
       <section aria-hidden="true" className="pd-surface pd-surface--white pd-svd-included">
